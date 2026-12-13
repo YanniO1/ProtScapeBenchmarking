@@ -1,20 +1,20 @@
-"""Extraction des sacs 1536-d (brut ProtScape) et 100-d (features projetees) pour un ensemble de genes.
+"""Extraction of the 1536-d (raw ProtScape) and 100-d (projected features) bags for a set of genes.
 
-OU SONT LES FICHIERS (verifie)
+WHERE THE FILES ARE (checked)
 ------------------------------
-* PRIMAIRE, 1536-d : ``$CAGNN_BASE/Protscape_release_final/embeddings/s2gae_att_k1_fixed_do04_uni5e6_paper_20260510/
-  protein_embeddings.pt`` (6,9 Go ; chemin donne a ``features/build.py``). Dictionnaire ``embeddings`` : 207 tenseurs
-  float32 (un par contexte, forme ``(n_proteines_du_contexte, 1536)``, ex. 6578 x 1536), ``protein_names`` (symboles, memes lignes),
-  ``cell_ids`` (entiers). 1 118 253 instances au total, soit 6,87 Go. Lu en ``mmap`` avec ``weights_only=True`` : seules les
-  lignes demandees sont chargees.
-* SECONDAIRE, 100-d : ``$CAGNN_ROOT/features/`` (``instances.npy`` 447 Mo, ``offsets.npy``, ``genes.txt``, ...), les
-  memes vecteurs apres projection aleatoire, centrage et echelle (``features/projection.py``).
+* PRIMARY, 1536-d: ``$CAGNN_BASE/Protscape_release_final/embeddings/s2gae_att_k1_fixed_do04_uni5e6_paper_20260510/
+  protein_embeddings.pt`` (6.9 GB; path given to ``features/build.py``). ``embeddings`` dict: 207 float32 tensors
+  (one per context, shape ``(n_proteins_in_context, 1536)``, e.g. 6578 x 1536), ``protein_names`` (symbols, same rows),
+  ``cell_ids`` (integers). 1,118,253 instances in total, i.e. 6.87 GB. Read with ``mmap`` and ``weights_only=True``: only the
+  requested rows are loaded.
+* SECONDARY, 100-d: ``$CAGNN_ROOT/features/`` (``instances.npy`` 447 MB, ``offsets.npy``, ``genes.txt``, ...), the
+  same vectors after random projection, centring and scaling (``features/projection.py``).
 
-POURQUOI LES DEUX SORTIES SONT ALIGNEES INSTANCE PAR INSTANCE
--------------------------------------------------------------
-Meme ordre que ``features/bags.build_index`` : genes tries par point de code, puis contextes dans l'ordre de ``cell_ids``.
-``ctx_index`` des deux sources est compare : un desalignement leve une erreur plutot que d'entrainer sur des vecteurs
-decales. Seuls les genes demandes sont lus : c'est ce qui fait tenir le primaire en memoire.
+WHY THE TWO OUTPUTS ARE ALIGNED INSTANCE BY INSTANCE
+-------------------------------------------------------
+Same order as ``features/bags.build_index``: genes sorted by code point, then contexts in the order of ``cell_ids``.
+``ctx_index`` of the two sources is compared: a misalignment raises an error instead of training on
+shifted vectors. Only the requested genes are read: that is what keeps the primary source in memory.
 """
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ _BASE = _os.environ.get('CAGNN_BASE') or _os.path.dirname(_CAGNN_ROOT)
 
 
 def plan_rows(names: Mapping[object, Sequence[str]], cell_ids: Sequence[object], wanted: Sequence[str]):
-    """``(genes, offsets, ctx_pos, src_row)`` : pour chaque instance finale (gene-major), son contexte et sa ligne dans ce contexte."""
+    """``(genes, offsets, ctx_pos, src_row)``: for each final instance (gene-major), its context and its row within that context."""
     wanted_arr = np.asarray(sorted(set(wanted)), dtype=str)
     sym_l, ci_l, row_l = [], [], []
     for ci, cid in enumerate(cell_ids):
@@ -49,7 +49,7 @@ def plan_rows(names: Mapping[object, Sequence[str]], cell_ids: Sequence[object],
 
 def read_1536(embeddings: Mapping[object, object], cell_ids: Sequence[object], ctx_pos: np.ndarray, src_row: np.ndarray,
               dim: int = 1536) -> np.ndarray:
-    """Lit les lignes planifiees, un contexte a la fois (le ``.pt`` est en mmap)."""
+    """Reads the planned rows, one context at a time (the ``.pt`` is mmap'd)."""
     import torch
     out = np.empty((len(ctx_pos), dim), dtype=np.float32)
     for ci, cid in enumerate(cell_ids):
@@ -61,7 +61,7 @@ def read_1536(embeddings: Mapping[object, object], cell_ids: Sequence[object], c
 
 
 def read_100(feat, genes: Sequence[str], offsets: np.ndarray, ctx_pos: np.ndarray) -> np.ndarray:
-    """Instances 100-d des memes genes, dans le meme ordre ; verifie que les contextes coincident."""
+    """100-d instances of the same genes, in the same order; checks that the contexts match."""
     gi = {g: i for i, g in enumerate(feat.genes)}
     chunks, ctx = [], []
     for g in genes:
@@ -70,5 +70,5 @@ def read_100(feat, genes: Sequence[str], offsets: np.ndarray, ctx_pos: np.ndarra
         a, b = feat.offsets[gi[g]], feat.offsets[gi[g] + 1]
         chunks.append(np.asarray(feat.instances[a:b])); ctx.append(feat.ctx_index[a:b])
     if not np.array_equal(np.concatenate(ctx), ctx_pos):
-        raise FeatureBuildError("contextes des features 100-d differents de ceux du 1536-d : desalignement")
+        raise FeatureBuildError("contexts of the 100-d features differ from those of the 1536-d: misalignment")
     return np.concatenate(chunks).astype(np.float32)

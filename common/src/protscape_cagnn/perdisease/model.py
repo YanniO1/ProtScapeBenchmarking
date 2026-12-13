@@ -1,32 +1,32 @@
-"""Tete ABMIL a portes (att256, 8 tetes) pour UN medicament, et son temoin « moyenne ».
+"""Gated ABMIL head (att256, 8 heads) for ONE drug, and its "mean" control.
 
-CE QUI EST REPRIS DE LA RELEASE ET CE QUI NE L'EST PAS
-------------------------------------------------------
-Le dossier de la release s'appelle ``abmil_..._gated_8_..._att256_..._cw1`` et son ``model_config.csv`` donne
-``num_heads=8, att_hidden_dim=256, dropout=0, classifier_type=linear``. On reprend : attention A PORTES
-(``tanh(V x) * sigmoid(U x)`` -> 256, puis ``w`` -> 8 tetes), softmax sur les instances d'un sac, une somme ponderee par tete,
-un classifieur LINEAIRE vers un logit. Le detail des poids de la release (normalisation, projection de contexte) n'est PAS
-reproduit : c'est un operateur de meme famille, pas les poids distribues (cf. ``CellAwareGNN/docs/abmil-options.md``).
+WHAT IS TAKEN FROM THE RELEASE AND WHAT IS NOT
+------------------------------------------------
+The release folder is called ``abmil_..._gated_8_..._att256_..._cw1`` and its ``model_config.csv`` gives
+``num_heads=8, att_hidden_dim=256, dropout=0, classifier_type=linear``. What is kept: GATED attention
+(``tanh(V x) * sigmoid(U x)`` -> 256, then ``w`` -> 8 heads), softmax over a bag's instances, a weighted sum per head,
+a LINEAR classifier to one logit. The detail of the release's weights (normalisation, context projection) is NOT
+reproduced: it is an operator of the same family, not the distributed weights (cf. ``CellAwareGNN/docs/abmil-options.md``).
 
-COMMENT LES 8 TETES SONT COMBINEES : CONCATENATION
----------------------------------------------------
-Les 8 vecteurs ponderes (un par tete) sont CONCATENES (8*D) puis envoyes au classifieur lineaire (8*D -> 1). La
-release fait de meme (son classifieur lineaire a une entree de ``8 * 3072 + ...``). Contrairement a la moyenne des tetes
-du bras D (``injection/abmil.py``), la concatenation laisse chaque tete porter sa propre direction de decision.
+HOW THE 8 HEADS ARE COMBINED: CONCATENATION
+-----------------------------------------------
+The 8 weighted vectors (one per head) are CONCATENATED (8*D) then fed to the linear classifier (8*D -> 1). The
+release does the same (its linear classifier has an input of ``8 * 3072 + ...``). Unlike the head average
+of arm D (``injection/abmil.py``), concatenation lets each head carry its own decision direction.
 
-POURQUOI LE CALCUL EST FAIT SANS MATERIALISER LES 8 VECTEURS
+WHY THE COMPUTATION IS DONE WITHOUT MATERIALISING THE 8 VECTORS
+-------------------------------------------------------------------
+The classifier is LINEAR: ``logit = sum_h c_h . (sum_i a_ih x_i) + b = sum_i sum_h a_ih (c_h . x_i) + b``. The
+scores ``s_ih = c_h . x_i`` (N x 8) are therefore computed first, then the weighted sum: same value, memory N*8 instead of N*8*D
+(with D = 1536 and bags of several tens of thousands of instances, the difference decides whether it fits on the GPU).
+``forward_explicit`` does the literal computation and serves as the tests' reference.
+
+THE "MEAN" CONTROL IS THE SAME MODEL WITH ``a_ih = 1/n``
 -------------------------------------------------------------
-Le classifieur est LINEAIRE : ``logit = sum_h c_h . (sum_i a_ih x_i) + b = sum_i sum_h a_ih (c_h . x_i) + b``. On calcule
-donc d'abord les scores ``s_ih = c_h . x_i`` (N x 8) puis la somme ponderee : meme valeur, memoire N*8 au lieu de N*8*D
-(avec D = 1536 et des sacs de plusieurs dizaines de milliers d'instances, la difference decide si ca tient sur le GPU).
-``forward_explicit`` fait le calcul litteral et sert de reference aux tests.
+Same classifier (same size, same initialisation), same V/U/w created but unused: the only difference with
+ABMIL is the weighting of the instances. That is what makes "ABMIL minus mean" measure the attention.
 
-LE TEMOIN « MOYENNE » EST LE MEME MODELE AVEC ``a_ih = 1/n``
--------------------------------------------------------------
-Meme classifieur (meme taille, meme initialisation), memes V/U/w crees mais inutilises : la seule difference avec
-l'ABMIL est la ponderation des instances. C'est ce qui fait que « ABMIL moins moyenne » mesure l'attention.
-
-PIEGE DU BRAS D, GARDE ICI : aucun ``detach`` entre l'attention et le logit (test_perdisease : le gradient atteint V, U, w).
+TRAP OF ARM D, GUARDED HERE: no ``detach`` between the attention and the logit (test_perdisease: the gradient reaches V, U, w).
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ HIDDEN = 256
 
 
 def segment_softmax(a: torch.Tensor, seg: torch.Tensor, n_bags: int) -> torch.Tensor:
-    """Softmax sur les instances de chaque sac, par tete. ``a`` : (N, H) ; somme = 1 par (sac, tete)."""
+    """Softmax over the instances of each bag, per head. ``a``: (N, H); sums to 1 per (bag, head)."""
     h = a.shape[1]
     idx = seg[:, None].expand(-1, h)
     m = torch.zeros(n_bags, h, dtype=a.dtype, device=a.device)
@@ -64,7 +64,7 @@ class BagClassifier(nn.Module):
         return torch.repeat_interleave(torch.arange(counts.numel(), device=device), counts)
 
     def attention(self, x: torch.Tensor, offsets: torch.Tensor) -> torch.Tensor:
-        """Poids ``alpha`` (N, H), somme 1 par sac et par tete."""
+        """Weights ``alpha`` (N, H), sums to 1 per bag and per head."""
         seg = self._seg(offsets, x.device)
         n_bags = offsets.numel() - 1
         if self.uniform:
@@ -83,7 +83,7 @@ class BagClassifier(nn.Module):
         return out + self.classifier.bias
 
     def forward_explicit(self, x: torch.Tensor, offsets: torch.Tensor) -> torch.Tensor:
-        """Version litterale (vecteurs de tete concatenes). Reference des tests ; trop gourmande en memoire pour l'entrainement."""
+        """Literal version (concatenated head vectors). Tests' reference; too memory-hungry for training."""
         seg = self._seg(offsets, x.device)
         alpha = self.attention(x, offsets)
         pooled = torch.zeros(offsets.numel() - 1, self.n_heads, self.dim, dtype=x.dtype, device=x.device)

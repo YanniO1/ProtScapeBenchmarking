@@ -1,22 +1,22 @@
-"""Metriques par pli : liste equilibree (PRIMAIRE), pool complet (secondaire), et bootstrap sur les medicaments positifs.
+"""Per-fold metrics: balanced list (PRIMARY), full pool (secondary), and bootstrap over the positive drugs.
 
-LISTE EQUILIBREE (PRIMAIRE)
----------------------------
-Tous les positifs du pli de test + autant de negatifs du pli de test tires au hasard, 10 tirages, moyenne des AUPRC.
-Niveau de hasard : 0,5 en limite, mais plus haut pour peu de positifs (``balanced_chance`` : ~0,6 pour k=5), imprime a cote. Les tirages ne dependent QUE de ``(graine de negatifs, graine de validation croisee, pli, tirage)`` : ils sont
-identiques pour toutes les variantes, ce qui rend les contrastes appaires.
+BALANCED LIST (PRIMARY)
+------------------------
+All the positives of the test fold + as many negatives of the test fold drawn at random, 10 draws, mean of the AUPRCs.
+Chance level: 0.5 in the limit, but higher for few positives (``balanced_chance``: ~0.6 for k=5), printed alongside. The draws depend ONLY on ``(negative seed, cross-validation seed, fold, draw)``: they are
+identical for all variants, which makes the contrasts paired.
 
-POOL COMPLET (SECONDAIRE)
--------------------------
-AUPRC et AUROC sur tous les candidats du pli ; le niveau de hasard de l'AUPRC est la PREVALENCE du pli (affichee),
-pas 0,5 : sans elle une AUPRC de 0,05 paraitrait faible alors qu'elle vaut plusieurs fois le hasard.
+FULL POOL (SECONDARY)
+----------------------
+AUPRC and AUROC over all candidates of the fold; the chance level of the AUPRC is the fold's PREVALENCE (displayed),
+not 0.5: without it an AUPRC of 0.05 would look weak although it is several times chance.
 
-BOOTSTRAP SUR LES MEDICAMENTS POSITIFS
---------------------------------------
-Les graines de validation croisee reutilisent les MEMES medicaments : moyenner sur graines et plis sous-estime la
-variance. On re-echantillonne donc les medicaments POSITIFS (avec remise) et on recalcule l'AUPRC de chaque liste avec
-des poids : un positif tire ``m`` fois pese ``m`` (equivaut a le dupliquer), les negatifs pesent ``c`` pour que
-poids positifs total = poids negatifs total (la liste reste equilibree). Un pli sans positif tire est ignore.
+BOOTSTRAP OVER THE POSITIVE DRUGS
+-----------------------------------
+The cross-validation seeds reuse the SAME drugs: averaging over seeds and folds underestimates the
+variance. The POSITIVE drugs are therefore resampled (with replacement) and the AUPRC of each list is recomputed with
+weights: a positive drawn ``m`` times weighs ``m`` (equivalent to duplicating it), the negatives weigh ``c`` so that
+total positive weight = total negative weight (the list stays balanced). A fold with no positive drawn is ignored.
 """
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ from ..eval.paper_metric import average_precision, list_metrics
 
 
 def weighted_average_precision(scores, labels, weights) -> float:
-    """AP a poids (egalites groupees) ; coincide avec ``sklearn.average_precision_score(sample_weight=...)``."""
+    """Weighted AP (ties grouped); matches ``sklearn.average_precision_score(sample_weight=...)``."""
     s = np.asarray(scores, dtype=np.float64)
     y = np.asarray(labels, dtype=np.float64)
     w = np.asarray(weights, dtype=np.float64)
@@ -43,18 +43,18 @@ def weighted_average_precision(scores, labels, weights) -> float:
     ends = np.r_[np.where(np.diff(s))[0], len(s) - 1]
     tp, fp = tps[ends], fps[ends]
     den = tp + fp
-    prec = np.divide(tp, den, out=np.zeros_like(tp), where=den > 0)   # tete de liste a poids nul : 0/0, sans effet (rappel inchange)
+    prec = np.divide(tp, den, out=np.zeros_like(tp), where=den > 0)   # head of the list at zero weight: 0/0, no effect (recall unchanged)
     rec = tp / tot
     return float(np.sum((rec - np.r_[0.0, rec[:-1]]) * prec))
 
 
 @lru_cache(maxsize=None)
 def balanced_chance(k: int, n_sim: int = 4000) -> float:
-    """AUPRC ATTENDUE d'un classement aleatoire sur une liste equilibree de ``k`` positifs et ``k`` negatifs.
+    """EXPECTED AUPRC of a random ranking on a balanced list of ``k`` positives and ``k`` negatives.
 
-    Pourquoi ne pas simplement dire 0,5 : 0,5 est la limite quand ``k`` grandit. Pour ``k`` petit l'AP d'un ordre aleatoire est plus
-    haute (k=1 : exactement 0,75, cf. tests/test_paper_metric.py) ; avec ~5 positifs par pli le « hasard » est ~0,6, pas 0,5.
-    Comparer une AUPRC de pli a 0,5 serait donc trop indulgent : on imprime cette valeur a cote.
+    Why not simply say 0.5: 0.5 is the limit as ``k`` grows. For small ``k`` the AP of a random order is
+    higher (k=1: exactly 0.75, cf. tests/test_paper_metric.py); with ~5 positives per fold "chance" is ~0.6, not 0.5.
+    Comparing a fold's AUPRC to 0.5 would therefore be too lenient: this value is printed alongside.
     """
     rng = np.random.default_rng([12345, k])
     y = np.r_[np.ones(k), np.zeros(k)]
@@ -62,7 +62,7 @@ def balanced_chance(k: int, n_sim: int = 4000) -> float:
 
 
 def balanced_negatives(pos: np.ndarray, neg: np.ndarray, cv_seed: int, fold: int, n_draws: int, neg_seed: int) -> List[np.ndarray]:
-    """``n_draws`` jeux de ``len(pos)`` negatifs distincts, tires dans ``neg`` ; independants de la variante."""
+    """``n_draws`` sets of ``len(pos)`` distinct negatives, drawn from ``neg``; independent of the variant."""
     if len(pos) == 0:
         return []
     if len(neg) < len(pos):
@@ -76,7 +76,7 @@ def balanced_negatives(pos: np.ndarray, neg: np.ndarray, cv_seed: int, fold: int
 
 def fold_metrics(scores: np.ndarray, y: np.ndarray, test_idx: np.ndarray, neg_draws: List[np.ndarray],
                  tie_seed: int = 0) -> Dict[str, float]:
-    """Metriques d'UN pli pour UNE variante. ``scores`` : un score par candidat (indexe globalement)."""
+    """Metrics of ONE fold for ONE variant. ``scores``: one score per candidate (indexed globally)."""
     from sklearn.metrics import roc_auc_score
     yt, st = y[test_idx], scores[test_idx]
     pos = test_idx[yt == 1]
@@ -94,11 +94,11 @@ def fold_metrics(scores: np.ndarray, y: np.ndarray, test_idx: np.ndarray, neg_dr
 
 
 def paired_bootstrap(records: Sequence[dict], a: str, b: str, n_boot: int = 2000, seed: int = 0) -> Dict[str, float]:
-    """Contraste ``a - b`` sur la metrique PRIMAIRE, bootstrap sur les medicaments positifs.
+    """Contrast ``a - b`` on the PRIMARY metric, bootstrap over the positive drugs.
 
-    ``records`` : un dict par (graine, pli, tirage) avec ``pos`` (indices globaux des positifs), ``neg`` (indices des
-    negatifs de la liste) et ``scores`` ({variante: vecteur de scores}). Renvoie la difference observee, l'IC 95 %
-    percentile et la part de replicats > 0.
+    ``records``: one dict per (seed, fold, draw) with ``pos`` (global indices of the positives), ``neg`` (indices of the
+    list's negatives) and ``scores`` ({variant: score vector}). Returns the observed difference, the 95 % percentile
+    CI, and the share of replicates > 0.
     """
     all_pos = np.unique(np.concatenate([np.asarray(r["pos"]) for r in records if len(r["pos"])]))
     pos_row = {int(d): i for i, d in enumerate(all_pos)}

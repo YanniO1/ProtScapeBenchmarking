@@ -1,19 +1,19 @@
-"""Entrainement et evaluation d'une graine de validation croisee, pour les cinq variantes.
+"""Training and evaluation of one cross-validation seed, for the five variants.
 
-PROTOCOLE (identique pour toutes les variantes ; seule la ponderation/les vecteurs changent)
---------------------------------------------------------------------------------------------
-* Plis externes : ``folds.outer_folds`` (5 plis, groupes par signature de cibles, stratifies).
-* Validation interne : ``folds.inner_split`` dans le jeu d'entrainement ; ELLE SEULE sert a l'arret precoce.
-* Perte : BCE avec REECHANTILLONNAGE de negatifs a chaque epoque (tous les positifs + ``NEG_RATIO`` fois plus de negatifs
-  tires a neuf) et ``pos_weight = NEG_RATIO`` : le gradient voit des classes equilibrees sans passer 3 000 sacs par epoque.
-* Adam, ``lr=1e-4`` et ``weight_decay=1e-4`` (valeurs du nom du dossier de la release), 100 epoques maximum, patience 15,
-  lots de 32 medicaments. Rien n'est regle sur les plis de test : ces constantes sont fixees ici, avant les resultats.
-* Critere d'arret : perte de validation EQUILIBREE (moyenne de la perte des positifs et de celle des negatifs). On ne prend
-  pas l'AUPRC de validation : avec ~5 positifs de validation elle est en escalier, la perte est lisse.
-* A graine egale, les quatre reseaux (reel, moyenne, permute, aleatoire) partent des MEMES poids initiaux
-  (meme graine torch, memes formes) et voient les MEMES lots de negatifs.
-* Base de popularite : regression logistique sur ``log1p(nb d'indications pour d'AUTRES maladies)`` et ``log1p(nb de cibles
-  couvertes)``, equilibree par classe, sans embeddings. Le nombre d'indications EXCLUT la maladie visee.
+PROTOCOL (identical for all variants; only the weighting/vectors change)
+----------------------------------------------------------------------------
+* Outer folds: ``folds.outer_folds`` (5 folds, grouped by target signature, stratified).
+* Internal validation: ``folds.inner_split`` within the training set; it ALONE is used for early stopping.
+* Loss: BCE with negative RESAMPLING at every epoch (all the positives + ``NEG_RATIO`` times as many freshly
+  drawn negatives) and ``pos_weight = NEG_RATIO``: the gradient sees balanced classes without going over 3,000 bags per epoch.
+* Adam, ``lr=1e-4`` and ``weight_decay=1e-4`` (values from the release folder name), 100 epochs maximum, patience 15,
+  batches of 32 drugs. Nothing is tuned on the test folds: these constants are fixed here, before the results.
+* Stopping criterion: BALANCED validation loss (mean of the positives' loss and the negatives' loss). Validation
+  AUPRC is not used: with ~5 validation positives it is a step function, the loss is smooth.
+* At equal seed, the four networks (real, mean, permuted, random) start from the SAME initial weights
+  (same torch seed, same shapes) and see the SAME batches of negatives.
+* Popularity baseline: logistic regression on ``log1p(number of indications for OTHER diseases)`` and ``log1p(number of
+  covered targets)``, class-balanced, no embeddings. The number of indications EXCLUDES the target disease.
 """
 
 from __future__ import annotations
@@ -66,17 +66,17 @@ def balanced_val_loss(logits: np.ndarray, y: np.ndarray) -> float:
 
 def train_one(v: VariantInputs, uniform: bool, y: np.ndarray, fit_idx: np.ndarray, val_idx: np.ndarray, seed: int,
               device, cfg: TrainConfig = TrainConfig(), table_t=None):
-    """Entraine une tete ; renvoie ``(modele au meilleur epoch, infos)``."""
+    """Trains one head; returns ``(model at the best epoch, info)``."""
     import torch
     torch.manual_seed(seed)
     if table_t is None:
         table_t = torch.from_numpy(v.table).to(device)
     model = BagClassifier(v.table.shape[1], uniform=uniform).to(device)
     opt = torch.optim.Adam(model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
-    rng = np.random.default_rng([seed, 1])          # meme suite de negatifs pour toutes les variantes
+    rng = np.random.default_rng([seed, 1])          # same sequence of negatives for all variants
     pos, neg = fit_idx[y[fit_idx] == 1], fit_idx[y[fit_idx] == 0]
     if len(pos) == 0 or (y[val_idx] == 1).sum() == 0:
-        raise ValueError("entrainement ou validation sans positif : plis incompatibles avec si peu de positifs")
+        raise ValueError("training or validation with no positive: folds incompatible with so few positives")
     pw = torch.tensor(float(cfg.neg_ratio), device=device)
     best, best_state, bad, hist = float("inf"), None, 0, []
     for ep in range(cfg.max_epochs):

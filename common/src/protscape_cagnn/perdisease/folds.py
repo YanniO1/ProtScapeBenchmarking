@@ -1,14 +1,14 @@
-"""Plis groupes par signature de cibles, et validation interne.
+"""Folds grouped by target signature, and internal validation.
 
-POURQUOI DES PLIS GROUPES (garde anti-fuite, §7 de la demande)
---------------------------------------------------------------
-Sels, esters et derives d'un meme principe actif ont le MEME ensemble de cibles, donc exactement le meme sac :
-si l'un est en entrainement et l'autre en test, le modele « reconnait » le sac sans rien generaliser. On groupe donc par
-signature = ensemble des cibles COUVERTES (c'est l'identite du sac, l'entree du modele), et on utilise
-``StratifiedGroupKFold`` : jamais deux plis pour une meme signature, classes reparties au mieux.
+WHY GROUPED FOLDS (anti-leak guard, §7 of the request)
+---------------------------------------------------------
+Salts, esters and derivatives of the same active substance have the SAME set of targets, hence exactly the same bag:
+if one is in training and the other in test, the model "recognises" the bag without generalising anything. They are therefore
+grouped by signature = set of COVERED targets (the bag's identity, the model's input), using
+``StratifiedGroupKFold``: never two folds for the same signature, classes spread as evenly as possible.
 
-La validation interne (arret precoce) est prise DANS le jeu d'entrainement, groupee de la meme facon : on ne regle
-jamais rien sur le pli de test.
+The internal validation (early stopping) is taken FROM the training set, grouped the same way: nothing
+is ever tuned on the test fold.
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ import numpy as np
 
 
 def signatures(targets: Sequence[np.ndarray]) -> np.ndarray:
-    """Un entier de groupe par medicament : meme ensemble de cibles couvertes -> meme entier."""
+    """One group integer per drug: same set of covered targets -> same integer."""
     seen = {}
     out = np.empty(len(targets), dtype=np.int64)
     for i, t in enumerate(targets):
@@ -35,7 +35,7 @@ def outer_folds(y: np.ndarray, groups: np.ndarray, seed: int, n_splits: int = 5)
 
 def inner_split(train_idx: np.ndarray, y: np.ndarray, groups: np.ndarray, seed: int,
                 n_splits: int = 5) -> Tuple[np.ndarray, np.ndarray]:
-    """``(fit, val)`` : un des ``n_splits`` plis internes (le premier) devient la validation, groupes respectes."""
+    """``(fit, val)``: one of the ``n_splits`` internal folds (the first) becomes validation, groups respected."""
     from sklearn.model_selection import StratifiedGroupKFold
     sk = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=seed + 10_000)
     fit, val = next(iter(sk.split(np.zeros(len(train_idx)), y[train_idx], groups[train_idx])))

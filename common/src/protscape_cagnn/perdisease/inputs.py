@@ -1,25 +1,25 @@
-"""Magasin de vecteurs par gene, variantes d'entree, et sacs de medicaments.
+"""Per-gene vector store, input variants, and drug bags.
 
-UN MAGASIN, QUATRE VARIANTES, UN SEUL ``rows``
-----------------------------------------------
-Les instances de tous les genes cibles sont stockees UNE fois (``table``). Le sac d'un medicament = la concatenation
-des sacs de ses genes cibles (sac PLAT, sans mise en commun a deux niveaux). Une variante ne copie rien : elle change soit
-la table, soit la correspondance gene -> sac source.
+ONE STORE, FOUR VARIANTS, A SINGLE ``rows``
+--------------------------------------------
+The instances of all target genes are stored ONCE (``table``). A drug's bag = the concatenation
+of its target genes' bags (FLAT bag, no two-level pooling). A variant copies nothing: it changes either
+the table or the gene -> source bag mapping.
 
-* ``real``     : le gene ``g`` utilise son propre sac.
-* ``permuted`` : le gene ``g`` utilise le sac COMPLET du gene ``perm[g]`` (meme schema que le bras B : derangement a un seul
-  cycle, ``features/permutation.cyclic_derangement``). Les sacs sont deplaces en entier ; le multiensemble de vecteurs et le
-  nombre de cibles par medicament sont conserves. La TAILLE de sac d'un medicament, elle, change (il recoit les sacs d'autres
-  genes) : c'est inherent a une permutation entre genes de tailles differentes, et c'est mesure (``size_shift``).
-* ``random``   : un vecteur gaussien FIXE par gene, repete sur toute la taille de son sac (tailles de sac conservees).
-  Echelle : voir ci-dessous.
+* ``real``     : gene ``g`` uses its own bag.
+* ``permuted`` : gene ``g`` uses the WHOLE bag of gene ``perm[g]`` (same scheme as arm B: a single-cycle
+  derangement, ``features/permutation.cyclic_derangement``). The bags are moved whole; the multiset of vectors and the
+  number of targets per drug are preserved. The bag SIZE of a drug, however, changes (it receives other genes' bags):
+  that is inherent to a permutation between genes of different sizes, and it is measured (``size_shift``).
+* ``random``   : one FIXED Gaussian vector per gene, repeated over the whole size of its bag (bag sizes preserved).
+  Scale: see below.
 
-POURQUOI STANDARDISER
----------------------
-Les entrees sont centrees-reduites par dimension (statistiques des instances reelles, sans etiquette) pour TOUTES les
-variantes. Un temoin aleatoire « a l'echelle de Xavier » du graphe (ecart-type ~0,0085) n'aurait pas la meme echelle que ces
-entrees : apres standardisation, N(0, 1) EST l'echelle des vecteurs reels, ce qui est la comparaison voulue. (Ecart assume par
-rapport a la lettre de la demande ; sans effet sur le classement des variantes pour une tete lineaire/porte entrainee par Adam.)
+WHY STANDARDISE
+----------------
+The inputs are centred and scaled per dimension (statistics of the real instances, no label) for ALL
+variants. A random control "at the Xavier scale" of the graph (standard deviation ~0.0085) would not have the same scale as these
+inputs: after standardisation, N(0, 1) IS the scale of the real vectors, which is the intended comparison. (Deviation accepted from
+the letter of the request; no effect on the ranking of the variants for a linear/gated head trained by Adam.)
 """
 
 from __future__ import annotations
@@ -35,13 +35,13 @@ from ..features.permutation import cyclic_derangement
 @dataclass
 class GeneStore:
     genes: np.ndarray        # (G,) cles de genes (node_index)
-    offsets: np.ndarray      # (G+1,) debut de chaque sac dans ``instances``
+    offsets: np.ndarray      # (G+1,) start of each bag in ``instances``
     instances: np.ndarray    # (N, D) float32, BRUTES
     mean: np.ndarray = None
     std: np.ndarray = None
 
     def standardize(self) -> "GeneStore":
-        """Centre-reduit par dimension, par blocs (pas de copie float64 de 1,5 Go)."""
+        """Centres and scales per dimension, in blocks (no 1.5 GB float64 copy)."""
         x, n = self.instances, self.instances.shape[0]
         s1 = np.zeros(x.shape[1]); s2 = np.zeros(x.shape[1])
         for a in range(0, n, 50_000):
@@ -68,7 +68,7 @@ class VariantInputs:
 
 
 def build_variant(name: str, store: GeneStore, drug_targets: Sequence[np.ndarray], seed: int) -> VariantInputs:
-    """``name`` in {real, permuted, random}. ``drug_targets`` : cles de genes par medicament (toutes dans ``store.genes``)."""
+    """``name`` in {real, permuted, random}. ``drug_targets``: gene keys per drug (all in ``store.genes``)."""
     pos = {int(g): i for i, g in enumerate(store.genes)}
     G = len(store.genes)
     if name == "real":
@@ -78,7 +78,7 @@ def build_variant(name: str, store: GeneStore, drug_targets: Sequence[np.ndarray
     elif name == "random":
         vec = np.random.default_rng([seed, 7]).standard_normal((G, store.instances.shape[1])).astype(np.float32)
         table = vec
-        src = np.arange(G)  # chaque instance du gene g pointe vers la ligne g : tailles de sac conservees, vecteur repete
+        src = np.arange(G)  # each instance of gene g points to row g: bag sizes preserved, vector repeated
     else:
         raise ValueError(name)
     per_gene: List[np.ndarray] = []
@@ -98,7 +98,7 @@ def size_shift(real: VariantInputs, other: VariantInputs) -> Dict[str, float]:
 
 
 def make_batch(v: VariantInputs, idx: Sequence[int], table_t, device):
-    """``(x, offsets)`` pour les medicaments ``idx`` ; ``table_t`` : la table deja sur ``device``."""
+    """``(x, offsets)`` for drugs ``idx``; ``table_t``: the table already on ``device``."""
     import torch
     rows = [v.bag_rows[int(i)] for i in idx]
     lens = np.asarray([len(r) for r in rows], dtype=np.int64)
