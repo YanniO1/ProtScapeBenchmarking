@@ -111,7 +111,7 @@ class KeyResolution(unittest.TestCase):
     def test_missing_key_names_the_forms_tried(self):
         emb, names, cids, n_genes = _synthetic.make(0, int_ids=True)
         del names[cids[1]]
-        with self.assertRaisesRegex(FeatureBuildError, r"absent de protein_names.*64"):
+        with self.assertRaisesRegex(FeatureBuildError, r"absent from protein_names.*64"):
             build_feature_set(emb, names, cids, dim=8, expect=Expect(_synthetic.N_CTX, _synthetic.DIM_IN, n_genes))
 
     def test_ids_colliding_as_text_are_refused(self):
