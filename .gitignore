@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+# Large derived artifacts: embeddings, graphs, per-run outputs, SLURM logs
+*.pt
+*.plk
+graphs/
+runs*/
+outputs/
+slurm/
+*.out
+*.log

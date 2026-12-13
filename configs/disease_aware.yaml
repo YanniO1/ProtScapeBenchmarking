@@ -1,0 +1,19 @@
+# Paths and fixed settings for downstream_tasks.disease_aware.
+# Relative paths are resolved against the repository root.
+# Every key can be overridden by the environment variable named in brackets.
+
+inference_root: ../protscape_release/embeddings          # [DA_INFERENCE_ROOT]
+inference_model: s2gae_att_k1_fixed_do04_uni5e6          # [DA_INFERENCE_MODEL]
+tt_dataset_dir: ../protscape_release/data/downstream_tasks/therapeutic_target_dataset  # [DA_TT_DATASET_DIR]
+networks_bulk_zip: ../protscape_release/data/networks_bulk.zip  # [DA_NETWORKS_BULK_ZIP] context names only
+esm2_embeddings: ../protscape_release/data/sequence_embeddings/gene_protein_embeddings_esm2_3B_layer33.plk  # [DA_ESM2_EMBEDDINGS]
+
+# Downloaded once on a node with internet (prep_external), read offline by jobs.
+external_dir: outputs/disease_aware/external             # [DA_EXTERNAL_DIR]
+# Compact per-protein embedding cache written by build_cache.
+cache_dir: outputs/disease_aware/cache                   # [DA_CACHE_DIR]
+# One JSON per run, plus gathered tables.
+output_dir: outputs/disease_aware/runs                   # [DA_OUTPUT_DIR]
+
+ot_release: "24.03"                                      # [DA_OT_RELEASE] same release as the labels
+text_model: cambridgeltl/SapBERT-from-PubMedBERT-fulltext  # [DA_TEXT_MODEL]

@@ -1,0 +1,2299 @@
+{
+  "diseases": [
+    "EFO_0003767",
+    "EFO_0000685",
+    "EFO_0000305",
+    "EFO_1001207",
+    "EFO_0000571",
+    "EFO_0000676",
+    "EFO_0001361",
+    "MONDO_0005148",
+    "MONDO_0007915",
+    "EFO_0000274",
+    "MONDO_0004979",
+    "EFO_0000341",
+    "EFO_1001249",
+    "EFO_0003884",
+    "MONDO_0005180"
+  ],
+  "names": {
+    "EFO_0003767": "Inflammatory bowel disease",
+    "EFO_0000685": "Rheumatoid arthritis",
+    "EFO_0000305": "Breast carcinoma",
+    "EFO_1001207": "Systolic heart failure",
+    "EFO_0000571": "Lung adenocarcinoma",
+    "EFO_0000676": "Psoriasis",
+    "EFO_0001361": "Pulmonary arterial hypertension",
+    "MONDO_0005148": "Type 2 diabetes",
+    "MONDO_0007915": "Systemic lupus erythematosus",
+    "EFO_0000274": "Atopic eczema",
+    "MONDO_0004979": "Asthma",
+    "EFO_0000341": "COPD",
+    "EFO_1001249": "NASH",
+    "EFO_0003884": "Chronic kidney disease",
+    "MONDO_0005180": "Parkinson disease"
+  },
+  "texts": {
+    "EFO_0003767": {
+      "name": "inflammatory bowel disease",
+      "description": "A spectrum of small and large bowel inflammatory diseases of unknown etiology. It includes Crohn's disease, ulcerative colitis, and colitis of indeterminate type."
+    },
+    "EFO_0000685": {
+      "name": "rheumatoid arthritis",
+      "description": "A chronic systemic disease, primarily of the joints, marked by inflammatory changes in the synovial membranes and articular structures, widespread fibrinoid degeneration of the collagen fibers in mesenchymal tissues, and by atrophy and rarefaction of bony structures. Etiology is unknown, but autoimmune mechanisms have been implicated."
+    },
+    "EFO_0000305": {
+      "name": "breast carcinoma",
+      "description": "A carcinoma that arises from epithelial cells of the breast"
+    },
+    "EFO_1001207": {
+      "name": "systolic heart failure",
+      "description": "Heart failure caused by abnormal myocardial contraction during systole leading to defective cardiac emptying."
+    },
+    "EFO_0000571": {
+      "name": "lung adenocarcinoma",
+      "description": "A carcinoma that arises from the lung and is characterized by the presence of malignant glandular epithelial cells. There is a male predilection with a male to female ratio of 2:1. Usually lung adenocarcinoma is asymptomatic and is identified through screening studies or as an incidental radiologic finding. If clinical symptoms are present they include shortness of breath, cough, hemoptysis, chest pain, and fever. Tobacco smoke is a known risk factor."
+    },
+    "EFO_0000676": {
+      "name": "psoriasis",
+      "description": "A common genetically determined, chronic, inflammatory skin disease characterized by rounded erythematous, dry, scaling patches. The lesions have a predilection for nails, scalp, genitalia, extensor surfaces, and the lumbosacral region. Accelerated epidermopoiesis is considered to be the fundamental pathologic feature in psoriasis."
+    },
+    "EFO_0001361": {
+      "name": "pulmonary arterial hypertension",
+      "description": "A syndrome with pathological changes in the pulmonary arteries and impaired PULMONARY CIRCULATION that can be the result of PULMONARY HYPERTENSION. Ayerza syndrome is characterized by slowly developing ASTHMA; BRONCHITIS; DYSPNEA; and CYANOSIS in association with POLYCYTHEMIA."
+    },
+    "MONDO_0005148": {
+      "name": "type 2 diabetes mellitus",
+      "description": "A type of diabetes mellitus that is characterized by insulin resistance or desensitization and increased blood glucose levels. This is a chronic disease that can develop gradually over the life of a patient and can be linked to both environmental factors and heredity."
+    },
+    "MONDO_0007915": {
+      "name": "systemic lupus erythematosus",
+      "description": "An autoimmune multi-organ disease typically associated with vasculopathy and autoantibody production. Most patients have antinuclear antibodies (ANA). The presence of anti-dsDNA or anti-Smith antibodies are highly-specific."
+    },
+    "EFO_0000274": {
+      "name": "atopic eczema",
+      "description": "A chronic inflammatory genetically determined disease of the skin marked by increased ability to form reagin (IgE), with increased susceptibility to allergic rhinitis and asthma, and hereditary disposition to a lowered threshold for pruritus. It is manifested by lichenification, excoriation, and crusting, mainly on the flexural surfaces of the elbow and knee. In infants it is known as infantile eczema."
+    },
+    "MONDO_0004979": {
+      "name": "asthma",
+      "description": "A bronchial disease that is characterized by chronic inflammation and narrowing of the airways, which is caused by a combination of environmental and genetic factors resulting in recurring periods of wheezing (a whistling sound while breathing), chest tightness, shortness of breath, mucus production and coughing. The symptoms appear due to a variety of triggers such as allergens, irritants, respiratory infections, weather changes, exercise, stress, reflux disease, medications, foods and emotional anxiety."
+    },
+    "EFO_0000341": {
+      "name": "chronic obstructive pulmonary disease",
+      "description": "A group of disorders affecting the bronchi and the lung parenchyma. It is characterized by chronic and irreversible obstruction of the airflow. It includes chronic bronchitis and pulmonary emphysema."
+    },
+    "EFO_1001249": {
+      "name": "non-alcoholic steatohepatitis",
+      "description": "Metabolic dysfunction-associated steatohepatitis (MASH, formerly known as nonalcoholic steatohepatitis or NASH) is a type of fatty liver disease. It often develops due to a metabolic disorder, such as obesity or diabetes, resulting in a toxic buildup of fat in the liver. It is the most severe form of metabolic dysfunction-associated steatotic liver disease (MASLD, formerly known as nonalcoholic fatty liver disease or NAFLD)."
+    },
+    "EFO_0003884": {
+      "name": "chronic kidney disease",
+      "description": "The end-stage of CHRONIC RENAL INSUFFICIENCY. It is characterized by the severe irreversible kidney damage (as measured by the level of PROTEINURIA) and the reduction in GLOMERULAR FILTRATION RATE to less than 15 ml per min (Kidney Foundation: Kidney Disease Outcome Quality Initiative, 2002). These patients generally require HEMODIALYSIS or KIDNEY TRANSPLANTATION."
+    },
+    "MONDO_0005180": {
+      "name": "Parkinson disease",
+      "description": "A progressive degenerative disorder of the central nervous system characterized by loss of dopamine producing neurons in the substantia nigra and the presence of Lewy bodies in the substantia nigra and locus coeruleus. Signs and symptoms include tremor which is most pronounced during rest, muscle rigidity, slowing of the voluntary movements, a tendency to fall back, and a mask-like facial expression."
+    }
+  },
+  "n_pairs": 105,
+  "n_perm": 10000,
+  "mantel": "one-sided, H1 rho>0, simultaneous row/column permutation, p=(hits+1)/(n+1)",
+  "jaccard": [
+    [
+      1.0,
+      0.25630252100840334,
+      0.10218978102189781,
+      0.005434782608695652,
+      0.011363636363636364,
+      0.21810699588477367,
+      0.07386363636363637,
+      0.16312056737588654,
+      0.14545454545454545,
+      0.20253164556962025,
+      0.23316062176165803,
+      0.14754098360655737,
+      0.07428571428571429,
+      0.14909090909090908,
+      0.17676767676767677
+    ],
+    [
+      0.25630252100840334,
+      1.0,
+      0.15562913907284767,
+      0.013100436681222707,
+      0.11940298507462686,
+      0.2610294117647059,
+      0.12380952380952381,
+      0.14329268292682926,
+      0.21052631578947367,
+      0.15609756097560976,
+      0.25,
+      0.09,
+      0.15763546798029557,
+      0.21,
+      0.12903225806451613
+    ],
+    [
+      0.10218978102189781,
+      0.15562913907284767,
+      1.0,
+      0.26344086021505375,
+      0.2391304347826087,
+      0.3007518796992481,
+      0.08144796380090498,
+      0.23127035830618892,
+      0.3017241379310345,
+      0.02127659574468085,
+      0.11627906976744186,
+      0.2222222222222222,
+      0.00847457627118644,
+      0.2664359861591695,
+      0.15040650406504066
+    ],
+    [
+      0.005434782608695652,
+      0.013100436681222707,
+      0.26344086021505375,
+      1.0,
+      0.0,
+      0.2722222222222222,
+      0.008264462809917356,
+      0.2548076923076923,
+      0.3602941176470588,
+      0.0,
+      0.011834319526627219,
+      0.33125,
+      0.03418803418803419,
+      0.27040816326530615,
+      0.0
+    ],
+    [
+      0.011363636363636364,
+      0.11940298507462686,
+      0.2391304347826087,
+      0.0,
+      1.0,
+      0.11,
+      0.017699115044247787,
+      0.0,
+      0.08536585365853659,
+      0.008695652173913044,
+      0.07894736842105263,
+      0.0,
+      0.0,
+      0.04310344827586207,
+      0.08904109589041095
+    ],
+    [
+      0.21810699588477367,
+      0.2610294117647059,
+      0.3007518796992481,
+      0.2722222222222222,
+      0.11,
+      1.0,
+      0.04017857142857143,
+      0.24414715719063546,
+      0.38317757009345793,
+      0.15841584158415842,
+      0.18487394957983194,
+      0.2607003891050584,
+      0.03571428571428571,
+      0.27208480565371024,
+      0.06538461538461539
+    ],
+    [
+      0.07386363636363637,
+      0.12380952380952381,
+      0.08144796380090498,
+      0.008264462809917356,
+      0.017699115044247787,
+      0.04017857142857143,
+      1.0,
+      0.14224137931034483,
+      0.05,
+      0.024193548387096774,
+      0.24113475177304963,
+      0.13612565445026178,
+      0.041666666666666664,
+      0.10480349344978165,
+      0.24087591240875914
+    ],
+    [
+      0.16312056737588654,
+      0.14329268292682926,
+      0.23127035830618892,
+      0.2548076923076923,
+      0.0,
+      0.24414715719063546,
+      0.14224137931034483,
+      1.0,
+      0.22388059701492538,
+      0.05138339920948617,
+      0.1760299625468165,
+      0.35877862595419846,
+      0.15789473684210525,
+      0.45185185185185184,
+      0.2261904761904762
+    ],
+    [
+      0.14545454545454545,
+      0.21052631578947367,
+      0.3017241379310345,
+      0.3602941176470588,
+      0.08536585365853659,
+      0.38317757009345793,
+      0.05,
+      0.22388059701492538,
+      1.0,
+      0.09195402298850575,
+      0.07692307692307693,
+      0.2727272727272727,
+      0.021739130434782608,
+      0.27419354838709675,
+      0.0787037037037037
+    ],
+    [
+      0.20253164556962025,
+      0.15609756097560976,
+      0.02127659574468085,
+      0.0,
+      0.008695652173913044,
+      0.15841584158415842,
+      0.024193548387096774,
+      0.05138339920948617,
+      0.09195402298850575,
+      1.0,
+      0.1503267973856209,
+      0.13541666666666666,
+      0.058823529411764705,
+      0.08085106382978724,
+      0.05555555555555555
+    ],
+    [
+      0.23316062176165803,
+      0.25,
+      0.11627906976744186,
+      0.011834319526627219,
+      0.07894736842105263,
+      0.18487394957983194,
+      0.24113475177304963,
+      0.1760299625468165,
+      0.07692307692307693,
+      0.1503267973856209,
+      1.0,
+      0.25471698113207547,
+      0.06097560975609756,
+      0.16153846153846155,
+      0.20994475138121546
+    ],
+    [
+      0.14754098360655737,
+      0.09,
+      0.2222222222222222,
+      0.33125,
+      0.0,
+      0.2607003891050584,
+      0.13612565445026178,
+      0.35877862595419846,
+      0.2727272727272727,
+      0.13541666666666666,
+      0.25471698113207547,
+      1.0,
+      0.06930693069306931,
+      0.36507936507936506,
+      0.15486725663716813
+    ],
+    [
+      0.07428571428571429,
+      0.15763546798029557,
+      0.00847457627118644,
+      0.03418803418803419,
+      0.0,
+      0.03571428571428571,
+      0.041666666666666664,
+      0.15789473684210525,
+      0.021739130434782608,
+      0.058823529411764705,
+      0.06097560975609756,
+      0.06930693069306931,
+      1.0,
+      0.1559633027522936,
+      0.06289308176100629
+    ],
+    [
+      0.14909090909090908,
+      0.21,
+      0.2664359861591695,
+      0.27040816326530615,
+      0.04310344827586207,
+      0.27208480565371024,
+      0.10480349344978165,
+      0.45185185185185184,
+      0.27419354838709675,
+      0.08085106382978724,
+      0.16153846153846155,
+      0.36507936507936506,
+      0.1559633027522936,
+      1.0,
+      0.16015625
+    ],
+    [
+      0.17676767676767677,
+      0.12903225806451613,
+      0.15040650406504066,
+      0.0,
+      0.08904109589041095,
+      0.06538461538461539,
+      0.24087591240875914,
+      0.2261904761904762,
+      0.0787037037037037,
+      0.05555555555555555,
+      0.20994475138121546,
+      0.15486725663716813,
+      0.06289308176100629,
+      0.16015625,
+      1.0
+    ]
+  ],
+  "jaccard_neighbours": {
+    "EFO_0003767": [
+      [
+        "EFO_0000685",
+        0.256
+      ],
+      [
+        "MONDO_0004979",
+        0.233
+      ],
+      [
+        "EFO_0000676",
+        0.218
+      ]
+    ],
+    "EFO_0000685": [
+      [
+        "EFO_0000676",
+        0.261
+      ],
+      [
+        "EFO_0003767",
+        0.256
+      ],
+      [
+        "MONDO_0004979",
+        0.25
+      ]
+    ],
+    "EFO_0000305": [
+      [
+        "MONDO_0007915",
+        0.302
+      ],
+      [
+        "EFO_0000676",
+        0.301
+      ],
+      [
+        "EFO_0003884",
+        0.266
+      ]
+    ],
+    "EFO_1001207": [
+      [
+        "MONDO_0007915",
+        0.36
+      ],
+      [
+        "EFO_0000341",
+        0.331
+      ],
+      [
+        "EFO_0000676",
+        0.272
+      ]
+    ],
+    "EFO_0000571": [
+      [
+        "EFO_0000305",
+        0.239
+      ],
+      [
+        "EFO_0000685",
+        0.119
+      ],
+      [
+        "EFO_0000676",
+        0.11
+      ]
+    ],
+    "EFO_0000676": [
+      [
+        "MONDO_0007915",
+        0.383
+      ],
+      [
+        "EFO_0000305",
+        0.301
+      ],
+      [
+        "EFO_1001207",
+        0.272
+      ]
+    ],
+    "EFO_0001361": [
+      [
+        "MONDO_0004979",
+        0.241
+      ],
+      [
+        "MONDO_0005180",
+        0.241
+      ],
+      [
+        "MONDO_0005148",
+        0.142
+      ]
+    ],
+    "MONDO_0005148": [
+      [
+        "EFO_0003884",
+        0.452
+      ],
+      [
+        "EFO_0000341",
+        0.359
+      ],
+      [
+        "EFO_1001207",
+        0.255
+      ]
+    ],
+    "MONDO_0007915": [
+      [
+        "EFO_0000676",
+        0.383
+      ],
+      [
+        "EFO_1001207",
+        0.36
+      ],
+      [
+        "EFO_0000305",
+        0.302
+      ]
+    ],
+    "EFO_0000274": [
+      [
+        "EFO_0003767",
+        0.203
+      ],
+      [
+        "EFO_0000676",
+        0.158
+      ],
+      [
+        "EFO_0000685",
+        0.156
+      ]
+    ],
+    "MONDO_0004979": [
+      [
+        "EFO_0000341",
+        0.255
+      ],
+      [
+        "EFO_0000685",
+        0.25
+      ],
+      [
+        "EFO_0001361",
+        0.241
+      ]
+    ],
+    "EFO_0000341": [
+      [
+        "EFO_0003884",
+        0.365
+      ],
+      [
+        "MONDO_0005148",
+        0.359
+      ],
+      [
+        "EFO_1001207",
+        0.331
+      ]
+    ],
+    "EFO_1001249": [
+      [
+        "MONDO_0005148",
+        0.158
+      ],
+      [
+        "EFO_0000685",
+        0.158
+      ],
+      [
+        "EFO_0003884",
+        0.156
+      ]
+    ],
+    "EFO_0003884": [
+      [
+        "MONDO_0005148",
+        0.452
+      ],
+      [
+        "EFO_0000341",
+        0.365
+      ],
+      [
+        "MONDO_0007915",
+        0.274
+      ]
+    ],
+    "MONDO_0005180": [
+      [
+        "EFO_0001361",
+        0.241
+      ],
+      [
+        "MONDO_0005148",
+        0.226
+      ],
+      [
+        "MONDO_0004979",
+        0.21
+      ]
+    ]
+  },
+  "genetic_coverage": {
+    "0.0": {
+      "EFO_0003767": 1006,
+      "EFO_0000685": 681,
+      "EFO_0000305": 607,
+      "EFO_1001207": 5,
+      "EFO_0000571": 76,
+      "EFO_0000676": 640,
+      "EFO_0001361": 50,
+      "MONDO_0005148": 1743,
+      "MONDO_0007915": 513,
+      "EFO_0000274": 262,
+      "MONDO_0004979": 802,
+      "EFO_0000341": 435,
+      "EFO_1001249": 3,
+      "EFO_0003884": 175,
+      "MONDO_0005180": 331
+    },
+    "0.5": {
+      "EFO_0003767": 201,
+      "EFO_0000685": 105,
+      "EFO_0000305": 133,
+      "EFO_1001207": 0,
+      "EFO_0000571": 8,
+      "EFO_0000676": 65,
+      "EFO_0001361": 21,
+      "MONDO_0005148": 299,
+      "MONDO_0007915": 72,
+      "EFO_0000274": 35,
+      "MONDO_0004979": 129,
+      "EFO_0000341": 64,
+      "EFO_1001249": 0,
+      "EFO_0003884": 24,
+      "MONDO_0005180": 78
+    }
+  },
+  "results": {
+    "text": {
+      "centered": {
+        "spearman": 0.12040279465312846,
+        "mantel_p": 0.070992900709929,
+        "neighbours": {
+          "EFO_0003767": [
+            [
+              "EFO_0000341",
+              0.103
+            ],
+            [
+              "MONDO_0005148",
+              0.08
+            ],
+            [
+              "EFO_0000274",
+              0.05
+            ]
+          ],
+          "EFO_0000685": [
+            [
+              "MONDO_0007915",
+              0.363
+            ],
+            [
+              "EFO_0003767",
+              0.047
+            ],
+            [
+              "EFO_0000676",
+              0.029
+            ]
+          ],
+          "EFO_0000305": [
+            [
+              "EFO_0000571",
+              0.217
+            ],
+            [
+              "EFO_0000341",
+              0.058
+            ],
+            [
+              "EFO_0000676",
+              0.001
+            ]
+          ],
+          "EFO_1001207": [
+            [
+              "EFO_0003884",
+              0.096
+            ],
+            [
+              "EFO_1001249",
+              0.07
+            ],
+            [
+              "EFO_0001361",
+              0.038
+            ]
+          ],
+          "EFO_0000571": [
+            [
+              "EFO_0000305",
+              0.217
+            ],
+            [
+              "EFO_0000341",
+              0.162
+            ],
+            [
+              "EFO_0001361",
+              0.116
+            ]
+          ],
+          "EFO_0000676": [
+            [
+              "EFO_0000274",
+              0.473
+            ],
+            [
+              "EFO_0000685",
+              0.029
+            ],
+            [
+              "EFO_0000305",
+              0.001
+            ]
+          ],
+          "EFO_0001361": [
+            [
+              "MONDO_0004979",
+              0.202
+            ],
+            [
+              "EFO_0000571",
+              0.116
+            ],
+            [
+              "EFO_0000341",
+              0.039
+            ]
+          ],
+          "MONDO_0005148": [
+            [
+              "EFO_0003767",
+              0.08
+            ],
+            [
+              "EFO_0003884",
+              0.072
+            ],
+            [
+              "MONDO_0004979",
+              0.045
+            ]
+          ],
+          "MONDO_0007915": [
+            [
+              "EFO_0000685",
+              0.363
+            ],
+            [
+              "EFO_1001249",
+              0.121
+            ],
+            [
+              "EFO_0003767",
+              -0.04
+            ]
+          ],
+          "EFO_0000274": [
+            [
+              "EFO_0000676",
+              0.473
+            ],
+            [
+              "MONDO_0004979",
+              0.052
+            ],
+            [
+              "EFO_0003767",
+              0.05
+            ]
+          ],
+          "MONDO_0004979": [
+            [
+              "EFO_0001361",
+              0.202
+            ],
+            [
+              "EFO_0000341",
+              0.165
+            ],
+            [
+              "EFO_0000274",
+              0.052
+            ]
+          ],
+          "EFO_0000341": [
+            [
+              "MONDO_0004979",
+              0.165
+            ],
+            [
+              "EFO_0000571",
+              0.162
+            ],
+            [
+              "EFO_0003767",
+              0.103
+            ]
+          ],
+          "EFO_1001249": [
+            [
+              "MONDO_0007915",
+              0.121
+            ],
+            [
+              "EFO_1001207",
+              0.07
+            ],
+            [
+              "EFO_0003884",
+              0.066
+            ]
+          ],
+          "EFO_0003884": [
+            [
+              "EFO_1001207",
+              0.096
+            ],
+            [
+              "MONDO_0005148",
+              0.072
+            ],
+            [
+              "EFO_1001249",
+              0.066
+            ]
+          ],
+          "MONDO_0005180": [
+            [
+              "EFO_0001361",
+              0.029
+            ],
+            [
+              "MONDO_0005148",
+              -0.001
+            ],
+            [
+              "EFO_0000676",
+              -0.014
+            ]
+          ]
+        }
+      },
+      "raw": {
+        "spearman": -0.048096836682671396,
+        "mantel_p": 0.6075392460753924,
+        "neighbours": {
+          "EFO_0003767": [
+            [
+              "EFO_0000341",
+              0.53
+            ],
+            [
+              "EFO_0000274",
+              0.515
+            ],
+            [
+              "EFO_0000685",
+              0.511
+            ]
+          ],
+          "EFO_0000685": [
+            [
+              "MONDO_0007915",
+              0.649
+            ],
+            [
+              "EFO_0000274",
+              0.524
+            ],
+            [
+              "EFO_0003767",
+              0.511
+            ]
+          ],
+          "EFO_0000305": [
+            [
+              "EFO_0000571",
+              0.472
+            ],
+            [
+              "EFO_0000341",
+              0.371
+            ],
+            [
+              "EFO_0000676",
+              0.299
+            ]
+          ],
+          "EFO_1001207": [
+            [
+              "EFO_0001361",
+              0.466
+            ],
+            [
+              "EFO_1001249",
+              0.432
+            ],
+            [
+              "EFO_0003884",
+              0.413
+            ]
+          ],
+          "EFO_0000571": [
+            [
+              "EFO_0001361",
+              0.595
+            ],
+            [
+              "EFO_0000341",
+              0.592
+            ],
+            [
+              "MONDO_0004979",
+              0.567
+            ]
+          ],
+          "EFO_0000676": [
+            [
+              "EFO_0000274",
+              0.731
+            ],
+            [
+              "EFO_0000685",
+              0.505
+            ],
+            [
+              "EFO_0001361",
+              0.455
+            ]
+          ],
+          "EFO_0001361": [
+            [
+              "MONDO_0004979",
+              0.66
+            ],
+            [
+              "EFO_0000571",
+              0.595
+            ],
+            [
+              "EFO_0000341",
+              0.557
+            ]
+          ],
+          "MONDO_0005148": [
+            [
+              "MONDO_0004979",
+              0.555
+            ],
+            [
+              "EFO_0003767",
+              0.508
+            ],
+            [
+              "EFO_0000274",
+              0.502
+            ]
+          ],
+          "MONDO_0007915": [
+            [
+              "EFO_0000685",
+              0.649
+            ],
+            [
+              "EFO_1001249",
+              0.482
+            ],
+            [
+              "EFO_0001361",
+              0.428
+            ]
+          ],
+          "EFO_0000274": [
+            [
+              "EFO_0000676",
+              0.731
+            ],
+            [
+              "MONDO_0004979",
+              0.583
+            ],
+            [
+              "EFO_0000685",
+              0.524
+            ]
+          ],
+          "MONDO_0004979": [
+            [
+              "EFO_0001361",
+              0.66
+            ],
+            [
+              "EFO_0000341",
+              0.619
+            ],
+            [
+              "EFO_0000274",
+              0.583
+            ]
+          ],
+          "EFO_0000341": [
+            [
+              "MONDO_0004979",
+              0.619
+            ],
+            [
+              "EFO_0000571",
+              0.592
+            ],
+            [
+              "EFO_0001361",
+              0.557
+            ]
+          ],
+          "EFO_1001249": [
+            [
+              "EFO_0000685",
+              0.501
+            ],
+            [
+              "MONDO_0007915",
+              0.482
+            ],
+            [
+              "MONDO_0005148",
+              0.472
+            ]
+          ],
+          "EFO_0003884": [
+            [
+              "MONDO_0005148",
+              0.473
+            ],
+            [
+              "EFO_1001249",
+              0.451
+            ],
+            [
+              "EFO_1001207",
+              0.413
+            ]
+          ],
+          "MONDO_0005180": [
+            [
+              "EFO_0001361",
+              0.499
+            ],
+            [
+              "MONDO_0004979",
+              0.458
+            ],
+            [
+              "MONDO_0005148",
+              0.446
+            ]
+          ]
+        }
+      }
+    },
+    "text_name": {
+      "centered": {
+        "spearman": 0.18389082643289528,
+        "mantel_p": 0.0117988201179882,
+        "neighbours": {
+          "EFO_0003767": [
+            [
+              "EFO_0000274",
+              0.079
+            ],
+            [
+              "MONDO_0004979",
+              0.069
+            ],
+            [
+              "EFO_1001249",
+              0.015
+            ]
+          ],
+          "EFO_0000685": [
+            [
+              "MONDO_0007915",
+              0.095
+            ],
+            [
+              "EFO_0000676",
+              0.089
+            ],
+            [
+              "MONDO_0005180",
+              0.015
+            ]
+          ],
+          "EFO_0000305": [
+            [
+              "EFO_0000571",
+              0.277
+            ],
+            [
+              "EFO_0003884",
+              0.025
+            ],
+            [
+              "EFO_0000341",
+              -0.041
+            ]
+          ],
+          "EFO_1001207": [
+            [
+              "EFO_0001361",
+              0.1
+            ],
+            [
+              "EFO_1001249",
+              0.049
+            ],
+            [
+              "EFO_0003884",
+              0.044
+            ]
+          ],
+          "EFO_0000571": [
+            [
+              "EFO_0000305",
+              0.277
+            ],
+            [
+              "MONDO_0004979",
+              0.087
+            ],
+            [
+              "EFO_0000341",
+              0.067
+            ]
+          ],
+          "EFO_0000676": [
+            [
+              "EFO_0000274",
+              0.182
+            ],
+            [
+              "MONDO_0007915",
+              0.142
+            ],
+            [
+              "EFO_0000685",
+              0.089
+            ]
+          ],
+          "EFO_0001361": [
+            [
+              "EFO_1001207",
+              0.1
+            ],
+            [
+              "MONDO_0004979",
+              0.085
+            ],
+            [
+              "EFO_0000571",
+              0.027
+            ]
+          ],
+          "MONDO_0005148": [
+            [
+              "EFO_0003884",
+              0.146
+            ],
+            [
+              "EFO_1001249",
+              -0.03
+            ],
+            [
+              "EFO_0003767",
+              -0.034
+            ]
+          ],
+          "MONDO_0007915": [
+            [
+              "EFO_0000676",
+              0.142
+            ],
+            [
+              "EFO_0000685",
+              0.095
+            ],
+            [
+              "MONDO_0005180",
+              0.061
+            ]
+          ],
+          "EFO_0000274": [
+            [
+              "EFO_0000676",
+              0.182
+            ],
+            [
+              "EFO_0003767",
+              0.079
+            ],
+            [
+              "MONDO_0004979",
+              0.043
+            ]
+          ],
+          "MONDO_0004979": [
+            [
+              "EFO_0000341",
+              0.286
+            ],
+            [
+              "EFO_0000571",
+              0.087
+            ],
+            [
+              "EFO_0001361",
+              0.085
+            ]
+          ],
+          "EFO_0000341": [
+            [
+              "MONDO_0004979",
+              0.286
+            ],
+            [
+              "EFO_0003884",
+              0.197
+            ],
+            [
+              "EFO_0000571",
+              0.067
+            ]
+          ],
+          "EFO_1001249": [
+            [
+              "EFO_1001207",
+              0.049
+            ],
+            [
+              "MONDO_0007915",
+              0.016
+            ],
+            [
+              "EFO_0003767",
+              0.015
+            ]
+          ],
+          "EFO_0003884": [
+            [
+              "EFO_0000341",
+              0.197
+            ],
+            [
+              "MONDO_0005148",
+              0.146
+            ],
+            [
+              "EFO_1001207",
+              0.044
+            ]
+          ],
+          "MONDO_0005180": [
+            [
+              "MONDO_0007915",
+              0.061
+            ],
+            [
+              "EFO_0000685",
+              0.015
+            ],
+            [
+              "EFO_0000676",
+              -0.014
+            ]
+          ]
+        }
+      },
+      "raw": {
+        "spearman": 0.306781924772991,
+        "mantel_p": 0.007599240075992401,
+        "neighbours": {
+          "EFO_0003767": [
+            [
+              "EFO_0000341",
+              0.443
+            ],
+            [
+              "MONDO_0004979",
+              0.442
+            ],
+            [
+              "EFO_0000676",
+              0.42
+            ]
+          ],
+          "EFO_0000685": [
+            [
+              "EFO_0000676",
+              0.508
+            ],
+            [
+              "MONDO_0007915",
+              0.445
+            ],
+            [
+              "EFO_1001249",
+              0.4
+            ]
+          ],
+          "EFO_0000305": [
+            [
+              "EFO_0000571",
+              0.478
+            ],
+            [
+              "EFO_0000341",
+              0.377
+            ],
+            [
+              "EFO_0003884",
+              0.348
+            ]
+          ],
+          "EFO_1001207": [
+            [
+              "EFO_0001361",
+              0.384
+            ],
+            [
+              "EFO_1001249",
+              0.378
+            ],
+            [
+              "EFO_0003884",
+              0.377
+            ]
+          ],
+          "EFO_0000571": [
+            [
+              "EFO_0000305",
+              0.478
+            ],
+            [
+              "EFO_0000341",
+              0.444
+            ],
+            [
+              "MONDO_0004979",
+              0.42
+            ]
+          ],
+          "EFO_0000676": [
+            [
+              "EFO_0000274",
+              0.533
+            ],
+            [
+              "EFO_0000685",
+              0.508
+            ],
+            [
+              "MONDO_0007915",
+              0.493
+            ]
+          ],
+          "EFO_0001361": [
+            [
+              "MONDO_0004979",
+              0.438
+            ],
+            [
+              "EFO_0000341",
+              0.417
+            ],
+            [
+              "EFO_1001207",
+              0.384
+            ]
+          ],
+          "MONDO_0005148": [
+            [
+              "EFO_0003884",
+              0.458
+            ],
+            [
+              "EFO_0000341",
+              0.378
+            ],
+            [
+              "EFO_1001249",
+              0.344
+            ]
+          ],
+          "MONDO_0007915": [
+            [
+              "EFO_0000676",
+              0.493
+            ],
+            [
+              "EFO_0000685",
+              0.445
+            ],
+            [
+              "EFO_1001249",
+              0.371
+            ]
+          ],
+          "EFO_0000274": [
+            [
+              "EFO_0000676",
+              0.533
+            ],
+            [
+              "MONDO_0004979",
+              0.438
+            ],
+            [
+              "EFO_0000341",
+              0.438
+            ]
+          ],
+          "MONDO_0004979": [
+            [
+              "EFO_0000341",
+              0.637
+            ],
+            [
+              "EFO_0003767",
+              0.442
+            ],
+            [
+              "EFO_0001361",
+              0.438
+            ]
+          ],
+          "EFO_0000341": [
+            [
+              "MONDO_0004979",
+              0.637
+            ],
+            [
+              "EFO_0003884",
+              0.564
+            ],
+            [
+              "EFO_0000571",
+              0.444
+            ]
+          ],
+          "EFO_1001249": [
+            [
+              "EFO_0000676",
+              0.422
+            ],
+            [
+              "EFO_0000685",
+              0.4
+            ],
+            [
+              "EFO_1001207",
+              0.378
+            ]
+          ],
+          "EFO_0003884": [
+            [
+              "EFO_0000341",
+              0.564
+            ],
+            [
+              "MONDO_0005148",
+              0.458
+            ],
+            [
+              "EFO_1001207",
+              0.377
+            ]
+          ],
+          "MONDO_0005180": [
+            [
+              "EFO_0000676",
+              0.391
+            ],
+            [
+              "EFO_0000685",
+              0.385
+            ],
+            [
+              "MONDO_0007915",
+              0.37
+            ]
+          ]
+        }
+      }
+    },
+    "genetic_min0": {
+      "centered": {
+        "spearman": 0.48081803181229305,
+        "mantel_p": 0.0030996900309969004,
+        "neighbours": {
+          "EFO_0003767": [
+            [
+              "EFO_0000685",
+              0.74
+            ],
+            [
+              "EFO_0000676",
+              0.707
+            ],
+            [
+              "MONDO_0004979",
+              0.636
+            ]
+          ],
+          "EFO_0000685": [
+            [
+              "EFO_0003767",
+              0.74
+            ],
+            [
+              "EFO_0000676",
+              0.692
+            ],
+            [
+              "MONDO_0007915",
+              0.62
+            ]
+          ],
+          "EFO_0000305": [
+            [
+              "MONDO_0005148",
+              0.74
+            ],
+            [
+              "MONDO_0004979",
+              0.519
+            ],
+            [
+              "EFO_0000341",
+              0.508
+            ]
+          ],
+          "EFO_1001207": [
+            [
+              "EFO_0003884",
+              -0.069
+            ],
+            [
+              "EFO_0000571",
+              -0.1
+            ],
+            [
+              "EFO_0000305",
+              -0.103
+            ]
+          ],
+          "EFO_0000571": [
+            [
+              "EFO_0000305",
+              0.21
+            ],
+            [
+              "MONDO_0004979",
+              0.155
+            ],
+            [
+              "MONDO_0005148",
+              0.146
+            ]
+          ],
+          "EFO_0000676": [
+            [
+              "EFO_0003767",
+              0.707
+            ],
+            [
+              "EFO_0000685",
+              0.692
+            ],
+            [
+              "MONDO_0004979",
+              0.553
+            ]
+          ],
+          "EFO_0001361": [
+            [
+              "EFO_0003767",
+              0.133
+            ],
+            [
+              "EFO_0000685",
+              0.068
+            ],
+            [
+              "EFO_0000341",
+              0.05
+            ]
+          ],
+          "MONDO_0005148": [
+            [
+              "EFO_0000305",
+              0.74
+            ],
+            [
+              "MONDO_0004979",
+              0.677
+            ],
+            [
+              "EFO_0000341",
+              0.645
+            ]
+          ],
+          "MONDO_0007915": [
+            [
+              "MONDO_0004979",
+              0.624
+            ],
+            [
+              "EFO_0000685",
+              0.62
+            ],
+            [
+              "EFO_0003767",
+              0.574
+            ]
+          ],
+          "EFO_0000274": [
+            [
+              "EFO_0003767",
+              0.493
+            ],
+            [
+              "MONDO_0004979",
+              0.464
+            ],
+            [
+              "EFO_0000676",
+              0.463
+            ]
+          ],
+          "MONDO_0004979": [
+            [
+              "MONDO_0005148",
+              0.677
+            ],
+            [
+              "EFO_0003767",
+              0.636
+            ],
+            [
+              "MONDO_0007915",
+              0.624
+            ]
+          ],
+          "EFO_0000341": [
+            [
+              "MONDO_0005148",
+              0.645
+            ],
+            [
+              "MONDO_0004979",
+              0.62
+            ],
+            [
+              "EFO_0000305",
+              0.508
+            ]
+          ],
+          "EFO_1001249": [
+            [
+              "EFO_0001361",
+              -0.143
+            ],
+            [
+              "MONDO_0005180",
+              -0.191
+            ],
+            [
+              "EFO_0000274",
+              -0.259
+            ]
+          ],
+          "EFO_0003884": [
+            [
+              "EFO_0000341",
+              0.315
+            ],
+            [
+              "EFO_0003767",
+              0.238
+            ],
+            [
+              "MONDO_0005148",
+              0.214
+            ]
+          ],
+          "MONDO_0005180": [
+            [
+              "MONDO_0005148",
+              0.495
+            ],
+            [
+              "MONDO_0004979",
+              0.414
+            ],
+            [
+              "EFO_0000305",
+              0.403
+            ]
+          ]
+        }
+      },
+      "raw": {
+        "spearman": 0.4945192539886565,
+        "mantel_p": 0.0038996100389961006,
+        "neighbours": {
+          "EFO_0003767": [
+            [
+              "EFO_0000685",
+              0.999
+            ],
+            [
+              "EFO_0000676",
+              0.999
+            ],
+            [
+              "MONDO_0004979",
+              0.998
+            ]
+          ],
+          "EFO_0000685": [
+            [
+              "EFO_0003767",
+              0.999
+            ],
+            [
+              "EFO_0000676",
+              0.998
+            ],
+            [
+              "MONDO_0007915",
+              0.997
+            ]
+          ],
+          "EFO_0000305": [
+            [
+              "MONDO_0005148",
+              0.995
+            ],
+            [
+              "MONDO_0004979",
+              0.992
+            ],
+            [
+              "EFO_0000341",
+              0.992
+            ]
+          ],
+          "EFO_1001207": [
+            [
+              "EFO_0000341",
+              0.841
+            ],
+            [
+              "EFO_0003884",
+              0.84
+            ],
+            [
+              "MONDO_0005148",
+              0.838
+            ]
+          ],
+          "EFO_0000571": [
+            [
+              "MONDO_0004979",
+              0.986
+            ],
+            [
+              "EFO_0003767",
+              0.985
+            ],
+            [
+              "EFO_0000676",
+              0.985
+            ]
+          ],
+          "EFO_0000676": [
+            [
+              "EFO_0003767",
+              0.999
+            ],
+            [
+              "EFO_0000685",
+              0.998
+            ],
+            [
+              "MONDO_0004979",
+              0.997
+            ]
+          ],
+          "EFO_0001361": [
+            [
+              "EFO_0003767",
+              0.973
+            ],
+            [
+              "EFO_0000685",
+              0.972
+            ],
+            [
+              "MONDO_0004979",
+              0.971
+            ]
+          ],
+          "MONDO_0005148": [
+            [
+              "MONDO_0004979",
+              0.997
+            ],
+            [
+              "EFO_0000341",
+              0.997
+            ],
+            [
+              "EFO_0003767",
+              0.997
+            ]
+          ],
+          "MONDO_0007915": [
+            [
+              "EFO_0003767",
+              0.997
+            ],
+            [
+              "EFO_0000685",
+              0.997
+            ],
+            [
+              "MONDO_0004979",
+              0.997
+            ]
+          ],
+          "EFO_0000274": [
+            [
+              "EFO_0003767",
+              0.996
+            ],
+            [
+              "EFO_0000676",
+              0.996
+            ],
+            [
+              "MONDO_0004979",
+              0.996
+            ]
+          ],
+          "MONDO_0004979": [
+            [
+              "EFO_0003767",
+              0.998
+            ],
+            [
+              "MONDO_0005148",
+              0.997
+            ],
+            [
+              "EFO_0000676",
+              0.997
+            ]
+          ],
+          "EFO_0000341": [
+            [
+              "MONDO_0005148",
+              0.997
+            ],
+            [
+              "MONDO_0004979",
+              0.997
+            ],
+            [
+              "EFO_0003767",
+              0.996
+            ]
+          ],
+          "EFO_1001249": [
+            [
+              "EFO_0003767",
+              0.824
+            ],
+            [
+              "EFO_0000685",
+              0.823
+            ],
+            [
+              "MONDO_0007915",
+              0.822
+            ]
+          ],
+          "EFO_0003884": [
+            [
+              "EFO_0003767",
+              0.992
+            ],
+            [
+              "EFO_0000341",
+              0.992
+            ],
+            [
+              "MONDO_0004979",
+              0.992
+            ]
+          ],
+          "MONDO_0005180": [
+            [
+              "MONDO_0005148",
+              0.993
+            ],
+            [
+              "MONDO_0004979",
+              0.993
+            ],
+            [
+              "EFO_0000676",
+              0.992
+            ]
+          ]
+        }
+      }
+    },
+    "ref_genetic_jaccard_min0": {
+      "set": {
+        "spearman": 0.4514597892706043,
+        "mantel_p": 0.0064993500649935,
+        "neighbours": {
+          "EFO_0003767": [
+            [
+              "EFO_0000676",
+              0.327
+            ],
+            [
+              "EFO_0000685",
+              0.327
+            ],
+            [
+              "MONDO_0004979",
+              0.146
+            ]
+          ],
+          "EFO_0000685": [
+            [
+              "EFO_0000676",
+              0.389
+            ],
+            [
+              "EFO_0003767",
+              0.327
+            ],
+            [
+              "MONDO_0007915",
+              0.216
+            ]
+          ],
+          "EFO_0000305": [
+            [
+              "MONDO_0005148",
+              0.07
+            ],
+            [
+              "EFO_0003767",
+              0.067
+            ],
+            [
+              "MONDO_0004979",
+              0.055
+            ]
+          ],
+          "EFO_1001207": [
+            [
+              "EFO_0000341",
+              0.005
+            ],
+            [
+              "MONDO_0005148",
+              0.001
+            ],
+            [
+              "EFO_0003767",
+              0.0
+            ]
+          ],
+          "EFO_0000571": [
+            [
+              "EFO_0000305",
+              0.046
+            ],
+            [
+              "EFO_0000341",
+              0.034
+            ],
+            [
+              "EFO_0001361",
+              0.033
+            ]
+          ],
+          "EFO_0000676": [
+            [
+              "EFO_0000685",
+              0.389
+            ],
+            [
+              "EFO_0003767",
+              0.327
+            ],
+            [
+              "MONDO_0007915",
+              0.161
+            ]
+          ],
+          "EFO_0001361": [
+            [
+              "EFO_0000571",
+              0.033
+            ],
+            [
+              "MONDO_0007915",
+              0.014
+            ],
+            [
+              "EFO_0003884",
+              0.014
+            ]
+          ],
+          "MONDO_0005148": [
+            [
+              "EFO_0003767",
+              0.111
+            ],
+            [
+              "EFO_0000676",
+              0.104
+            ],
+            [
+              "MONDO_0004979",
+              0.081
+            ]
+          ],
+          "MONDO_0007915": [
+            [
+              "EFO_0000685",
+              0.216
+            ],
+            [
+              "EFO_0000676",
+              0.161
+            ],
+            [
+              "EFO_0003767",
+              0.138
+            ]
+          ],
+          "EFO_0000274": [
+            [
+              "MONDO_0004979",
+              0.155
+            ],
+            [
+              "EFO_0000676",
+              0.099
+            ],
+            [
+              "EFO_0000685",
+              0.074
+            ]
+          ],
+          "MONDO_0004979": [
+            [
+              "EFO_0000274",
+              0.155
+            ],
+            [
+              "EFO_0003767",
+              0.146
+            ],
+            [
+              "EFO_0000685",
+              0.133
+            ]
+          ],
+          "EFO_0000341": [
+            [
+              "MONDO_0004979",
+              0.082
+            ],
+            [
+              "EFO_0003767",
+              0.057
+            ],
+            [
+              "MONDO_0007915",
+              0.051
+            ]
+          ],
+          "EFO_1001249": [
+            [
+              "MONDO_0005148",
+              0.002
+            ],
+            [
+              "EFO_0003767",
+              0.0
+            ],
+            [
+              "EFO_0000685",
+              0.0
+            ]
+          ],
+          "EFO_0003884": [
+            [
+              "MONDO_0005148",
+              0.034
+            ],
+            [
+              "EFO_0000685",
+              0.024
+            ],
+            [
+              "EFO_0000676",
+              0.024
+            ]
+          ],
+          "MONDO_0005180": [
+            [
+              "MONDO_0007915",
+              0.034
+            ],
+            [
+              "EFO_0000685",
+              0.033
+            ],
+            [
+              "EFO_0000676",
+              0.032
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "leakage_audit": {
+    "EFO_0003767": {
+      "pos_rate_cohort": 0.085,
+      "pos_rate_genetic_in_cohort": 0.243,
+      "n_genetic": 1300,
+      "n_genetic_in_atlas": 1076,
+      "n_pos": 126,
+      "n_neg": 1360,
+      "genetic_and_pos": 17,
+      "genetic_and_neg": 53,
+      "frac_pos_genetic": 0.135
+    },
+    "EFO_0000685": {
+      "pos_rate_cohort": 0.115,
+      "pos_rate_genetic_in_cohort": 0.477,
+      "n_genetic": 885,
+      "n_genetic_in_atlas": 725,
+      "n_pos": 173,
+      "n_neg": 1327,
+      "genetic_and_pos": 21,
+      "genetic_and_neg": 23,
+      "frac_pos_genetic": 0.121
+    },
+    "EFO_0000305": {
+      "pos_rate_cohort": 0.215,
+      "pos_rate_genetic_in_cohort": 0.5,
+      "n_genetic": 740,
+      "n_genetic_in_atlas": 629,
+      "n_pos": 176,
+      "n_neg": 642,
+      "genetic_and_pos": 11,
+      "genetic_and_neg": 11,
+      "frac_pos_genetic": 0.062
+    },
+    "EFO_1001207": {
+      "pos_rate_cohort": 0.03,
+      "pos_rate_genetic_in_cohort": null,
+      "n_genetic": 5,
+      "n_genetic_in_atlas": 5,
+      "n_pos": 59,
+      "n_neg": 1928,
+      "genetic_and_pos": 0,
+      "genetic_and_neg": 0,
+      "frac_pos_genetic": 0.0
+    },
+    "EFO_0000571": {
+      "pos_rate_cohort": 0.035,
+      "pos_rate_genetic_in_cohort": 0.5,
+      "n_genetic": 99,
+      "n_genetic_in_atlas": 80,
+      "n_pos": 52,
+      "n_neg": 1438,
+      "genetic_and_pos": 2,
+      "genetic_and_neg": 2,
+      "frac_pos_genetic": 0.038
+    },
+    "EFO_0000676": {
+      "pos_rate_cohort": 0.121,
+      "pos_rate_genetic_in_cohort": 0.417,
+      "n_genetic": 805,
+      "n_genetic_in_atlas": 676,
+      "n_pos": 170,
+      "n_neg": 1233,
+      "genetic_and_pos": 15,
+      "genetic_and_neg": 21,
+      "frac_pos_genetic": 0.088
+    },
+    "EFO_0001361": {
+      "pos_rate_cohort": 0.035,
+      "pos_rate_genetic_in_cohort": 0.0,
+      "n_genetic": 60,
+      "n_genetic_in_atlas": 51,
+      "n_pos": 63,
+      "n_neg": 1746,
+      "genetic_and_pos": 0,
+      "genetic_and_neg": 1,
+      "frac_pos_genetic": 0.0
+    },
+    "MONDO_0005148": {
+      "pos_rate_cohort": 0.129,
+      "pos_rate_genetic_in_cohort": 0.378,
+      "n_genetic": 2213,
+      "n_genetic_in_atlas": 1825,
+      "n_pos": 202,
+      "n_neg": 1364,
+      "genetic_and_pos": 31,
+      "genetic_and_neg": 51,
+      "frac_pos_genetic": 0.153
+    },
+    "MONDO_0007915": {
+      "pos_rate_cohort": 0.072,
+      "pos_rate_genetic_in_cohort": 0.29,
+      "n_genetic": 658,
+      "n_genetic_in_atlas": 544,
+      "n_pos": 126,
+      "n_neg": 1623,
+      "genetic_and_pos": 9,
+      "genetic_and_neg": 22,
+      "frac_pos_genetic": 0.071
+    },
+    "EFO_0000274": {
+      "pos_rate_cohort": 0.036,
+      "pos_rate_genetic_in_cohort": 0.412,
+      "n_genetic": 335,
+      "n_genetic_in_atlas": 279,
+      "n_pos": 64,
+      "n_neg": 1696,
+      "genetic_and_pos": 7,
+      "genetic_and_neg": 10,
+      "frac_pos_genetic": 0.109
+    },
+    "MONDO_0004979": {
+      "pos_rate_cohort": 0.069,
+      "pos_rate_genetic_in_cohort": 0.231,
+      "n_genetic": 1028,
+      "n_genetic_in_atlas": 867,
+      "n_pos": 112,
+      "n_neg": 1523,
+      "genetic_and_pos": 15,
+      "genetic_and_neg": 50,
+      "frac_pos_genetic": 0.134
+    },
+    "EFO_0000341": {
+      "pos_rate_cohort": 0.085,
+      "pos_rate_genetic_in_cohort": 0.444,
+      "n_genetic": 585,
+      "n_genetic_in_atlas": 471,
+      "n_pos": 154,
+      "n_neg": 1655,
+      "genetic_and_pos": 16,
+      "genetic_and_neg": 20,
+      "frac_pos_genetic": 0.104
+    },
+    "EFO_1001249": {
+      "pos_rate_cohort": 0.032,
+      "pos_rate_genetic_in_cohort": null,
+      "n_genetic": 4,
+      "n_genetic_in_atlas": 3,
+      "n_pos": 62,
+      "n_neg": 1884,
+      "genetic_and_pos": 0,
+      "genetic_and_neg": 0,
+      "frac_pos_genetic": 0.0
+    },
+    "EFO_0003884": {
+      "pos_rate_cohort": 0.115,
+      "pos_rate_genetic_in_cohort": 0.333,
+      "n_genetic": 216,
+      "n_genetic_in_atlas": 184,
+      "n_pos": 190,
+      "n_neg": 1466,
+      "genetic_and_pos": 3,
+      "genetic_and_neg": 6,
+      "frac_pos_genetic": 0.016
+    },
+    "MONDO_0005180": {
+      "pos_rate_cohort": 0.072,
+      "pos_rate_genetic_in_cohort": 0.095,
+      "n_genetic": 423,
+      "n_genetic_in_atlas": 352,
+      "n_pos": 107,
+      "n_neg": 1372,
+      "genetic_and_pos": 2,
+      "genetic_and_neg": 19,
+      "frac_pos_genetic": 0.019
+    }
+  },
+  "text_model": "cambridgeltl/SapBERT-from-PubMedBERT-fulltext",
+  "ot_release": "24.03",
+  "exclude_own_cohort": true,
+  "seconds": 20.5
+}
