@@ -305,7 +305,10 @@ The 15 diseases and their size (identical across arms and seeds):
 | EFO_0003884 | chronic kidney disease | 1656 | 1619 | 175 | 1619 | 175 |
 | MONDO_0005180 | Parkinson disease | 1479 | 1451 | 101 | 1410 | 66 |
 
-Source: `$CAGNN_ROOT/why/pool/pooled_scores_{A,C}_{1..5}_{max,mean}.csv`,
+Source: these files are **in this repository**, under [`common/results/pool/`](pool/) — the raw
+predictions `scores_{A,C}_{1..5}.csv.gz`, the pooled per-disease results, the two references, the
+per-seed digest, and the PrimeKG join tables needed to pool them another way; see
+[`pool/README.md`](pool/README.md). On the cluster they are `$CAGNN_ROOT/why/pool/pooled_scores_{A,C}_{1..5}_{max,mean}.csv`,
 `pooled_{popularity,random}_max.csv`, and the per-seed digest `summary_AC.txt`, from
 [`TxGNN/scripts/score_pairs.py`](../../TxGNN/scripts/score_pairs.py) and
 [`TxGNN/pool_targets.py`](../../TxGNN/pool_targets.py). Scoring logs:
