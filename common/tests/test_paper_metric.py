@@ -1,4 +1,4 @@
-"""Tests de ``eval/paper_metric.py`` : cas jouets calcules a la main, et sanity du classement aleatoire."""
+"""Tests of ``eval/paper_metric.py``: toy cases computed by hand, and sanity of the random ranking."""
 
 import itertools
 import sys
@@ -106,7 +106,7 @@ class Negatives(unittest.TestCase):
 
     def test_also_exclude(self):
         lists = build_lists({7: [10]}, self.known, self.pool, 1, 0, also_exclude={7: set(range(11, 99))})
-        # reservoir = 0..99 sans les connus {1,2,3,50}, sans le positif {10}, sans les exclus 11..98 -> {0, 4..9, 99}
+        # pool = 0..99 minus the known {1,2,3,50}, minus the positive {10}, minus the excluded 11..98 -> {0, 4..9, 99}
         self.assertTrue(set(lists[(0, 7)][1]) <= ({0, 99} | set(range(4, 10))))
 
     def test_sample_negatives_never_exceeds_the_candidates(self):
@@ -138,7 +138,7 @@ class FromScoresToRows(unittest.TestCase):
 
     def test_ties_everywhere_give_the_all_tied_value_not_a_lucky_order(self):
         rows = rows_from_scores(self.lists, self.keys, np.zeros(len(self.keys)), "CONST", 1, "fwd")
-        # toutes egalites : un seul seuil, precision = k/2k = 0.5 pour tout k
+        # all tied: a single threshold, precision = k/2k = 0.5 for every k
         self.assertTrue(all(abs(r["auprc"] - 0.5) < 1e-12 for r in rows))
         self.assertTrue(all(r["tie_pos_neg"] == 1.0 for r in rows))
 
