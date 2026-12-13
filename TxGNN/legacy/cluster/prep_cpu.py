@@ -86,7 +86,7 @@ def main():
     print("Split and test edges written to:")
     print("  %s" % out_dir)
     print()
-    print("A passer tel quel a --test_set_path_format d'un run PKG-U :")
+    print("To pass as is to --test_set_path_format of a PKG-U run:")
     print("  %s" % os.path.join(args.data_path,
                                 "disease_stratified_{seed}" +
                                 ("_frac%s" % args.test_size if args.test_size != 0.05 else ""),

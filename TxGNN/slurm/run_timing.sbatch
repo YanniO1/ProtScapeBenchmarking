@@ -21,7 +21,7 @@ BASE="${CAGNN_BASE:-$(dirname "$CAGNN")}"
 set -euo pipefail
 
 CAGNN=$CAGNN/CellAwareGNN     # le depot clone
-DATA=$CAGNN/kg1               # doit deja contenir le decoupage (prep_cpu.py)
+DATA=$CAGNN/kg1               # must already contain the split (prep_cpu.py)
 OUT=$CAGNN/runs/timing
 SEED=1
 

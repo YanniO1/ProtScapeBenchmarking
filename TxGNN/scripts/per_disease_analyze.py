@@ -48,7 +48,7 @@ def main(argv=None):
         for k in sorted(set(fo[fo >= 0])):
             te = np.flatnonzero(fo == k)
             if np.isnan(sc[variants[0]][te]).any():
-                continue                                  # pli non execute (essai)
+                continue                                  # fold not run (smoke test)
             draws = EM.balanced_negatives(te[y[te] == 1], te[y[te] == 0], seed, int(k), N_DRAWS, NEG_SEED)
             for v in variants:
                 m = EM.fold_metrics(np.nan_to_num(sc[v], nan=0.0), y, te, draws)
@@ -73,7 +73,7 @@ def main(argv=None):
         ok = r["diff"] >= THRESHOLD and (r["lo"] > 0 or r["hi"] < 0)
         r.update(contrast="%s - %s" % (x, yv), demonstrated=bool(ok))
         verdicts.append(r)
-        print("CONTRASTE %-40s diff %+.4f  IC95%% bootstrap [%+.4f, %+.4f]  -> %s" % (r["contrast"], r["diff"], r["lo"], r["hi"], "DEMONTRE" if ok else "non demontre"))
+        print("CONTRAST %-40s diff %+.4f  95%% CI bootstrap [%+.4f, %+.4f]  -> %s" % (r["contrast"], r["diff"], r["lo"], r["hi"], "DEMONSTRATED" if ok else "not demonstrated"))
     tag = "%s_%s" % (a.disease, a.source)
     with open(os.path.join(a.dir, "summary_%s.csv" % tag), "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=sorted({k for r in rows for k in r}))

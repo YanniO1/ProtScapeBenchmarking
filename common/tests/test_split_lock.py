@@ -62,7 +62,7 @@ class SplitLock(unittest.TestCase):
                             fcntl.flock(probe, fcntl.LOCK_EX | fcntl.LOCK_NB)
                             fcntl.flock(probe, fcntl.LOCK_UN)
                         except BlockingIOError:
-                            held = True  # le verrou de P1 exclut bien un acces non bloquant
+                            held = True  # P1's lock does exclude a non-blocking access
                 if not held:
                     time.sleep(0.05)
             self.assertTrue(held, "the lock was never observed held by P1")

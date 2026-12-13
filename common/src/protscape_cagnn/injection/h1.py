@@ -117,13 +117,13 @@ class H1Injector(nn.Module):
 
 
 def _h1_pre_hook(module, args):
-    """Pre-hook de ``layer2`` : ``args = (G_ou_bloc, h_dict)``. Lit ``module.h1_inject`` (donc survit a ``deepcopy``)."""
+    """Pre-hook of ``layer2``: ``args = (G_or_block, h_dict)``. Reads ``module.h1_inject`` (so it survives ``deepcopy``)."""
     g, h_dict = args[0], args[1]
     return (g, module.h1_inject(h_dict, g)) + tuple(args[2:])
 
 
 def initial_p_weight(seed: int, d: int = 100) -> torch.Tensor:
-    """Poids initial de P, loi uniforme ``[-1/sqrt(d), 1/sqrt(d)]`` (echelle de ``nn.Linear``), generateur DEDIE."""
+    """Initial weight of P, uniform law ``[-1/sqrt(d), 1/sqrt(d)]`` (``nn.Linear``'s scale), DEDICATED generator."""
     g = torch.Generator().manual_seed(_H1_SEED_OFFSET + seed)
     b = 1.0 / math.sqrt(d)
     return (torch.rand(d, d, generator=g) * 2 - 1) * b
@@ -135,7 +135,7 @@ def calibrated_p_weight(seed: int, z: torch.Tensor, target_rms: float, covered_r
     rows = torch.as_tensor(covered_rows, dtype=torch.long)
     before = rms(z[rows].float() @ w0.T)
     if before == 0.0:
-        raise ValueError("P z identiquement nul : calibration impossible")
+        raise ValueError("P z is identically zero: calibration impossible")
     factor = target_rms / before
     return w0 * factor, before, factor
 
@@ -145,7 +145,7 @@ def attach_h1_injection(txgnn_model: nn.Module, z: torch.Tensor, p_weight: torch
     """Wires P and z onto ``model.model.layer2``. To be called BEFORE ``pretrain`` (P must be in the optimizer of both phases)."""
     layer2 = txgnn_model.layer2
     if hasattr(layer2, "h1_inject"):
-        raise RuntimeError("h1_inject deja attache")
+        raise RuntimeError("h1_inject already attached")
     inj = H1Injector(z, p_weight, ntype).to(device)
     layer2.add_module("h1_inject", inj)
     layer2.register_forward_pre_hook(_h1_pre_hook)

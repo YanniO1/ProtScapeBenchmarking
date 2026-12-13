@@ -143,7 +143,7 @@ def main() -> None:
     ap.add_argument("--log-dir", default=f"{_CAGNN_ROOT}/logs")
     ap.add_argument("--device", default="cuda:0")
     ap.add_argument("--min-age-s", type=float, default=300.0)
-    ap.add_argument("--aggregate", action="store_true", help="CPU seulement : resume les CSV deja ecrits")
+    ap.add_argument("--aggregate", action="store_true", help="CPU only: summarises the CSVs already written")
     a = ap.parse_args()
     out_dir = Path(a.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -177,7 +177,7 @@ def main() -> None:
         data = TxData(data_folder_path=KG)
         data.prepare_split(split="pregenerated_test", seed=seed, no_kg=False, test_size=0.3, disease_eval_idx=TEST_SET)
         df, df_test = data.df, data.df_test
-        # --- listes : positifs de test, indications connues (KG entier), reservoir, negatifs ---
+        # --- lists: test positives, known indications (whole KG), pool, negatives ---
         ind = df[df.relation == "indication"]
         known, indicated = {}, set()
         for x, y in zip(ind.x_idx.astype(float).astype(int), ind.y_idx.astype(float).astype(int)):
@@ -212,7 +212,7 @@ def main() -> None:
 
         for arm in a.arms:
             if (arm, "fwd") in done and (arm, "rev") in done:
-                print(f"[seed {seed}] {arm} deja evalue, ignore", flush=True)
+                print(f"[seed {seed}] {arm} already evaluated, skipped", flush=True)
                 continue
             d, why = finetune_dir(arm, seed, a.min_age_s)
             if d is None:

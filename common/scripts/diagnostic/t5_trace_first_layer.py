@@ -54,9 +54,9 @@ def run(inp):
     G.nodes["gene/protein"].data["inp"] = inp
     with torch.no_grad(): return HeteroRGCN.forward(stub, G, None, return_h=True)
 hs = h["gene/protein"].clone()
-for name, alt in (("zeros", torch.zeros_like(I)), ("lignes melangees", I[torch.randperm(I.shape[0], generator=torch.Generator().manual_seed(0))]), ("x10", I * 10)):
+for name, alt in (("zeros", torch.zeros_like(I)), ("shuffled rows", I[torch.randperm(I.shape[0], generator=torch.Generator().manual_seed(0))]), ("x10", I * 10)):
     ha = run(alt)["gene/protein"]
-    print(f"[{TAG}] sortie couche 2 des gene/protein, inp -> {name} : ||h' - h|| / ||h|| = {float((ha - hs).norm() / hs.norm()):.4f}")
+    print(f"[{TAG}] layer-2 output for gene/protein, inp -> {name}: ||h' - h|| / ||h|| = {float((ha - hs).norm() / hs.norm()):.4f}")
 # share of the signal that comes from the genes or from the other types: zero out the other types
 G.nodes["gene/protein"].data["inp"] = I
 oth = {t: G.nodes[t].data["inp"].clone() for t in G.ntypes if t != "gene/protein"}

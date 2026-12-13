@@ -150,7 +150,7 @@ def build_feature_set(embeddings: Mapping[object, object], names: Mapping[object
     if abs(std - target_std) > STD_RTOL * target_std:
         raise FeatureBuildError(f"standard deviation of the mean {std:.6f} != target {target_std:.6f} (rtol {STD_RTOL})")
     if colmax > COLMEAN_ATOL:
-        raise FeatureBuildError(f"moyenne par colonne non nulle : {colmax:.2e} > {COLMEAN_ATOL:.0e}")
+        raise FeatureBuildError(f"non-zero column mean: {colmax:.2e} > {COLMEAN_ATOL:.0e}")
 
     return FeatureSet(genes, offsets, instances, ctx_index.astype(np.int32), mean, proj,
                       transform.shift, transform.scale, target_std, ctx_names, seed, n_nodes)
@@ -158,9 +158,9 @@ def build_feature_set(embeddings: Mapping[object, object], names: Mapping[object
 
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--emb", required=True, help="chemin de protein_embeddings.pt")
-    ap.add_argument("--out", required=True, help="dossier de sortie")
-    ap.add_argument("--dim", type=int, default=100, help="dimension cible, doit valoir n_inp du modele")
+    ap.add_argument("--emb", required=True, help="path to protein_embeddings.pt")
+    ap.add_argument("--out", required=True, help="output folder")
+    ap.add_argument("--dim", type=int, default=100, help="target dimension, must equal the model's n_inp")
     ap.add_argument("--n-nodes", type=int, default=27671,
                     help="number of PrimeKG gene/protein nodes (Xavier scale)")
     ap.add_argument("--seed", type=int, default=0,
@@ -183,7 +183,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     print("mean %s  standard deviation %.6f (target %.6f)  factor %.4f"
           % (fs.mean.shape, fs.mean.std(dtype=np.float64), fs.target_std, fs.scale))
     print("instances %s (%.0f Mo)" % (fs.instances.shape, fs.instances.nbytes / 1e6))
-    print("ecrit dans %s" % args.out)
+    print("written to %s" % args.out)
     return 0
 
 

@@ -356,7 +356,7 @@ def write_csv(rows: Iterable[Dict[str, object]], out: Path) -> None:
 
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("log_dir", type=Path, help="dossier de logs SLURM (copie hors /scratch)")
+    ap.add_argument("log_dir", type=Path, help="SLURM log folder (copied outside /scratch)")
     ap.add_argument("--out", type=Path, default=Path("results/runs.csv"))
     ap.add_argument("--expected-epochs", type=int, default=DEFAULT_EXPECTED_EPOCHS)
     args = ap.parse_args(argv)

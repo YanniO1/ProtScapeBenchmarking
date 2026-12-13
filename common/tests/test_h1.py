@@ -110,7 +110,7 @@ class Toy(unittest.TestCase):
             self.assertTrue(torch.equal(a[k], j[k]), k)
 
     def test_hook_adds_after_leaky_relu_not_before(self):
-        # ajouter P(z) a la sortie brute de layer1 serait different de leaky_relu(h1) + P(z)
+        # adding P(z) to layer1's raw output would be different from leaky_relu(h1) + P(z)
         G = toy_graph()
         stub = make_stub(); inj = inject(stub, z_for(2, [0, 1]))
         with torch.no_grad(), G.local_scope():
@@ -244,7 +244,7 @@ class SeedsAndCalibration(unittest.TestCase):
             torch.manual_seed(11)
             stub = make_stub(seed=11)       # resets the global generator and draws the shared weights
             torch.manual_seed(11)
-            _ = torch.rand(1)                # etat commun avant l'injection
+            _ = torch.rand(1)                # shared state before injection
             if arm != "A":
                 z = build_z(90, rows, plans[arm].mean)
                 target = h1_gene_rms(stub.layer1, G, rows)
@@ -274,7 +274,7 @@ class SeedsAndCalibration(unittest.TestCase):
         with torch.no_grad(), G.local_scope():
             h = torch.nn.functional.leaky_relu(stub.layer1(G, {t: G.nodes[t].data["inp"] for t in G.ntypes})[GENE])
         self.assertAlmostEqual(target, rms(h[torch.as_tensor(rows)]), delta=1e-6)
-        self.assertEqual(len([k for k in G.nodes[GENE].data.keys() if k.startswith("Wh_")]), 0)  # G non pollue
+        self.assertEqual(len([k for k in G.nodes[GENE].data.keys() if k.startswith("Wh_")]), 0)  # G not polluted
 
     def test_5_K_is_a_true_permutation_of_J_uncovered_are_zero_and_it_is_arm_Bs_permutation(self):
         rows = np.array([3, 4, 9, 10, 15, 20, 21])
@@ -289,8 +289,8 @@ class SeedsAndCalibration(unittest.TestCase):
         unc = np.setdiff1d(np.arange(30), rows)
         self.assertEqual(float(zj[unc].abs().sum()), 0.0)
         self.assertEqual(float(zk[unc].abs().sum()), 0.0)
-        self.assertEqual(sorted(map(tuple, zj[rows].tolist())), sorted(map(tuple, zk[rows].tolist())))  # memes vecteurs
-        self.assertTrue(all(not torch.equal(zj[r], zk[r]) for r in rows))                               # aucun point fixe
+        self.assertEqual(sorted(map(tuple, zj[rows].tolist())), sorted(map(tuple, zk[rows].tolist())))  # same vectors
+        self.assertTrue(all(not torch.equal(zj[r], zk[r]) for r in rows))                               # no fixed point
         self.assertAlmostEqual(rms(zj[rows]), 1.0, places=5)
         self.assertAlmostEqual(rms(zk[rows]), 1.0, places=5)
         self.assertTrue(np.array_equal(pk.mean, pb.mean))          # same permutation as B, at equal seed

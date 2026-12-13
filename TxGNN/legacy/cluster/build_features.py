@@ -82,7 +82,7 @@ def main():
     for ci, cid in enumerate(cell_ids):
         projected[ci] = (emb[cid].float() @ proj_t).numpy()
         if ci % 50 == 0:
-            print("  contexte %d/%d" % (ci, n_ctx), flush=True)
+            print("  context %d/%d" % (ci, n_ctx), flush=True)
 
     instances = np.empty((n_inst, args.dim), dtype=np.float32)
     ctx_index = np.empty(n_inst, dtype=np.int32)

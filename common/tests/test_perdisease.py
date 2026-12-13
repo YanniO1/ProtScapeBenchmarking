@@ -1,4 +1,4 @@
-"""Tests de ``perdisease/`` : les six exigences + metrique ponderee, bootstrap, etiquettes. Donnees synthetiques, CPU."""
+"""Tests of ``perdisease/``: the six requirements + weighted metric, bootstrap, labels. Synthetic data, CPU."""
 
 import sys
 import unittest
@@ -174,7 +174,7 @@ class Test5Chance(unittest.TestCase):
 
     def test_balanced_chance_values(self):
         self.assertAlmostEqual(EM.balanced_chance(1), 0.75, delta=0.02)          # k=1 : exactement 0,75
-        self.assertGreater(EM.balanced_chance(5), EM.balanced_chance(50))        # decroit vers 0,5
+        self.assertGreater(EM.balanced_chance(5), EM.balanced_chance(50))        # decreases towards 0.5
         self.assertAlmostEqual(EM.balanced_chance(2000, 40), 0.5, delta=0.02)
 
     def test_oracle_is_one(self):

@@ -16,6 +16,6 @@ import torch
 
 def build_finetune_optimizer(model_params: Iterable[torch.nn.Parameter],
                              abmil: torch.nn.Module, lr: float = 5e-4) -> torch.optim.Optimizer:
-    """Adam sur ``model_params`` + ``abmil.parameters()`` (lr 5e-4, §6.6)."""
+    """Adam over ``model_params`` + ``abmil.parameters()`` (lr 5e-4, §6.6)."""
     params = list(model_params) + list(abmil.parameters())
     return torch.optim.Adam(params, lr=lr)

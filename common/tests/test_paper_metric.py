@@ -22,7 +22,7 @@ class HandComputed(unittest.TestCase):
         self.assertAlmostEqual(m["auprc"], 5 / 6, places=12)
         self.assertAlmostEqual(m["ap5"], 5 / 6, places=12)      # K plafonne a 4 ; / min(5, 2)
         self.assertAlmostEqual(m["ap10"], 5 / 6, places=12)
-        self.assertAlmostEqual(m["recall5"], 1.0)               # top 4 contient les 2 positifs
+        self.assertAlmostEqual(m["recall5"], 1.0)               # top 4 contains both positives
         self.assertAlmostEqual(m["mrr10"], 1.0)
 
     def test_k_equal_one_positive_first_and_last(self):
@@ -32,7 +32,7 @@ class HandComputed(unittest.TestCase):
         self.assertEqual((last["auprc"], last["mrr10"], last["ap5"]), (0.5, 0.5, 0.5))
 
     def test_recall_at_5_with_a_long_list(self):
-        # k = 3, liste de 6 ; positifs aux rangs 1, 5, 6 : recall@5 = 2/3 ; AP@5 = (1/1 + 2/5) / min(5,3)=3 ; MRR = 1
+        # k = 3, list of 6; positives at ranks 1, 5, 6: recall@5 = 2/3; AP@5 = (1/1 + 2/5) / min(5,3)=3; MRR = 1
         labels = [1, 0, 0, 0, 1, 1]
         scores = [6, 5, 4, 3, 2, 1]
         m = list_metrics(scores, labels)
@@ -54,7 +54,7 @@ class HandComputed(unittest.TestCase):
             y = rng.integers(0, 2, n)
             if y.sum() == 0:
                 continue
-            s = np.round(rng.random(n), 1)                      # arrondi : beaucoup d'egalites
+            s = np.round(rng.random(n), 1)                      # rounded: many ties
             self.assertAlmostEqual(average_precision(s, y), average_precision_score(y, s), places=12)
 
     def test_ties_between_positive_and_negative_are_flagged(self):

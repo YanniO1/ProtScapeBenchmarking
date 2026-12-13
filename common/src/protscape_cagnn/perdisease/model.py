@@ -74,7 +74,7 @@ class BagClassifier(nn.Module):
         return segment_softmax(self.w(gate), seg, n_bags)
 
     def forward(self, x: torch.Tensor, offsets: torch.Tensor) -> torch.Tensor:
-        """Un logit par sac, forme ``(n_sacs,)``."""
+        """One logit per bag, shape ``(n_bags,)``."""
         seg = self._seg(offsets, x.device)
         alpha = self.attention(x, offsets)                                  # (N, H)
         c = self.classifier.weight.view(self.n_heads, self.dim)             # (H, D)

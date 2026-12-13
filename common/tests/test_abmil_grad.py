@@ -40,12 +40,12 @@ NTYPE = "gene/protein"
 DIM = 100
 N_NODES = 6
 SIZES = [1, 3, 5, 2]                 # sacs de taille 1 inclus (§2.1 : minimum 1)
-ROWS = torch.tensor([0, 2, 3, 5])    # noeuds ProtScape ; 1 et 4 gardent leur Xavier
+ROWS = torch.tensor([0, 2, 3, 5])    # ProtScape nodes; 1 and 4 keep their Xavier
 N_STEPS = 3
 
 
 def _setup(seed=0):
-    """Mini-graphe, sacs, base Xavier gelee, tete et cible factices."""
+    """Mini-graph, bags, frozen Xavier base, fake head and target."""
     torch.manual_seed(seed)
     G = dgl.heterograph({(NTYPE, "ppi", NTYPE): (torch.tensor([0, 1, 2]), torch.tensor([1, 2, 3]))},
                         num_nodes_dict={NTYPE: N_NODES})
@@ -53,13 +53,13 @@ def _setup(seed=0):
     instances = torch.randn(int(offsets[-1]), DIM)
     base = torch.empty(N_NODES, DIM)
     nn.init.xavier_uniform_(base)                 # gelee : requires_grad=False
-    head = nn.Linear(DIM, 1)                      # remplace TxGNN : lit 'inp' puis calcule une perte
+    head = nn.Linear(DIM, 1)                      # stands in for TxGNN: reads 'inp' then computes a loss
     target = torch.randn(N_NODES, 1)
     return G, instances, offsets, base, head, target
 
 
 def _loss(G, head, target):
-    """Perte qui LIT G.nodes[...].data['inp'] directement, comme l'affinage (§7.3)."""
+    """Loss that READS G.nodes[...].data['inp'] directly, like finetuning (§7.3)."""
     return ((head(G.nodes[NTYPE].data["inp"]) - target) ** 2).mean()
 
 
@@ -140,7 +140,7 @@ class AbmilGradient(unittest.TestCase):
         G, instances, offsets, base, head, target = _setup()
         abmil = ABMIL(dim=DIM)
         opt = build_finetune_optimizer(head.parameters(), abmil)
-        step_faulty(G, abmil, instances, offsets, base, head, target, opt)  # ne doit rien lever
+        step_faulty(G, abmil, instances, offsets, base, head, target, opt)  # must raise nothing
 
     def test_missing_optimizer_registration_is_detected(self):
         """Trap 3: gradient present but ABMIL absent from the optimizer -> static weights.
@@ -155,7 +155,7 @@ class AbmilGradient(unittest.TestCase):
         """Trap 2: the ABMIL output computed once does not survive backward()."""
         G, instances, offsets, base, head, target = _setup()
         abmil = ABMIL(dim=DIM)
-        out = abmil(instances, offsets)                       # calcule UNE fois
+        out = abmil(instances, offsets)                       # computed ONCE
         with self.assertRaises(RuntimeError):
             for _ in range(2):
                 write_inp(G, NTYPE, base, ROWS, out)

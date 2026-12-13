@@ -112,7 +112,7 @@ def main(argv=None):
     with open(os.path.join(out, "report.json"), "w") as fh:
         json.dump({"n_genes": len(genes), "n_instances": int(len(ctx_pos)), "dtype_1536": str(x1536.dtype),
                    "bytes_1536": int(x1536.nbytes), "max_genes": a.max_genes}, fh, indent=1)
-    print("ecrit dans %s : x1536 %s %s (%.2f Go), x100 %s" % (out, x1536.shape, x1536.dtype, x1536.nbytes / 1e9, x100.shape))
+    print("written to %s: x1536 %s %s (%.2f GB), x100 %s" % (out, x1536.shape, x1536.dtype, x1536.nbytes / 1e9, x100.shape))
     return 0
 
 

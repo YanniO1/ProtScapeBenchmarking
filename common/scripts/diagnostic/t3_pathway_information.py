@@ -55,7 +55,7 @@ for cid in blob["cell_ids"]:
     if not rows: continue
     k,w=map(np.array,zip(*rows)); S1[w]+=E[torch.from_numpy(k)].numpy().astype(np.float64)
     np.add.at(cnt,w,1)
-print("lecture .pt:",round(time.time()-t),"s | genes sans instance:",int((cnt==0).sum()),"| instances/gene med",np.median(cnt))
+print("reading .pt:",round(time.time()-t),"s | genes with no instance:",int((cnt==0).sum()),"| instances/gene med",np.median(cnt))
 ok=cnt>0
 A1536=S1/np.maximum(cnt,1)[:,None]
 B100=np.load(f"{F}/mean.npy").astype(np.float64)[[node2row[g] for g in sample]]

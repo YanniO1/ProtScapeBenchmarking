@@ -66,7 +66,7 @@ def balanced_negatives(pos: np.ndarray, neg: np.ndarray, cv_seed: int, fold: int
     if len(pos) == 0:
         return []
     if len(neg) < len(pos):
-        raise ValueError(f"{len(neg)} negatifs pour {len(pos)} positifs : liste equilibree impossible")
+        raise ValueError(f"{len(neg)} negatives for {len(pos)} positives: a balanced list is impossible")
     out = []
     for d in range(n_draws):
         rng = np.random.default_rng([neg_seed, cv_seed, fold, d])

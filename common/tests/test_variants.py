@@ -27,7 +27,7 @@ _BASE = _os.environ.get('CAGNN_BASE') or _os.path.dirname(_CAGNN_ROOT)
 
 GENE, OTHER = "gene/protein", "drug"
 N, D = 4000, 100
-TARGET_STD = float(np.sqrt(2.0 / (D + N)))  # echelle Xavier de ce type
+TARGET_STD = float(np.sqrt(2.0 / (D + N)))  # this type's Xavier scale
 
 
 def xavier(n, d, seed):

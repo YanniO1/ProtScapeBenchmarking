@@ -56,7 +56,7 @@ def main() -> None:
             return itertools.islice(super().__iter__(), a.pretrain_steps)
     dgl.dataloading.DataLoader = Short
 
-    # 2. optimiseurs construits pendant le finetune
+    # 2. optimizers built during finetuning
     made = []
     RealAdamW = torch.optim.AdamW
 
@@ -88,7 +88,7 @@ def main() -> None:
         return abmil, plan, base
     train.inject_before_pretrain = inject
 
-    # 4. TxGNN reel : pretrain/finetune a 1 epoque, avec verifications autour
+    # 4. real TxGNN: pretrain/finetune at 1 epoch, with checks around it
     sys.path.insert(0, f"{_CAGNN_ROOT}/CellAwareGNN")
     from txgnn import TxGNN as TxCls  # ``txgnn.TxGNN`` is the class, not the module (re-export in __init__)
     real_pre, real_fine = TxCls.pretrain, TxCls.finetune

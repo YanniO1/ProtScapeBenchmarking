@@ -130,7 +130,7 @@ def main(argv=None):
         w = csv.DictWriter(fh, fieldnames=cols)
         w.writeheader()
         w.writerows(rows)
-    print("ecrit", tag)
+    print("written", tag)
     return 0
 
 

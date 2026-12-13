@@ -19,7 +19,7 @@ _CAGNN_ROOT = _os.environ.get('CAGNN_ROOT') or str(_Path(__file__).resolve().par
 _BASE = _os.environ.get('CAGNN_BASE') or _os.path.dirname(_CAGNN_ROOT)
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--run", required=True, help="dossier finetune/ d'un run (config.pkl, model.pt, node_embs.pt)")
+ap.add_argument("--run", required=True, help="finetune/ folder of a run (config.pkl, model.pt, node_embs.pt)")
 ap.add_argument("--tag", required=True)
 ap.add_argument("--seed", type=int, default=1)
 ap.add_argument("--out", required=True)

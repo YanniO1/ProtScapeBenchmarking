@@ -54,7 +54,7 @@ def list_metrics(scores: Sequence[float], labels: Sequence[int], rng: Optional[n
     y = np.asarray(labels, dtype=np.int64)
     n, k = len(y), int(y.sum())
     if k == 0:
-        raise ValueError("liste sans positif")
+        raise ValueError("list with no positive")
     rng = rng if rng is not None else np.random.default_rng(0)
     # ordre decroissant, egalites departagees au hasard : cle secondaire aleatoire
     order = np.lexsort((rng.random(n), -scores))

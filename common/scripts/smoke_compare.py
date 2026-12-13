@@ -12,7 +12,7 @@ ok = True
 def check(label, cond):
     global ok
     ok &= bool(cond)
-    print(("OK   " if cond else "ECHEC"), label)
+    print(("OK   " if cond else "FAIL "), label)
 
 
 for k, r in sorted(reps.items()):
@@ -24,9 +24,9 @@ for k, r in sorted(reps.items()):
 sums = {k: r.get("uncovered_checksum") for k, r in reps.items()}
 check(f"checksum of the uncovered nodes identical between arms {sums}", len(set(sums.values())) == 1 and None not in sums.values())
 d = reps.get("D", {})
-check("D : attention enregistree sur model.model", d.get("attention_registered_on_model"))
+check("D: attention registered on model.model", d.get("attention_registered_on_model"))
 check("D: attention in the finetune optimizer", d.get("attention_in_finetune_optimizer"))
 check("D: attention weights changed by the finetune step (the gradient arrives)", d.get("attention_weights_changed"))
 check("D: features of the covered genes recomputed during finetuning", d.get("covered_changed_by_finetune"))
-print("\nRESULTAT :", "TOUT OK" if ok else "AU MOINS UN ECHEC")
+print("\nRESULT:", "ALL OK" if ok else "AT LEAST ONE FAILURE")
 sys.exit(0 if ok else 1)

@@ -21,14 +21,14 @@ cov=torch.zeros(27610,dtype=torch.bool); cov[nr_t]=True
 embs={}
 for k,p in paths.items():
     try: e=load(p)
-    except Exception as ex: print(k,"ERREUR",type(ex).__name__,str(ex)[:200]); continue
+    except Exception as ex: print(k,"ERROR",type(ex).__name__,str(ex)[:200]); continue
     g=e["gene/protein"].detach().float(); embs[k]=g
     print(f"\n[{k}] ntypes={len(e)} gene shape={tuple(g.shape)} requires_grad={getattr(e['gene/protein'],'requires_grad',None)} std_all={g.std():.6f}")
     sub=g[nr_t]
-    d=(sub-M).norm(); print(f"  couverts: ||inp - mean.npy||_F={d:.6g} | ||mean||_F={M.norm():.6g} | rel={d/M.norm():.3g} | max|diff|={(sub-M).abs().max():.3g} | std couverts={sub.std():.6f} | std mean={M.std():.6f}")
-    print(f"  non couverts: std={g[~cov].std():.6f} somme={float(g[~cov].double().sum()):.10f}")
-print("\nComparaisons entre modeles (non couverts)")
+    d=(sub-M).norm(); print(f"  covered: ||inp - mean.npy||_F={d:.6g} | ||mean||_F={M.norm():.6g} | rel={d/M.norm():.3g} | max|diff|={(sub-M).abs().max():.3g} | std covered={sub.std():.6f} | std mean={M.std():.6f}")
+    print(f"  uncovered: std={g[~cov].std():.6f} sum={float(g[~cov].double().sum()):.10f}")
+print("\nComparisons between models (uncovered)")
 ks=list(embs)
 for i in range(len(ks)):
     for j in range(i+1,len(ks)):
-        print(f"  {ks[i]} vs {ks[j]} : non couverts ||diff||={(embs[ks[i]][~cov]-embs[ks[j]][~cov]).norm():.6g} | couverts ||diff||={(embs[ks[i]][cov]-embs[ks[j]][cov]).norm():.6g}")
+        print(f"  {ks[i]} vs {ks[j]}: uncovered ||diff||={(embs[ks[i]][~cov]-embs[ks[j]][~cov]).norm():.6g} | covered ||diff||={(embs[ks[i]][cov]-embs[ks[j]][cov]).norm():.6g}")

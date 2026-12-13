@@ -14,7 +14,7 @@ def make(seed=0, col_offset=3.0, int_ids=False):
     scale-then-centre order missed the target standard deviation.
     """
     rng = np.random.default_rng(seed)
-    # int_ids : identifiants entiers non tries, comme cell_ids dans protein_embeddings.pt
+    # int_ids: unsorted integer identifiers, like cell_ids in protein_embeddings.pt
     cell_ids = [int(x) for x in (140, 64, 29, 163, 95)[:N_CTX]] if int_ids else [f"CL_{i:04d}" for i in range(N_CTX)]
     pool = [f"G{i:02d}" for i in range(N_POOL)]
     offset = rng.normal(size=DIM_IN) * col_offset

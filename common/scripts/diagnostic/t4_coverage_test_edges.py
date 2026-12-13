@@ -25,7 +25,7 @@ def stats(nodes,nb,label):
     print(f"{label}: {len(nodes)} distinct nodes | >=1 protein neighbour: {np.mean(tot>0):.4f} | >=1 covered neighbour: {np.mean(cv>0):.4f} | neighbours/node mean {tot.mean():.2f} med {np.median(tot):.0f} | covered/node mean {cv.mean():.2f} med {np.median(cv):.0f} | covered share among neighbours {cv.sum()/max(tot.sum(),1):.4f}")
     return tot,cv,nodes
 res={}
-for rel_set,name in ((None,"toutes drug-disease"),(["indication"],"indication"),(["contraindication"],"contraindication"),(["off-label use"],"off-label")):
+for rel_set,name in ((None,"all drug-disease"),(["indication"],"indication"),(["contraindication"],"contraindication"),(["off-label use"],"off-label")):
     sub=dd if rel_set is None else dd[dd.relation.isin(rel_set)]
     sub=sub[~sub.relation.str.startswith("rev_")]
     print(f"\n--- {name} : {len(sub)} aretes")

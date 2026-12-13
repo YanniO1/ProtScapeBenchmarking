@@ -16,7 +16,7 @@ class LoadedFeatures:
     instances: np.ndarray
     ctx_index: np.ndarray
     mean: np.ndarray
-    ctx_names: Optional[List[str]] = None  # lu si ctx_names.txt existe ; indice = valeur de ctx_index
+    ctx_names: Optional[List[str]] = None  # read if ctx_names.txt exists; index = value of ctx_index
 
 
 def load_feature_dir(path: str) -> LoadedFeatures:
@@ -39,5 +39,5 @@ def load_feature_dir(path: str) -> LoadedFeatures:
         if f.ctx_index.size and int(f.ctx_index.max()) >= len(f.ctx_names):
             raise ValueError("ctx_index exceeds the number of context names (ctx_names.txt)")
     if len(f.genes) != f.mean.shape[0] or len(f.genes) + 1 != len(f.offsets) or int(f.offsets[-1]) != f.instances.shape[0]:
-        raise ValueError("dossier de features incoherent (genes / offsets / instances / mean)")
+        raise ValueError("inconsistent features folder (genes / offsets / instances / mean)")
     return f

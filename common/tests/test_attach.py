@@ -31,7 +31,7 @@ from protscape_cagnn.runner.arms import ARMS  # noqa: E402
 
 NT = "gene/protein"
 N_NODES, DIM = 8, 100
-NODE_ROWS = torch.tensor([1, 2, 4, 6])          # 4 noeuds couverts ; 0, 3, 5, 7 gardent leur Xavier
+NODE_ROWS = torch.tensor([1, 2, 4, 6])          # 4 covered nodes; 0, 3, 5, 7 keep their Xavier
 SIZES = [1, 3, 5, 2]
 
 
@@ -55,7 +55,7 @@ def _setup(seed=0):
     G = _graph()
     base = torch.empty(N_NODES, DIM)
     nn.init.xavier_uniform_(base)
-    G.nodes[NT].data["inp"] = nn.Parameter(base.clone(), requires_grad=False)  # comme initialize_node_embedding
+    G.nodes[NT].data["inp"] = nn.Parameter(base.clone(), requires_grad=False)  # like initialize_node_embedding
     offsets = torch.tensor([0] + SIZES).cumsum(0)
     instances = torch.randn(int(offsets[-1]), DIM)
     return G, base, instances, offsets
@@ -100,13 +100,13 @@ class TrainableAttention(unittest.TestCase):
         loss.backward()
         opt.step()
 
-    def test_attention_params_are_in_model_parameters(self):  # §7.4, piege 3, sans toucher a TxGNN.py
+    def test_attention_params_are_in_model_parameters(self):  # §7.4, trap 3, without touching TxGNN.py
         ids = {id(p) for p in self.model.parameters()}
         self.assertTrue(all(id(p) in ids for p in self.abmil.parameters()))
 
     def test_attention_trains_through_the_hook(self):  # traps 1 and 2 together, over 3 passes
         before = [p.detach().clone() for p in self.abmil.parameters()]
-        opt = torch.optim.AdamW(self.model.parameters(), lr=5e-2)  # comme TxGNN.finetune
+        opt = torch.optim.AdamW(self.model.parameters(), lr=5e-2)  # like TxGNN.finetune
         for _ in range(3):
             self._epoch(self.model, opt)
         for p in self.abmil.parameters():
@@ -153,7 +153,7 @@ class Plan(unittest.TestCase):
         emb, names, cids, n_genes = _synthetic.make(0)
         fs = build_feature_set(emb, names, cids, dim=8, expect=Expect(_synthetic.N_CTX, _synthetic.DIM_IN, n_genes))
         self.feats = LoadedFeatures(fs.genes, fs.offsets, fs.instances, fs.ctx_index, fs.mean)
-        self.frows = np.arange(2, len(fs.genes) - 3)               # quelques genes sans noeud
+        self.frows = np.arange(2, len(fs.genes) - 3)               # a few genes with no node
         self.nrows = np.arange(100, 100 + len(self.frows))
 
     def test_arm_a_has_no_plan(self):
