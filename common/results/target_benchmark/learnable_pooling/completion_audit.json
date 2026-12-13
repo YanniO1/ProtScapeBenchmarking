@@ -1,0 +1,20 @@
+{
+  "seen": {
+    "model_configurations": 70,
+    "metric_rows": 3600,
+    "all_diseases": true,
+    "complete_matched_populations": true
+  },
+  "lodo": {
+    "model_configurations": 105,
+    "metric_rows": 510,
+    "all_diseases": true,
+    "complete_matched_populations": true
+  },
+  "restricted_train": {
+    "model_configurations": 40,
+    "metric_rows": 2700,
+    "all_diseases": true,
+    "complete_matched_populations": true
+  }
+}
