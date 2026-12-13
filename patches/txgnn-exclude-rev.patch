@@ -1,0 +1,37 @@
+Le correctif « exclusion des aretes inverses » applique a CellAwareGNN/TxGNN.
+
+Pourquoi : sans lui, les aretes inverses (rev_indication) restent dans le graphe
+d'entrainement et le modele peut lire la reponse. `slurm/run_arm.sbatch` exporte
+CAGNN_EXCLUDE_REV=1 et `runner/train.py` refuse de tourner sans. Tous les
+resultats des bras A a K ont ete produits avec ce correctif actif.
+
+Applique a : CellAwareGNN @ HEAD, fichier txgnn/TxGNN.py.
+  cd CellAwareGNN && git apply ../protscape-cagnn/patches/txgnn-exclude-rev.patch
+
+Genere le 2026-12-13 en comparant la copie pristine (legacy/cluster/TxGNN.py.bak,
+identique a upstream HEAD) a la copie corrigee (legacy/cluster/TxGNN.py).
+---
+--- a/txgnn/TxGNN.py
++++ b/txgnn/TxGNN.py
+@@ -149,9 +149,18 @@
+             else:
+                 reverse_etypes[rel] = rel
+         
+-        sampler = dgl.dataloading.as_edge_prediction_sampler(
+-            sampler, 
+-            negative_sampler = Minibatch_NegSampler(self.G, 1, 'fix_dst'))
++        if os.environ.get('CAGNN_EXCLUDE_REV') == '1':
++            print('[patch] exclusion des aretes inverses : ACTIVE')
++            sampler = dgl.dataloading.as_edge_prediction_sampler(
++                sampler,
++                exclude = 'reverse_types',
++                reverse_etypes = reverse_etypes,
++                negative_sampler = Minibatch_NegSampler(self.G, 1, 'fix_dst'))
++        else:
++            print('[patch] exclusion des aretes inverses : inactive')
++            sampler = dgl.dataloading.as_edge_prediction_sampler(
++                sampler,
++                negative_sampler = Minibatch_NegSampler(self.G, 1, 'fix_dst'))
+             # self.G, train_eid_dict, sampler,
+             # negative_sampler=Minibatch_NegSampler(self.G, 1, 'fix_dst'),
+             # batch_size=batch_size,

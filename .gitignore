@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# macOS (this tree was copied through a Mac: these reappear)
+._*
+.DS_Store
+
+# editors and backups
+*~
+*.bak
+*.orig
+*.swp
+
+# Data, models and embeddings never belong in git. The project's own data lives
+# outside this directory (../runs ~7.5 GB, ../kg1 ~6.3 GB, ../features 438 MB,
+# ../per_disease 1.5 GB, ../diagnostic 70 MB, ../logs 28 MB, ../testset_pkg_* 172 MB).
+# These patterns only guard against a stray copy inside the repository.
+*.npy
+*.npz
+*.pt
+*.pth
+*.pkl
+*.ckpt
+
+# Slurm logs land in ../logs by the sbatch --output paths, not here. A stray one:
+/*.log
+slurm-*.out
+
+# Kept on purpose, despite the rules above:
+#   results/logs/*.log   the diagnostic-phase run logs cited in docs/
+#   docs/**/*.pdf        the rendered report

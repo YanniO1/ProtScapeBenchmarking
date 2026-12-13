@@ -1,0 +1,178 @@
+Running: split=disease_stratified, seed=1, model=TxGNN
+Found local copy...
+Found local copy...
+Found local copy...
+Found saved processed KG... Loading...
+Splits detected... Loading splits....
+Creating DGL graph....
+Done!
+Starting pretraining...
+Creating minibatch pretraining dataloader...
+Start pre-training with #param: 1015000
+Epoch: 0 Step: 0 LR: 0.00100 Loss 0.6933, Pretrain Micro AUROC 0.5142 Pretrain Micro AUPRC 0.5218 Pretrain Macro AUROC 0.5071 Pretrain Macro AUPRC 0.6188
+Best model updated and saved at: /scratch/jaidi/cagnn/runs/frac05/TxGNN_1_disease_stratified/pretrain/best_model.pt at epoch 0
+Checkpoint saved at: /scratch/jaidi/cagnn/runs/frac05/TxGNN_1_disease_stratified/pretrain/checkpoint.pt
+Epoch: 0 Step: 20 LR: 0.00100 Loss 0.6849, Pretrain Micro AUROC 0.5765 Pretrain Micro AUPRC 0.5630 Pretrain Macro AUROC 0.5985 Pretrain Macro AUPRC 0.6732
+Best model updated and saved at: /scratch/jaidi/cagnn/runs/frac05/TxGNN_1_disease_stratified/pretrain/best_model.pt at epoch 0
+Epoch: 0 Step: 40 LR: 0.00100 Loss 0.6686, Pretrain Micro AUROC 0.6259 Pretrain Micro AUPRC 0.6113 Pretrain Macro AUROC 0.6354 Pretrain Macro AUPRC 0.6953
+Best model updated and saved at: /scratch/jaidi/cagnn/runs/frac05/TxGNN_1_disease_stratified/pretrain/best_model.pt at epoch 0
+Epoch: 0 Step: 60 LR: 0.00100 Loss 0.6666, Pretrain Micro AUROC 0.6199 Pretrain Micro AUPRC 0.6006 Pretrain Macro AUROC 0.6912 Pretrain Macro AUPRC 0.7497
+Epoch: 0 Step: 80 LR: 0.00100 Loss 0.6567, Pretrain Micro AUROC 0.6411 Pretrain Micro AUPRC 0.6120 Pretrain Macro AUROC 0.6815 Pretrain Macro AUPRC 0.7171
+Best model updated and saved at: /scratch/jaidi/cagnn/runs/frac05/TxGNN_1_disease_stratified/pretrain/best_model.pt at epoch 0
+Epoch: 0 Step: 100 LR: 0.00100 Loss 0.6558, Pretrain Micro AUROC 0.6435 Pretrain Micro AUPRC 0.6103 Pretrain Macro AUROC 0.6720 Pretrain Macro AUPRC 0.7123
+Best model updated and saved at: /scratch/jaidi/cagnn/runs/frac05/TxGNN_1_disease_stratified/pretrain/best_model.pt at epoch 0
+Epoch: 0 Step: 120 LR: 0.00100 Loss 0.6502, Pretrain Micro AUROC 0.6549 Pretrain Micro AUPRC 0.6263 Pretrain Macro AUROC 0.6592 Pretrain Macro AUPRC 0.7340
+Best model updated and saved at: /scratch/jaidi/cagnn/runs/frac05/TxGNN_1_disease_stratified/pretrain/best_model.pt at epoch 0
+Epoch: 0 Step: 140 LR: 0.00100 Loss 0.6502, Pretrain Micro AUROC 0.6497 Pretrain Micro AUPRC 0.6227 Pretrain Macro AUROC 0.6555 Pretrain Macro AUPRC 0.7144
+Epoch: 0 Step: 160 LR: 0.00100 Loss 0.6429, Pretrain Micro AUROC 0.6686 Pretrain Micro AUPRC 0.6323 Pretrain Macro AUROC 0.6406 Pretrain Macro AUPRC 0.7018
+Best model updated and saved at: /scratch/jaidi/cagnn/runs/frac05/TxGNN_1_disease_stratified/pretrain/best_model.pt at epoch 0
+Epoch: 0 Step: 180 LR: 0.00100 Loss 0.6482, Pretrain Micro AUROC 0.6492 Pretrain Micro AUPRC 0.6250 Pretrain Macro AUROC 0.6367 Pretrain Macro AUPRC 0.6950
+Epoch: 0 Step: 200 LR: 0.00100 Loss 0.6495, Pretrain Micro AUROC 0.6516 Pretrain Micro AUPRC 0.6265 Pretrain Macro AUROC 0.6558 Pretrain Macro AUPRC 0.7140
+Epoch: 0 Step: 220 LR: 0.00100 Loss 0.6396, Pretrain Micro AUROC 0.6711 Pretrain Micro AUPRC 0.6373 Pretrain Macro AUROC 0.6468 Pretrain Macro AUPRC 0.7248
+Best model updated and saved at: /scratch/jaidi/cagnn/runs/frac05/TxGNN_1_disease_stratified/pretrain/best_model.pt at epoch 0
+Epoch: 0 Step: 240 LR: 0.00100 Loss 0.6378, Pretrain Micro AUROC 0.6706 Pretrain Micro AUPRC 0.6381 Pretrain Macro AUROC 0.7100 Pretrain Macro AUPRC 0.7479
+Epoch: 0 Step: 260 LR: 0.00100 Loss 0.6375, Pretrain Micro AUROC 0.6715 Pretrain Micro AUPRC 0.6355 Pretrain Macro AUROC 0.6620 Pretrain Macro AUPRC 0.7100
+Best model updated and saved at: /scratch/jaidi/cagnn/runs/frac05/TxGNN_1_disease_stratified/pretrain/best_model.pt at epoch 0
+Epoch: 0 Step: 280 LR: 0.00100 Loss 0.6315, Pretrain Micro AUROC 0.6755 Pretrain Micro AUPRC 0.6379 Pretrain Macro AUROC 0.6389 Pretrain Macro AUPRC 0.7109
+Best model updated and saved at: /scratch/jaidi/cagnn/runs/frac05/TxGNN_1_disease_stratified/pretrain/best_model.pt at epoch 0
+Epoch: 0 Step: 300 LR: 0.00100 Loss 0.6283, Pretrain Micro AUROC 0.6834 Pretrain Micro AUPRC 0.6497 Pretrain Macro AUROC 0.6462 Pretrain Macro AUPRC 0.7302
+Best model updated and saved at: /scratch/jaidi/cagnn/runs/frac05/TxGNN_1_disease_stratified/pretrain/best_model.pt at epoch 0
+Epoch: 0 Step: 320 LR: 0.00100 Loss 0.6289, Pretrain Micro AUROC 0.6882 Pretrain Micro AUPRC 0.6530 Pretrain Macro AUROC 0.6651 Pretrain Macro AUPRC 0.7413
+Best model updated and saved at: /scratch/jaidi/cagnn/runs/frac05/TxGNN_1_disease_stratified/pretrain/best_model.pt at epoch 0
+Epoch: 0 Step: 340 LR: 0.00100 Loss 0.6311, Pretrain Micro AUROC 0.6829 Pretrain Micro AUPRC 0.6498 Pretrain Macro AUROC 0.6911 Pretrain Macro AUPRC 0.7411
+Epoch: 0 Step: 360 LR: 0.00100 Loss 0.6211, Pretrain Micro AUROC 0.7019 Pretrain Micro AUPRC 0.6620 Pretrain Macro AUROC 0.6839 Pretrain Macro AUPRC 0.7436
+Best model updated and saved at: /scratch/jaidi/cagnn/runs/frac05/TxGNN_1_disease_stratified/pretrain/best_model.pt at epoch 0
+Epoch: 0 Step: 380 LR: 0.00100 Loss 0.6163, Pretrain Micro AUROC 0.6985 Pretrain Micro AUPRC 0.6583 Pretrain Macro AUROC 0.6539 Pretrain Macro AUPRC 0.6986
+Epoch: 0 Step: 400 LR: 0.00100 Loss 0.6221, Pretrain Micro AUROC 0.6904 Pretrain Micro AUPRC 0.6571 Pretrain Macro AUROC 0.7225 Pretrain Macro AUPRC 0.7646
+Epoch: 0 Step: 420 LR: 0.00100 Loss 0.6157, Pretrain Micro AUROC 0.6971 Pretrain Micro AUPRC 0.6631 Pretrain Macro AUROC 0.6425 Pretrain Macro AUPRC 0.7370
+Epoch: 0 Step: 440 LR: 0.00100 Loss 0.6225, Pretrain Micro AUROC 0.6844 Pretrain Micro AUPRC 0.6566 Pretrain Macro AUROC 0.7037 Pretrain Macro AUPRC 0.7615
+Epoch: 0 Step: 460 LR: 0.00100 Loss 0.6210, Pretrain Micro AUROC 0.6934 Pretrain Micro AUPRC 0.6578 Pretrain Macro AUROC 0.6840 Pretrain Macro AUPRC 0.7558
+Epoch: 0 Step: 480 LR: 0.00100 Loss 0.6229, Pretrain Micro AUROC 0.6897 Pretrain Micro AUPRC 0.6627 Pretrain Macro AUROC 0.6990 Pretrain Macro AUPRC 0.7724
+Epoch: 0 Step: 500 LR: 0.00100 Loss 0.6154, Pretrain Micro AUROC 0.6983 Pretrain Micro AUPRC 0.6681 Pretrain Macro AUROC 0.7164 Pretrain Macro AUPRC 0.7628
+Epoch: 0 Step: 520 LR: 0.00100 Loss 0.6037, Pretrain Micro AUROC 0.7165 Pretrain Micro AUPRC 0.6984 Pretrain Macro AUROC 0.6720 Pretrain Macro AUPRC 0.7460
+Best model updated and saved at: /scratch/jaidi/cagnn/runs/frac05/TxGNN_1_disease_stratified/pretrain/best_model.pt at epoch 0
+Epoch: 0 Step: 540 LR: 0.00100 Loss 0.6175, Pretrain Micro AUROC 0.6933 Pretrain Micro AUPRC 0.6683 Pretrain Macro AUROC 0.6811 Pretrain Macro AUPRC 0.7415
+Epoch: 0 Step: 560 LR: 0.00100 Loss 0.6130, Pretrain Micro AUROC 0.7003 Pretrain Micro AUPRC 0.6706 Pretrain Macro AUROC 0.7009 Pretrain Macro AUPRC 0.7646
+Epoch: 0 Step: 580 LR: 0.00100 Loss 0.6015, Pretrain Micro AUROC 0.7134 Pretrain Micro AUPRC 0.6810 Pretrain Macro AUROC 0.6896 Pretrain Macro AUPRC 0.7438
+Epoch: 0 Step: 600 LR: 0.00100 Loss 0.5968, Pretrain Micro AUROC 0.7318 Pretrain Micro AUPRC 0.7024 Pretrain Macro AUROC 0.7198 Pretrain Macro AUPRC 0.7737
+Best model updated and saved at: /scratch/jaidi/cagnn/runs/frac05/TxGNN_1_disease_stratified/pretrain/best_model.pt at epoch 0
+Epoch: 0 Step: 620 LR: 0.00100 Loss 0.6096, Pretrain Micro AUROC 0.7071 Pretrain Micro AUPRC 0.6803 Pretrain Macro AUROC 0.7314 Pretrain Macro AUPRC 0.7644
+Epoch: 0 Step: 640 LR: 0.00100 Loss 0.6082, Pretrain Micro AUROC 0.7107 Pretrain Micro AUPRC 0.6799 Pretrain Macro AUROC 0.6570 Pretrain Macro AUPRC 0.7245
+Epoch: 0 Step: 660 LR: 0.00100 Loss 0.6000, Pretrain Micro AUROC 0.7149 Pretrain Micro AUPRC 0.6836 Pretrain Macro AUROC 0.8021 Pretrain Macro AUPRC 0.8066
+Epoch: 0 Step: 680 LR: 0.00100 Loss 0.6000, Pretrain Micro AUROC 0.7173 Pretrain Micro AUPRC 0.6849 Pretrain Macro AUROC 0.6786 Pretrain Macro AUPRC 0.7462
+Epoch: 0 Step: 700 LR: 0.00100 Loss 0.5979, Pretrain Micro AUROC 0.7209 Pretrain Micro AUPRC 0.6939 Pretrain Macro AUROC 0.7515 Pretrain Macro AUPRC 0.7946
+Epoch: 0 Step: 720 LR: 0.00100 Loss 0.6047, Pretrain Micro AUROC 0.7103 Pretrain Micro AUPRC 0.6784 Pretrain Macro AUROC 0.7053 Pretrain Macro AUPRC 0.7448
+Epoch: 0 Step: 740 LR: 0.00100 Loss 0.6007, Pretrain Micro AUROC 0.7144 Pretrain Micro AUPRC 0.6830 Pretrain Macro AUROC 0.7483 Pretrain Macro AUPRC 0.7774
+Epoch: 0 Step: 760 LR: 0.00100 Loss 0.6026, Pretrain Micro AUROC 0.7169 Pretrain Micro AUPRC 0.6799 Pretrain Macro AUROC 0.7195 Pretrain Macro AUPRC 0.7797
+Epoch: 0 Step: 780 LR: 0.00100 Loss 0.6025, Pretrain Micro AUROC 0.7223 Pretrain Micro AUPRC 0.6961 Pretrain Macro AUROC 0.6955 Pretrain Macro AUPRC 0.7638
+Epoch: 0 Step: 800 LR: 0.00100 Loss 0.6078, Pretrain Micro AUROC 0.7104 Pretrain Micro AUPRC 0.6721 Pretrain Macro AUROC 0.7137 Pretrain Macro AUPRC 0.7462
+Epoch: 0 Step: 820 LR: 0.00100 Loss 0.6014, Pretrain Micro AUROC 0.7161 Pretrain Micro AUPRC 0.6820 Pretrain Macro AUROC 0.6847 Pretrain Macro AUPRC 0.7536
+Epoch: 0 Step: 840 LR: 0.00100 Loss 0.5977, Pretrain Micro AUROC 0.7216 Pretrain Micro AUPRC 0.6874 Pretrain Macro AUROC 0.7378 Pretrain Macro AUPRC 0.7667
+Epoch: 0 Step: 860 LR: 0.00100 Loss 0.6037, Pretrain Micro AUROC 0.7196 Pretrain Micro AUPRC 0.6862 Pretrain Macro AUROC 0.7305 Pretrain Macro AUPRC 0.7803
+Epoch: 0 Step: 880 LR: 0.00100 Loss 0.6062, Pretrain Micro AUROC 0.7090 Pretrain Micro AUPRC 0.6687 Pretrain Macro AUROC 0.7383 Pretrain Macro AUPRC 0.7690
+Epoch: 0 Step: 900 LR: 0.00100 Loss 0.5892, Pretrain Micro AUROC 0.7286 Pretrain Micro AUPRC 0.7043 Pretrain Macro AUROC 0.7155 Pretrain Macro AUPRC 0.7854
+Epoch: 0 Step: 920 LR: 0.00100 Loss 0.5887, Pretrain Micro AUROC 0.7427 Pretrain Micro AUPRC 0.7039 Pretrain Macro AUROC 0.7606 Pretrain Macro AUPRC 0.7963
+Best model updated and saved at: /scratch/jaidi/cagnn/runs/frac05/TxGNN_1_disease_stratified/pretrain/best_model.pt at epoch 0
+Epoch: 0 Step: 940 LR: 0.00100 Loss 0.5880, Pretrain Micro AUROC 0.7264 Pretrain Micro AUPRC 0.7029 Pretrain Macro AUROC 0.7580 Pretrain Macro AUPRC 0.7860
+Epoch: 0 Step: 960 LR: 0.00100 Loss 0.5766, Pretrain Micro AUROC 0.7474 Pretrain Micro AUPRC 0.7145 Pretrain Macro AUROC 0.6603 Pretrain Macro AUPRC 0.7253
+Best model updated and saved at: /scratch/jaidi/cagnn/runs/frac05/TxGNN_1_disease_stratified/pretrain/best_model.pt at epoch 0
+Epoch: 0 Step: 980 LR: 0.00100 Loss 0.5968, Pretrain Micro AUROC 0.7210 Pretrain Micro AUPRC 0.6976 Pretrain Macro AUROC 0.7178 Pretrain Macro AUPRC 0.7809
+Epoch: 0 Step: 1000 LR: 0.00100 Loss 0.6042, Pretrain Micro AUROC 0.7066 Pretrain Micro AUPRC 0.6784 Pretrain Macro AUROC 0.7810 Pretrain Macro AUPRC 0.8121
+Checkpoint saved at: /scratch/jaidi/cagnn/runs/frac05/TxGNN_1_disease_stratified/pretrain/checkpoint.pt
+Epoch: 0 Step: 1020 LR: 0.00100 Loss 0.5838, Pretrain Micro AUROC 0.7306 Pretrain Micro AUPRC 0.6955 Pretrain Macro AUROC 0.7756 Pretrain Macro AUPRC 0.8095
+Epoch: 0 Step: 1040 LR: 0.00100 Loss 0.5772, Pretrain Micro AUROC 0.7395 Pretrain Micro AUPRC 0.7080 Pretrain Macro AUROC 0.7403 Pretrain Macro AUPRC 0.7748
+Epoch: 0 Step: 1060 LR: 0.00100 Loss 0.5965, Pretrain Micro AUROC 0.7323 Pretrain Micro AUPRC 0.6962 Pretrain Macro AUROC 0.7096 Pretrain Macro AUPRC 0.7522
+Epoch: 0 Step: 1080 LR: 0.00100 Loss 0.6060, Pretrain Micro AUROC 0.7107 Pretrain Micro AUPRC 0.6716 Pretrain Macro AUROC 0.7517 Pretrain Macro AUPRC 0.7812
+Epoch: 0 Step: 1100 LR: 0.00100 Loss 0.5846, Pretrain Micro AUROC 0.7345 Pretrain Micro AUPRC 0.7065 Pretrain Macro AUROC 0.6624 Pretrain Macro AUPRC 0.7542
+Epoch: 0 Step: 1120 LR: 0.00100 Loss 0.5821, Pretrain Micro AUROC 0.7410 Pretrain Micro AUPRC 0.7009 Pretrain Macro AUROC 0.7619 Pretrain Macro AUPRC 0.7935
+Epoch: 0 Step: 1140 LR: 0.00100 Loss 0.5865, Pretrain Micro AUROC 0.7334 Pretrain Micro AUPRC 0.7102 Pretrain Macro AUROC 0.7415 Pretrain Macro AUPRC 0.7843
+Epoch: 0 Step: 1160 LR: 0.00100 Loss 0.5814, Pretrain Micro AUROC 0.7430 Pretrain Micro AUPRC 0.7084 Pretrain Macro AUROC 0.7470 Pretrain Macro AUPRC 0.8033
+Epoch: 0 Step: 1180 LR: 0.00100 Loss 0.5884, Pretrain Micro AUROC 0.7311 Pretrain Micro AUPRC 0.6937 Pretrain Macro AUROC 0.7301 Pretrain Macro AUPRC 0.7773
+Epoch: 0 Step: 1200 LR: 0.00100 Loss 0.5937, Pretrain Micro AUROC 0.7208 Pretrain Micro AUPRC 0.6839 Pretrain Macro AUROC 0.7001 Pretrain Macro AUPRC 0.7630
+Epoch: 0 Step: 1220 LR: 0.00100 Loss 0.5830, Pretrain Micro AUROC 0.7387 Pretrain Micro AUPRC 0.7141 Pretrain Macro AUROC 0.7200 Pretrain Macro AUPRC 0.7651
+Epoch: 0 Step: 1240 LR: 0.00100 Loss 0.5977, Pretrain Micro AUROC 0.7169 Pretrain Micro AUPRC 0.6939 Pretrain Macro AUROC 0.8118 Pretrain Macro AUPRC 0.8238
+Epoch: 0 Step: 1260 LR: 0.00100 Loss 0.5728, Pretrain Micro AUROC 0.7547 Pretrain Micro AUPRC 0.7283 Pretrain Macro AUROC 0.7369 Pretrain Macro AUPRC 0.7835
+Best model updated and saved at: /scratch/jaidi/cagnn/runs/frac05/TxGNN_1_disease_stratified/pretrain/best_model.pt at epoch 0
+Epoch: 0 Step: 1280 LR: 0.00100 Loss 0.5671, Pretrain Micro AUROC 0.7619 Pretrain Micro AUPRC 0.7330 Pretrain Macro AUROC 0.7820 Pretrain Macro AUPRC 0.7916
+Best model updated and saved at: /scratch/jaidi/cagnn/runs/frac05/TxGNN_1_disease_stratified/pretrain/best_model.pt at epoch 0
+Epoch: 0 Step: 1300 LR: 0.00100 Loss 0.5928, Pretrain Micro AUROC 0.7267 Pretrain Micro AUPRC 0.6905 Pretrain Macro AUROC 0.7830 Pretrain Macro AUPRC 0.8103
+Epoch: 0 Step: 1320 LR: 0.00100 Loss 0.5779, Pretrain Micro AUROC 0.7427 Pretrain Micro AUPRC 0.7089 Pretrain Macro AUROC 0.7407 Pretrain Macro AUPRC 0.7799
+Epoch: 0 Step: 1340 LR: 0.00100 Loss 0.5757, Pretrain Micro AUROC 0.7470 Pretrain Micro AUPRC 0.7072 Pretrain Macro AUROC 0.7696 Pretrain Macro AUPRC 0.7957
+Epoch: 0 Step: 1360 LR: 0.00100 Loss 0.5974, Pretrain Micro AUROC 0.7213 Pretrain Micro AUPRC 0.6792 Pretrain Macro AUROC 0.7323 Pretrain Macro AUPRC 0.7699
+Epoch: 0 Step: 1380 LR: 0.00100 Loss 0.5780, Pretrain Micro AUROC 0.7414 Pretrain Micro AUPRC 0.7120 Pretrain Macro AUROC 0.7691 Pretrain Macro AUPRC 0.7933
+Epoch: 0 Step: 1400 LR: 0.00100 Loss 0.5825, Pretrain Micro AUROC 0.7417 Pretrain Micro AUPRC 0.7084 Pretrain Macro AUROC 0.7718 Pretrain Macro AUPRC 0.7968
+Epoch: 0 Step: 1420 LR: 0.00100 Loss 0.5905, Pretrain Micro AUROC 0.7308 Pretrain Micro AUPRC 0.6965 Pretrain Macro AUROC 0.7969 Pretrain Macro AUPRC 0.8241
+Epoch: 0 Step: 1440 LR: 0.00100 Loss 0.5635, Pretrain Micro AUROC 0.7632 Pretrain Micro AUPRC 0.7218 Pretrain Macro AUROC 0.7357 Pretrain Macro AUPRC 0.7899
+Best model updated and saved at: /scratch/jaidi/cagnn/runs/frac05/TxGNN_1_disease_stratified/pretrain/best_model.pt at epoch 0
+Epoch: 0 Step: 1460 LR: 0.00100 Loss 0.5942, Pretrain Micro AUROC 0.7277 Pretrain Micro AUPRC 0.6915 Pretrain Macro AUROC 0.7082 Pretrain Macro AUPRC 0.7539
+Epoch: 0 Step: 1480 LR: 0.00100 Loss 0.5842, Pretrain Micro AUROC 0.7347 Pretrain Micro AUPRC 0.7004 Pretrain Macro AUROC 0.7380 Pretrain Macro AUPRC 0.7708
+Epoch: 0 Step: 1500 LR: 0.00100 Loss 0.5723, Pretrain Micro AUROC 0.7496 Pretrain Micro AUPRC 0.7152 Pretrain Macro AUROC 0.7296 Pretrain Macro AUPRC 0.7653
+Epoch: 0 Step: 1520 LR: 0.00100 Loss 0.5678, Pretrain Micro AUROC 0.7540 Pretrain Micro AUPRC 0.7212 Pretrain Macro AUROC 0.7673 Pretrain Macro AUPRC 0.7961
+Epoch: 0 Step: 1540 LR: 0.00100 Loss 0.5842, Pretrain Micro AUROC 0.7320 Pretrain Micro AUPRC 0.7004 Pretrain Macro AUROC 0.7289 Pretrain Macro AUPRC 0.7662
+Epoch: 0 Step: 1560 LR: 0.00100 Loss 0.5778, Pretrain Micro AUROC 0.7436 Pretrain Micro AUPRC 0.7093 Pretrain Macro AUROC 0.6857 Pretrain Macro AUPRC 0.7709
+Epoch: 0 Step: 1580 LR: 0.00100 Loss 0.5664, Pretrain Micro AUROC 0.7526 Pretrain Micro AUPRC 0.7183 Pretrain Macro AUROC 0.7888 Pretrain Macro AUPRC 0.8144
+Epoch: 0 Step: 1600 LR: 0.00100 Loss 0.5724, Pretrain Micro AUROC 0.7528 Pretrain Micro AUPRC 0.7216 Pretrain Macro AUROC 0.7459 Pretrain Macro AUPRC 0.7907
+Epoch: 0 Step: 1620 LR: 0.00100 Loss 0.5878, Pretrain Micro AUROC 0.7300 Pretrain Micro AUPRC 0.6966 Pretrain Macro AUROC 0.7338 Pretrain Macro AUPRC 0.7820
+Epoch: 0 Step: 1640 LR: 0.00100 Loss 0.5780, Pretrain Micro AUROC 0.7452 Pretrain Micro AUPRC 0.7028 Pretrain Macro AUROC 0.7614 Pretrain Macro AUPRC 0.7900
+Epoch: 0 Step: 1660 LR: 0.00100 Loss 0.5795, Pretrain Micro AUROC 0.7428 Pretrain Micro AUPRC 0.7133 Pretrain Macro AUROC 0.7053 Pretrain Macro AUPRC 0.7714
+Epoch: 0 Step: 1680 LR: 0.00100 Loss 0.5635, Pretrain Micro AUROC 0.7646 Pretrain Micro AUPRC 0.7331 Pretrain Macro AUROC 0.7694 Pretrain Macro AUPRC 0.8111
+Best model updated and saved at: /scratch/jaidi/cagnn/runs/frac05/TxGNN_1_disease_stratified/pretrain/best_model.pt at epoch 0
+Epoch: 0 Step: 1700 LR: 0.00100 Loss 0.5752, Pretrain Micro AUROC 0.7523 Pretrain Micro AUPRC 0.7157 Pretrain Macro AUROC 0.7808 Pretrain Macro AUPRC 0.8061
+Epoch: 0 Step: 1720 LR: 0.00100 Loss 0.5659, Pretrain Micro AUROC 0.7572 Pretrain Micro AUPRC 0.7287 Pretrain Macro AUROC 0.7438 Pretrain Macro AUPRC 0.7887
+Epoch: 0 Step: 1740 LR: 0.00100 Loss 0.5882, Pretrain Micro AUROC 0.7331 Pretrain Micro AUPRC 0.7016 Pretrain Macro AUROC 0.7306 Pretrain Macro AUPRC 0.7752
+Epoch: 0 Step: 1760 LR: 0.00100 Loss 0.5728, Pretrain Micro AUROC 0.7475 Pretrain Micro AUPRC 0.7269 Pretrain Macro AUROC 0.7463 Pretrain Macro AUPRC 0.7904
+Epoch: 0 Step: 1780 LR: 0.00100 Loss 0.5788, Pretrain Micro AUROC 0.7444 Pretrain Micro AUPRC 0.7125 Pretrain Macro AUROC 0.7814 Pretrain Macro AUPRC 0.8101
+Epoch: 0 Step: 1800 LR: 0.00100 Loss 0.5821, Pretrain Micro AUROC 0.7375 Pretrain Micro AUPRC 0.7081 Pretrain Macro AUROC 0.7957 Pretrain Macro AUPRC 0.8116
+Epoch: 0 Step: 1820 LR: 0.00100 Loss 0.5772, Pretrain Micro AUROC 0.7464 Pretrain Micro AUPRC 0.7211 Pretrain Macro AUROC 0.7886 Pretrain Macro AUPRC 0.8162
+Epoch: 0 Step: 1840 LR: 0.00100 Loss 0.5656, Pretrain Micro AUROC 0.7643 Pretrain Micro AUPRC 0.7301 Pretrain Macro AUROC 0.7392 Pretrain Macro AUPRC 0.7834
+Epoch: 0 Step: 1860 LR: 0.00100 Loss 0.5652, Pretrain Micro AUROC 0.7633 Pretrain Micro AUPRC 0.7170 Pretrain Macro AUROC 0.7658 Pretrain Macro AUPRC 0.7766
+Epoch: 0 Step: 1880 LR: 0.00100 Loss 0.5624, Pretrain Micro AUROC 0.7589 Pretrain Micro AUPRC 0.7224 Pretrain Macro AUROC 0.7392 Pretrain Macro AUPRC 0.7856
+Epoch: 0 Step: 1900 LR: 0.00100 Loss 0.5671, Pretrain Micro AUROC 0.7501 Pretrain Micro AUPRC 0.7170 Pretrain Macro AUROC 0.7339 Pretrain Macro AUPRC 0.7755
+Epoch: 0 Step: 1920 LR: 0.00100 Loss 0.5678, Pretrain Micro AUROC 0.7588 Pretrain Micro AUPRC 0.7200 Pretrain Macro AUROC 0.7552 Pretrain Macro AUPRC 0.7908
+Epoch: 0 Step: 1940 LR: 0.00100 Loss 0.5525, Pretrain Micro AUROC 0.7696 Pretrain Micro AUPRC 0.7420 Pretrain Macro AUROC 0.8127 Pretrain Macro AUPRC 0.8265
+Best model updated and saved at: /scratch/jaidi/cagnn/runs/frac05/TxGNN_1_disease_stratified/pretrain/best_model.pt at epoch 0
+Epoch: 0 Step: 1960 LR: 0.00100 Loss 0.5449, Pretrain Micro AUROC 0.7798 Pretrain Micro AUPRC 0.7481 Pretrain Macro AUROC 0.8037 Pretrain Macro AUPRC 0.8344
+Best model updated and saved at: /scratch/jaidi/cagnn/runs/frac05/TxGNN_1_disease_stratified/pretrain/best_model.pt at epoch 0
+Epoch: 0 Step: 1980 LR: 0.00100 Loss 0.5577, Pretrain Micro AUROC 0.7650 Pretrain Micro AUPRC 0.7331 Pretrain Macro AUROC 0.8001 Pretrain Macro AUPRC 0.8182
+Epoch: 0 Step: 2000 LR: 0.00100 Loss 0.5691, Pretrain Micro AUROC 0.7556 Pretrain Micro AUPRC 0.7148 Pretrain Macro AUROC 0.7506 Pretrain Macro AUPRC 0.7974
+Checkpoint saved at: /scratch/jaidi/cagnn/runs/frac05/TxGNN_1_disease_stratified/pretrain/checkpoint.pt
+Epoch: 0 Step: 2020 LR: 0.00100 Loss 0.5461, Pretrain Micro AUROC 0.7779 Pretrain Micro AUPRC 0.7522 Pretrain Macro AUROC 0.8077 Pretrain Macro AUPRC 0.8323
+Epoch: 0 Step: 2040 LR: 0.00100 Loss 0.5670, Pretrain Micro AUROC 0.7604 Pretrain Micro AUPRC 0.7326 Pretrain Macro AUROC 0.8068 Pretrain Macro AUPRC 0.8234
+Epoch: 0 Step: 2060 LR: 0.00100 Loss 0.5548, Pretrain Micro AUROC 0.7701 Pretrain Micro AUPRC 0.7393 Pretrain Macro AUROC 0.8183 Pretrain Macro AUPRC 0.8338
+Epoch: 0 Step: 2080 LR: 0.00100 Loss 0.5576, Pretrain Micro AUROC 0.7643 Pretrain Micro AUPRC 0.7339 Pretrain Macro AUROC 0.6986 Pretrain Macro AUPRC 0.7680
+Epoch: 0 Step: 2100 LR: 0.00100 Loss 0.5760, Pretrain Micro AUROC 0.7493 Pretrain Micro AUPRC 0.7166 Pretrain Macro AUROC 0.7753 Pretrain Macro AUPRC 0.8113
+Epoch: 0 Step: 2120 LR: 0.00100 Loss 0.5691, Pretrain Micro AUROC 0.7499 Pretrain Micro AUPRC 0.7127 Pretrain Macro AUROC 0.8111 Pretrain Macro AUPRC 0.8158
+Epoch: 0 Step: 2140 LR: 0.00100 Loss 0.5755, Pretrain Micro AUROC 0.7501 Pretrain Micro AUPRC 0.7163 Pretrain Macro AUROC 0.7963 Pretrain Macro AUPRC 0.8065
+Epoch: 0 Step: 2160 LR: 0.00100 Loss 0.5584, Pretrain Micro AUROC 0.7599 Pretrain Micro AUPRC 0.7299 Pretrain Macro AUROC 0.7874 Pretrain Macro AUPRC 0.8157
+Epoch: 0 Step: 2180 LR: 0.00100 Loss 0.5602, Pretrain Micro AUROC 0.7600 Pretrain Micro AUPRC 0.7315 Pretrain Macro AUROC 0.7655 Pretrain Macro AUPRC 0.8052
+Epoch: 0 Step: 2200 LR: 0.00100 Loss 0.5497, Pretrain Micro AUROC 0.7759 Pretrain Micro AUPRC 0.7452 Pretrain Macro AUROC 0.8015 Pretrain Macro AUPRC 0.8140
+Epoch: 0 Step: 2220 LR: 0.00100 Loss 0.5552, Pretrain Micro AUROC 0.7702 Pretrain Micro AUPRC 0.7284 Pretrain Macro AUROC 0.7052 Pretrain Macro AUPRC 0.7537
+Epoch: 0 Step: 2240 LR: 0.00100 Loss 0.5667, Pretrain Micro AUROC 0.7551 Pretrain Micro AUPRC 0.7234 Pretrain Macro AUROC 0.7453 Pretrain Macro AUPRC 0.8072
+Epoch: 0 Step: 2260 LR: 0.00100 Loss 0.5533, Pretrain Micro AUROC 0.7656 Pretrain Micro AUPRC 0.7366 Pretrain Macro AUROC 0.7650 Pretrain Macro AUPRC 0.8065
+Epoch: 0 Step: 2280 LR: 0.00100 Loss 0.5586, Pretrain Micro AUROC 0.7642 Pretrain Micro AUPRC 0.7345 Pretrain Macro AUROC 0.7362 Pretrain Macro AUPRC 0.7915
+Epoch: 0 Step: 2300 LR: 0.00100 Loss 0.5357, Pretrain Micro AUROC 0.7849 Pretrain Micro AUPRC 0.7643 Pretrain Macro AUROC 0.8118 Pretrain Macro AUPRC 0.8400
+Best model updated and saved at: /scratch/jaidi/cagnn/runs/frac05/TxGNN_1_disease_stratified/pretrain/best_model.pt at epoch 0
+Epoch: 0 Step: 2320 LR: 0.00100 Loss 0.5520, Pretrain Micro AUROC 0.7762 Pretrain Micro AUPRC 0.7434 Pretrain Macro AUROC 0.7997 Pretrain Macro AUPRC 0.8276
+Epoch: 0 Step: 2340 LR: 0.00100 Loss 0.5662, Pretrain Micro AUROC 0.7590 Pretrain Micro AUPRC 0.7318 Pretrain Macro AUROC 0.8335 Pretrain Macro AUPRC 0.8561
+Epoch: 0 Step: 2360 LR: 0.00100 Loss 0.5588, Pretrain Micro AUROC 0.7588 Pretrain Micro AUPRC 0.7244 Pretrain Macro AUROC 0.7330 Pretrain Macro AUPRC 0.7968
+Epoch: 0 Step: 2380 LR: 0.00100 Loss 0.5670, Pretrain Micro AUROC 0.7570 Pretrain Micro AUPRC 0.7267 Pretrain Macro AUROC 0.7907 Pretrain Macro AUPRC 0.8073
+Epoch: 0 Step: 2400 LR: 0.00100 Loss 0.5573, Pretrain Micro AUROC 0.7645 Pretrain Micro AUPRC 0.7284 Pretrain Macro AUROC 0.8274 Pretrain Macro AUPRC 0.8371
+Epoch: 0 Step: 2420 LR: 0.00100 Loss 0.5673, Pretrain Micro AUROC 0.7533 Pretrain Micro AUPRC 0.7200 Pretrain Macro AUROC 0.7924 Pretrain Macro AUPRC 0.8204
+Epoch: 0 Step: 2440 LR: 0.00100 Loss 0.5697, Pretrain Micro AUROC 0.7544 Pretrain Micro AUPRC 0.7191 Pretrain Macro AUROC 0.8530 Pretrain Macro AUPRC 0.8546
+Epoch: 0 Step: 2460 LR: 0.00100 Loss 0.5588, Pretrain Micro AUROC 0.7646 Pretrain Micro AUPRC 0.7286 Pretrain Macro AUROC 0.7959 Pretrain Macro AUPRC 0.8181
+Epoch: 0 Step: 2480 LR: 0.00100 Loss 0.5537, Pretrain Micro AUROC 0.7630 Pretrain Micro AUPRC 0.7406 Pretrain Macro AUROC 0.8092 Pretrain Macro AUPRC 0.8420
+Epoch: 0 Step: 2500 LR: 0.00100 Loss 0.5586, Pretrain Micro AUROC 0.7723 Pretrain Micro AUPRC 0.7378 Pretrain Macro AUROC 0.7776 Pretrain Macro AUPRC 0.8261
+Epoch: 0 Step: 2520 LR: 0.00100 Loss 0.5631, Pretrain Micro AUROC 0.7579 Pretrain Micro AUPRC 0.7166 Pretrain Macro AUROC 0.7784 Pretrain Macro AUPRC 0.8057
+Epoch: 0 Step: 2540 LR: 0.00100 Loss 0.5638, Pretrain Micro AUROC 0.7576 Pretrain Micro AUPRC 0.7291 Pretrain Macro AUROC 0.7818 Pretrain Macro AUPRC 0.7979
+Epoch: 0 Step: 2560 LR: 0.00100 Loss 0.5525, Pretrain Micro AUROC 0.7677 Pretrain Micro AUPRC 0.7435 Pretrain Macro AUROC 0.7729 Pretrain Macro AUPRC 0.8268
+Epoch: 0 Step: 2580 LR: 0.00100 Loss 0.5592, Pretrain Micro AUROC 0.7601 Pretrain Micro AUPRC 0.7247 Pretrain Macro AUROC 0.7808 Pretrain Macro AUPRC 0.8132
+Epoch: 0 Step: 2600 LR: 0.00100 Loss 0.5441, Pretrain Micro AUROC 0.7814 Pretrain Micro AUPRC 0.7549 Pretrain Macro AUROC 0.7689 Pretrain Macro AUPRC 0.8205
+Epoch: 0 Step: 2620 LR: 0.00100 Loss 0.5478, Pretrain Micro AUROC 0.7776 Pretrain Micro AUPRC 0.7531 Pretrain Macro AUROC 0.7587 Pretrain Macro AUPRC 0.8038
+Epoch: 0 Step: 2640 LR: 0.00100 Loss 0.5344, Pretrain Micro AUROC 0.7850 Pretrain Micro AUPRC 0.7523 Pretrain Macro AUROC 0.8005 Pretrain Macro AUPRC 0.8284
+Best model updated and saved at: /scratch/jaidi/cagnn/runs/frac05/TxGNN_1_disease_stratified/pretrain/best_model.pt at epoch 0
+Epoch: 0 Step: 2660 LR: 0.00100 Loss 0.5559, Pretrain Micro AUROC 0.7690 Pretrain Micro AUPRC 0.7435 Pretrain Macro AUROC 0.7791 Pretrain Macro AUPRC 0.8196
+Epoch: 0 Step: 2680 LR: 0.00100 Loss 0.5783, Pretrain Micro AUROC 0.7477 Pretrain Micro AUPRC 0.7182 Pretrain Macro AUROC 0.7684 Pretrain Macro AUPRC 0.8172
+Epoch: 0 Step: 2700 LR: 0.00100 Loss 0.5497, Pretrain Micro AUROC 0.7747 Pretrain Micro AUPRC 0.7491 Pretrain Macro AUROC 0.7622 Pretrain Macro AUPRC 0.8156
+Epoch: 0 Step: 2720 LR: 0.00100 Loss 0.5464, Pretrain Micro AUROC 0.7769 Pretrain Micro AUPRC 0.7511 Pretrain Macro AUROC 0.7754 Pretrain Macro AUPRC 0.8070
+Epoch: 0 Step: 2740 LR: 0.00100 Loss 0.5474, Pretrain Micro AUROC 0.7757 Pretrain Micro AUPRC 0.7454 Pretrain Macro AUROC 0.7331 Pretrain Macro AUPRC 0.7887
+slurmstepd: error: *** JOB 5238248 ON kl012 CANCELLED AT 2026-12-08T17:43:58 ***
