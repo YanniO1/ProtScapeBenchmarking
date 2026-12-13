@@ -1,6 +1,6 @@
 """Appariement des genes ProtScape et des noeuds ``gene/protein`` de PrimeKG, par symbole.
 
-REGLE (docs/00-contexte.md §2.3, ``legacy/local/coverage.py``) : la jointure se
+REGLE (docs/00-contexte.md §2.3, ``TxGNN/legacy/local/coverage.py``) : la jointure se
 fait sur le SYMBOLE de gene, en MAJUSCULES des deux cotes. Resultat attendu : les
 14 782 genes ProtScape trouvent tous un noeud PrimeKG. Le graphe compte 27 610
 noeuds ``gene/protein`` (et non 27 671 : 61 symboles partagent un identifiant NCBI

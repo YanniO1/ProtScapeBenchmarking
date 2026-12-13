@@ -16,7 +16,7 @@ demarrer. Il ne MODIFIE jamais ``TxGNN.py``.
 
 LE CORRECTIF EN UN FICHIER : ``patches/txgnn-exclude-rev.patch`` (un seul bloc,
 +12 / -3 lignes, dans ``pretrain``). Il s'applique a CellAwareGNN @ HEAD :
-``cd CellAwareGNN && git apply ../protscape-cagnn/patches/txgnn-exclude-rev.patch``.
+``cd CellAwareGNN && git apply ../ProtScapeBenchmarking/common/patches/txgnn-exclude-rev.patch``.
 
 CORRECTION (13 decembre) : une version anterieure de ce texte signalait une ligne
 ``all_att_df.to_pickle(...)`` « absente de la sauvegarde ». C'etait faux : elle est

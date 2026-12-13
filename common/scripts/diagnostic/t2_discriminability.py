@@ -1,7 +1,7 @@
 import numpy as np, torch
 import os as _os
 from pathlib import Path as _Path
-_CAGNN_ROOT = _os.environ.get('CAGNN_ROOT') or str(_Path(__file__).resolve().parents[3])
+_CAGNN_ROOT = _os.environ.get('CAGNN_ROOT') or str(_Path(__file__).resolve().parents[4])
 _BASE = _os.environ.get('CAGNN_BASE') or _os.path.dirname(_CAGNN_ROOT)
 F=f"{_CAGNN_ROOT}/features"
 X=np.load(f"{F}/mean.npy").astype(np.float64); n,d=X.shape
@@ -9,7 +9,7 @@ std=X.std(); rng=np.random.default_rng(0)
 b=std*np.sqrt(3); Xv=rng.uniform(-b,b,size=(n,d))
 # Xavier REEL du bras A sur les memes noeuds
 A=torch.load(f"{_CAGNN_ROOT}/runs/reimport/TxGNN_1_pregenerated_test/finetune/node_embs.pt",map_location="cpu",weights_only=True)["gene/protein"].detach().double().numpy()
-import sys; sys.path.insert(0,f"{_CAGNN_ROOT}/protscape-cagnn/src")
+import sys; sys.path.insert(0,str(_Path(__file__).resolve().parents[2] / "src"))
 import pandas as pd
 from protscape_cagnn.injection.match import build_prime_index, load_node_table, match_symbols
 kg=f"{_CAGNN_ROOT}/kg1"

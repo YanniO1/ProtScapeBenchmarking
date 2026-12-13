@@ -20,6 +20,7 @@
 # Racine du travail : CAGNN_ROOT, sinon le dossier depuis lequel on soumet (cd $CAGNN_ROOT && sbatch ...).
 CAGNN="${CAGNN_ROOT:-$SLURM_SUBMIT_DIR}"
 BASE="${CAGNN_BASE:-$(dirname "$CAGNN")}"
+REPO="${REPO_DIR:-$CAGNN/ProtScapeBenchmarking}"
 
 set -uo pipefail
 module purge
@@ -31,7 +32,7 @@ export CAGNN_EXCLUDE_REV=1 OMP_NUM_THREADS=16 CUDA_VISIBLE_DEVICES=
 OUT=$CAGNN/smoke_cpu
 mkdir -p "$OUT"
 for A in B C D; do
-  python -I $CAGNN/protscape-cagnn/scripts/smoke_cpu.py --arm "$A" --seed 1 \
+  python -I $REPO/common/scripts/smoke_cpu.py --arm "$A" --seed 1 \
     --report "$OUT/report_$A.json" --output-path "$OUT/out" > "$OUT/log_$A.txt" 2>&1 || echo "bras $A : echec (voir $OUT/log_$A.txt)"
 done
-python -I $CAGNN/protscape-cagnn/scripts/smoke_compare.py "$OUT"/report_B.json "$OUT"/report_C.json "$OUT"/report_D.json
+python -I $REPO/common/scripts/smoke_compare.py "$OUT"/report_B.json "$OUT"/report_C.json "$OUT"/report_D.json

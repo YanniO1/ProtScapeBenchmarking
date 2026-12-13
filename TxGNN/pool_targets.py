@@ -41,7 +41,7 @@ import sys
 import numpy as np
 import os as _os
 from pathlib import Path as _Path
-_CAGNN_ROOT = _os.environ.get('CAGNN_ROOT') or str(_Path(__file__).resolve().parents[1])
+_CAGNN_ROOT = _os.environ.get('CAGNN_ROOT') or str(_Path(__file__).resolve().parents[2])
 _BASE = _os.environ.get('CAGNN_BASE') or _os.path.dirname(_CAGNN_ROOT)
 
 KG = f"{_CAGNN_ROOT}/kg1"

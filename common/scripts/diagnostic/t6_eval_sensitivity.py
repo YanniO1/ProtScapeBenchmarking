@@ -15,7 +15,7 @@ import argparse, json, os, sys, time
 import numpy as np, torch
 import os as _os
 from pathlib import Path as _Path
-_CAGNN_ROOT = _os.environ.get('CAGNN_ROOT') or str(_Path(__file__).resolve().parents[3])
+_CAGNN_ROOT = _os.environ.get('CAGNN_ROOT') or str(_Path(__file__).resolve().parents[4])
 _BASE = _os.environ.get('CAGNN_BASE') or _os.path.dirname(_CAGNN_ROOT)
 
 ap = argparse.ArgumentParser()

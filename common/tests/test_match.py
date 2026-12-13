@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from protscape_cagnn.injection.match import build_prime_index, load_node_table, match_symbols  # noqa: E402
 import os as _os
 from pathlib import Path as _Path
-_CAGNN_ROOT = _os.environ.get('CAGNN_ROOT') or str(_Path(__file__).resolve().parents[2])
+_CAGNN_ROOT = _os.environ.get('CAGNN_ROOT') or str(_Path(__file__).resolve().parents[3])
 _BASE = _os.environ.get('CAGNN_BASE') or _os.path.dirname(_CAGNN_ROOT)
 
 

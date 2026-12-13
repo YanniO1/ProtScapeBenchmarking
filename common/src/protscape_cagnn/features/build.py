@@ -1,6 +1,6 @@
 """Construit les features ProtScape pour l'injection dans TxGNN/CellAwareGNN.
 
-Remplace ``legacy/cluster/build_features.py`` (jamais execute) en corrigeant
+Remplace ``TxGNN/legacy/cluster/build_features.py`` (jamais execute) en corrigeant
 ses divergences avec docs/00-contexte.md §7.5 (voir ``projection.py``) :
 
 * UNE transformation (projection, centrage, echelle) pour les instances ET la
@@ -38,7 +38,7 @@ from typing import List, Mapping, Optional, Sequence
 import numpy as np
 import os as _os
 from pathlib import Path as _Path
-_CAGNN_ROOT = _os.environ.get('CAGNN_ROOT') or str(_Path(__file__).resolve().parents[4])
+_CAGNN_ROOT = _os.environ.get('CAGNN_ROOT') or str(_Path(__file__).resolve().parents[5])
 _BASE = _os.environ.get('CAGNN_BASE') or _os.path.dirname(_CAGNN_ROOT)
 
 if __package__ in (None, ""):  # lancement direct sous ``python -I`` : -I retire le chemin du script

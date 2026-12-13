@@ -2,9 +2,9 @@ import sys, numpy as np, torch, pandas as pd, time
 from scipy.stats import rankdata
 import os as _os
 from pathlib import Path as _Path
-_CAGNN_ROOT = _os.environ.get('CAGNN_ROOT') or str(_Path(__file__).resolve().parents[3])
+_CAGNN_ROOT = _os.environ.get('CAGNN_ROOT') or str(_Path(__file__).resolve().parents[4])
 _BASE = _os.environ.get('CAGNN_BASE') or _os.path.dirname(_CAGNN_ROOT)
-sys.path.insert(0,f"{_CAGNN_ROOT}/protscape-cagnn/src")
+sys.path.insert(0,str(_Path(__file__).resolve().parents[2] / "src"))
 from protscape_cagnn.injection.match import build_prime_index, load_node_table, match_symbols
 kg=f"{_CAGNN_ROOT}/kg1"; F=f"{_CAGNN_ROOT}/features"
 EMB=f"{_BASE}/Protscape_release_final/embeddings/s2gae_att_k1_fixed_do04_uni5e6_paper_20260510/protein_embeddings.pt"

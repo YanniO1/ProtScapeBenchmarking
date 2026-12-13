@@ -40,7 +40,7 @@ from protscape_cagnn.eval.paper_metric import (ROW_FIELDS, build_lists, k_stats,
                                                summarize, unique_pairs)
 import os as _os
 from pathlib import Path as _Path
-_CAGNN_ROOT = _os.environ.get('CAGNN_ROOT') or str(_Path(__file__).resolve().parents[2])
+_CAGNN_ROOT = _os.environ.get('CAGNN_ROOT') or str(_Path(__file__).resolve().parents[3])
 _BASE = _os.environ.get('CAGNN_BASE') or _os.path.dirname(_CAGNN_ROOT)
 
 RUNS = Path(f"{_CAGNN_ROOT}/runs")

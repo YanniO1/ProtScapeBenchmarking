@@ -22,7 +22,7 @@ from protscape_cagnn.injection.variants import constant_vector, mix_xavier_and_m
 from protscape_cagnn.runner.arms import ARMS  # noqa: E402
 import os as _os
 from pathlib import Path as _Path
-_CAGNN_ROOT = _os.environ.get('CAGNN_ROOT') or str(_Path(__file__).resolve().parents[2])
+_CAGNN_ROOT = _os.environ.get('CAGNN_ROOT') or str(_Path(__file__).resolve().parents[3])
 _BASE = _os.environ.get('CAGNN_BASE') or _os.path.dirname(_CAGNN_ROOT)
 
 GENE, OTHER = "gene/protein", "drug"

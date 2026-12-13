@@ -6,10 +6,10 @@
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=24G
 #SBATCH --time=02:00:00
-#SBATCH --output=$CAGNN_ROOT/logs/drug2_%j.log
+#SBATCH --output=logs/drug2_%j.log
 """drug2.py : the prot2.py lesson, applied to the drug-disease task.
 
-On the cluster:   sbatch drug2.py     (needs why.py in the same folder)
+On the cluster:   sbatch drug2.py     (needs common/why.py)
 
 The task is the one CellAwareGNN answers: given a drug and a disease, is the
 drug a treatment? Here a drug is the bag of the proteins it targets, and the
@@ -46,10 +46,14 @@ import numpy as np
 from scipy import sparse
 import os as _os
 from pathlib import Path as _Path
-_CAGNN_ROOT = _os.environ.get('CAGNN_ROOT') or str(_Path(__file__).resolve().parents[1])
+_CAGNN_ROOT = _os.environ.get('CAGNN_ROOT') or str(_Path(__file__).resolve().parents[2])
 _BASE = _os.environ.get('CAGNN_BASE') or _os.path.dirname(_CAGNN_ROOT)
 
-DIR = os.environ.get("PROT_DIR", f"{_CAGNN_ROOT}/protscape-cagnn")
+# Repository root. Slurm runs a COPY of a submitted file, so its own location is
+# only the first guess; otherwise the clone is expected under CAGNN_ROOT.
+_HERE = _Path(__file__).resolve().parents[1]
+REPO = os.environ.get("REPO_DIR") or (str(_HERE) if (_HERE / "common" / "why.py").is_file()
+                                      else f"{_CAGNN_ROOT}/ProtScapeBenchmarking")
 OUT = f"{_CAGNN_ROOT}/why"
 T0 = time.time()
 SEQ, PSN, JS = "sequence (ESM-2)", "ProtScape", "sequence + ProtScape"
@@ -61,7 +65,8 @@ METS = ("AUROC", "AUPRC", "R-precision")
 
 def load(name):
     spec = importlib.util.spec_from_file_location(
-        name + "_mod", os.path.join(DIR, name + ".py"))
+        name + "_mod", os.path.join(REPO, "common" if name == "why" else "TxGNN",
+                                    name + ".py"))
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m

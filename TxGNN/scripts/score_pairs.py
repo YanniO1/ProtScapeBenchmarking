@@ -11,8 +11,8 @@ produced the benchmark table and must not be touched. Everything here is copied
 from it, not re-invented, including the direction ('rev', disease -> drug, the
 one the paper reports) and the predictor guard.
 
-  sbatch slurm/score_pairs.sbatch                    # arm A, seed 1
-  sbatch --export=ALL,ARM=C,SEED=1 slurm/score_pairs.sbatch
+  sbatch ProtScapeBenchmarking/TxGNN/slurm/score_pairs.sbatch                    # arm A, seed 1
+  sbatch --export=ALL,ARM=C,SEED=1 ProtScapeBenchmarking/TxGNN/slurm/score_pairs.sbatch
 
 Output: --out-dir/scores_<arm>_<seed>.csv with
 disease_id,mondo,disease_node,drug_node,drug_id,score
@@ -27,7 +27,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT.parent / "common" / "src"))
 sys.path.insert(0, str(ROOT))
 
 import numpy as np
@@ -35,7 +35,7 @@ import numpy as np
 import pool_targets as PT                      # the label and KG readers
 import os as _os
 from pathlib import Path as _Path
-_CAGNN_ROOT = _os.environ.get('CAGNN_ROOT') or str(_Path(__file__).resolve().parents[2])
+_CAGNN_ROOT = _os.environ.get('CAGNN_ROOT') or str(_Path(__file__).resolve().parents[3])
 _BASE = _os.environ.get('CAGNN_BASE') or _os.path.dirname(_CAGNN_ROOT)
 
 RUNS = Path(f"{_CAGNN_ROOT}/runs")

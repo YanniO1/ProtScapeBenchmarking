@@ -15,6 +15,7 @@
 # Racine du travail : CAGNN_ROOT, sinon le dossier depuis lequel on soumet (cd $CAGNN_ROOT && sbatch ...).
 CAGNN="${CAGNN_ROOT:-$SLURM_SUBMIT_DIR}"
 BASE="${CAGNN_BASE:-$(dirname "$CAGNN")}"
+REPO="${REPO_DIR:-$CAGNN/ProtScapeBenchmarking}"
 
 set -uo pipefail
 mkdir -p $CAGNN/per_disease
@@ -22,4 +23,4 @@ module purge
 module load gcc cuda
 source "$(conda info --base)/etc/profile.d/conda.sh"
 conda activate protscape
-python -I -u $CAGNN/protscape-cagnn/scripts/per_disease_prepare.py
+python -I -u $REPO/TxGNN/scripts/per_disease_prepare.py

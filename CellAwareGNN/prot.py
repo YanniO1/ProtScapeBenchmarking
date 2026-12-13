@@ -6,10 +6,10 @@
 #SBATCH --cpus-per-task=5
 #SBATCH --mem=28G
 #SBATCH --time=02:00:00
-#SBATCH --output=$CAGNN_ROOT/logs/prot_%j.log
+#SBATCH --output=logs/prot_%j.log
 """prot.py : ProtScape on its own task, one protein at a time.
 
-On the cluster:   sbatch prot.py       (needs why.py and ctx.py in the same folder)
+On the cluster:   sbatch prot.py       (needs common/why.py and ctx.py)
 
 The task is ProtScape's own "therapeutic target" task: for each of 15 diseases, a
 list of ~1500 proteins, some of them targets of drugs for that disease. The
@@ -47,10 +47,14 @@ from scipy.linalg import cho_factor, cho_solve
 from scipy.stats import rankdata
 import os as _os
 from pathlib import Path as _Path
-_CAGNN_ROOT = _os.environ.get('CAGNN_ROOT') or str(_Path(__file__).resolve().parents[1])
+_CAGNN_ROOT = _os.environ.get('CAGNN_ROOT') or str(_Path(__file__).resolve().parents[2])
 _BASE = _os.environ.get('CAGNN_BASE') or _os.path.dirname(_CAGNN_ROOT)
 
-DIR = os.environ.get("PROT_DIR", f"{_CAGNN_ROOT}/protscape-cagnn")
+# Repository root. Slurm runs a COPY of a submitted file, so its own location is
+# only the first guess; otherwise the clone is expected under CAGNN_ROOT.
+_HERE = _Path(__file__).resolve().parents[1]
+REPO = os.environ.get("REPO_DIR") or (str(_HERE) if (_HERE / "common" / "why.py").is_file()
+                                      else f"{_CAGNN_ROOT}/ProtScapeBenchmarking")
 TASK = (f"{_BASE}/Protscape_release_final/data/downstream_tasks/"
         "therapeutic_target_dataset/")
 DRUGBANK = (f"{_BASE}/Protscape_release_final/data/reference_data/"
@@ -61,7 +65,8 @@ T0 = time.time()
 
 def load(name):
     spec = importlib.util.spec_from_file_location(
-        name + "_mod", os.path.join(DIR, name + ".py"))
+        name + "_mod", os.path.join(REPO, "common" if name == "why" else "CellAwareGNN",
+                                    name + ".py"))
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m

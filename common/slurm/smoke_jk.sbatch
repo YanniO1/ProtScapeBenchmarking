@@ -16,6 +16,7 @@
 # Racine du travail : CAGNN_ROOT, sinon le dossier depuis lequel on soumet (cd $CAGNN_ROOT && sbatch ...).
 CAGNN="${CAGNN_ROOT:-$SLURM_SUBMIT_DIR}"
 BASE="${CAGNN_BASE:-$(dirname "$CAGNN")}"
+REPO="${REPO_DIR:-$CAGNN/ProtScapeBenchmarking}"
 
 set -uo pipefail
 mkdir -p $CAGNN/smoke_jk
@@ -25,7 +26,7 @@ source "$(conda info --base)/etc/profile.d/conda.sh"
 conda activate protscape
 export CAGNN_EXCLUDE_REV=1
 for A in J K; do
-  python -I -u $CAGNN/protscape-cagnn/scripts/smoke_jk.py --arm "$A" --seed 1 \
+  python -I -u $REPO/common/scripts/smoke_jk.py --arm "$A" --seed 1 \
     > "$CAGNN/smoke_jk/log_$A.txt" 2>&1 || echo "bras $A : echec (voir $CAGNN/smoke_jk/log_$A.txt)"
 done
 cat $CAGNN/smoke_jk/report_J.json $CAGNN/smoke_jk/report_K.json

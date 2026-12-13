@@ -19,7 +19,7 @@ E      ProtScape, SACS PERMUTES entre genes, meme    meme ABMIL que D,
 
 Pourquoi chaque comparaison voisine isole un facteur : A->B la distribution et
 la couverture ; B->C le contenu biologique ; C->D l'attention contre la moyenne
-(+ l'adaptation, voir ``docs/abmil-pretrain-gap.md``) ; E->D le contenu biologique
+(+ l'adaptation, voir ``CellAwareGNN/docs/abmil-pretrain-gap.md``) ; E->D le contenu biologique
 DANS le regime attention. Les 12 828 noeuds non couverts gardent partout le meme
 Xavier (meme graine d'initialisation que A).
 
@@ -27,7 +27,7 @@ Pourquoi D et E partagent la graine d'initialisation de l'attention : une
 difference D-E ne doit pas venir d'un tirage different des poids.
 
 BRAS J ET K (voie « entre les deux couches », exploratoires, decides apres A..G) : voir
-``docs/arms-jk.md`` et ``injection/h1.py``. Indices ``35 + (graine - 1) * 2 + (0 pour J, 1 pour K)``,
+``TxGNN/docs/arms-jk.md`` et ``injection/h1.py``. Indices ``35 + (graine - 1) * 2 + (0 pour J, 1 pour K)``,
 soit 35 a 44 pour les graines 1 a 5. H et I restent reservees a la voie « graphe ».
 
 BRAS EXPLORATOIRES F ET G (decides le 2026-12-09, APRES les resultats des graines 1 a 3)
@@ -95,7 +95,7 @@ ARMS = {a.key: a for a in (
     # exploratoires, decides apres les resultats (voir l'en-tete du module)
     Arm("F", "constant : meme vecteur pour tous les gene/protein (exploratoire)", "constant", False, False),
     Arm("G", "(Xavier de A + ProtScape moyenne)/sqrt(2), couverts (exploratoire)", "mean_plus_xavier", False, False),
-    # voie « entre les deux couches » (decidee apres avoir vu A..G) : docs/arms-jk.md
+    # voie « entre les deux couches » (decidee apres avoir vu A..G) : TxGNN/docs/arms-jk.md
     Arm("J", "ProtScape moyenne ajoutee a h1 des genes via P entrainable (exploratoire)", "h1_mean", False, False),
     Arm("K", "idem avec la moyenne PERMUTEE entre genes couverts (controle de J, exploratoire)", "h1_mean", True, False),
 )}

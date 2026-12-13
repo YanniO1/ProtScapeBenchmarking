@@ -21,7 +21,7 @@ Ce qui est AJOUTE, et pourquoi
 * **Bras D et E** : l'attention est branchee APRES le pre-entrainement
   (``injection/attach.py``). Pendant le pre-entrainement elle reste a son
   initialisation aleatoire et ne recoit aucun gradient (§7.3) : voir
-  ``docs/abmil-pretrain-gap.md``.
+  ``CellAwareGNN/docs/abmil-pretrain-gap.md``.
 * **Verrou de decoupage** : les 5 bras d'une meme graine partagent le dossier de
   decoupage ; sans verrou, deux taches du tableau le creeraient en meme temps.
 * **Refus sans ``CAGNN_EXCLUDE_REV=1``** (``runner/patches.py``).
@@ -62,7 +62,7 @@ from protscape_cagnn.runner import patches
 from protscape_cagnn.runner.arms import ARMS, N_TASKS, SEEDS, RunConfig, config_for, decode_task
 import os as _os
 from pathlib import Path as _Path
-_CAGNN_ROOT = _os.environ.get('CAGNN_ROOT') or str(_Path(__file__).resolve().parents[4])
+_CAGNN_ROOT = _os.environ.get('CAGNN_ROOT') or str(_Path(__file__).resolve().parents[5])
 _BASE = _os.environ.get('CAGNN_BASE') or _os.path.dirname(_CAGNN_ROOT)
 
 #: Nombre de genes ProtScape appariables attendu (§2.3) : 14 782 sur 27 671 noeuds.
@@ -106,7 +106,7 @@ def parse_args(argv=None):
     ap.add_argument("--model_name", default="TxGNN")
     ap.add_argument("--disease_eval", action="store_true",
                     help="evaluation par maladie (desactivee par defaut, comme dans le run reimport ; "
-                         "non prise en charge pour D et E : voir docs/abmil-pretrain-gap.md)")
+                         "non prise en charge pour D et E : voir CellAwareGNN/docs/abmil-pretrain-gap.md)")
     ap.add_argument("--allow_coverage_mismatch", action="store_true",
                     help=f"ne pas echouer si le nombre de genes apparies n'est pas {EXPECTED_MATCHED}")
     args = ap.parse_args(argv)
@@ -171,7 +171,7 @@ def inject_before_pretrain(model, cfg: RunConfig, args):
     covered[torch.as_tensor(nrows)] = True
     unc = base[~covered]
     if cfg.arm.h1_route:
-        # Bras J/K (exploratoires) : inp RESTE le Xavier de A ; ProtScape entre les deux couches (docs/arms-jk.md).
+        # Bras J/K (exploratoires) : inp RESTE le Xavier de A ; ProtScape entre les deux couches (TxGNN/docs/arms-jk.md).
         z = build_z(n_nodes, plan.node_rows, plan.mean)
         cov_rows = torch.as_tensor(plan.node_rows, dtype=torch.long)
         target = h1_gene_rms(model.model.layer1, G, cov_rows)

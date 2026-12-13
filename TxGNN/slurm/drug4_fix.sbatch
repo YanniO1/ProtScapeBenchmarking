@@ -15,11 +15,11 @@
 #
 #   # 1. the matched baseline at the SAME width as the existing results (minutes)
 #   sbatch --array=0-3 --export=ALL,ARMS=seqm,DIM=128,OUTDIR=$CAGNN/why/drug4 \
-#          $CAGNN/protscape-cagnn/slurm/drug4_fix.sbatch
+#          $CAGNN/ProtScapeBenchmarking/TxGNN/slurm/drug4_fix.sbatch
 #
 #   # 2. every arm at ProtScape's own 1,536 numbers, into a SEPARATE folder
 #   sbatch --array=0-19 --export=ALL,ARMS="seqm psseq scram ps ridge",DIM=0,OUTDIR=$CAGNN/why/drug4_full \
-#          $CAGNN/protscape-cagnn/slurm/drug4_fix.sbatch
+#          $CAGNN/ProtScapeBenchmarking/TxGNN/slurm/drug4_fix.sbatch
 #
 # Then read each folder on its own, and never mix the two widths in one table:
 #   python -I cmp4.py --out $CAGNN/why/drug4
@@ -52,6 +52,7 @@
 # Racine du travail : CAGNN_ROOT, sinon le dossier depuis lequel on soumet (cd $CAGNN_ROOT && sbatch ...).
 CAGNN="${CAGNN_ROOT:-$SLURM_SUBMIT_DIR}"
 BASE="${CAGNN_BASE:-$(dirname "$CAGNN")}"
+REPO="${REPO_DIR:-$CAGNN/ProtScapeBenchmarking}"
 
 set -uo pipefail
 ARMS=${ARMS:-"seqm psseq scram ps ridge"}
@@ -76,6 +77,6 @@ module load gcc cuda
 source "$(conda info --base)/etc/profile.d/conda.sh"
 conda activate protscape
 
-python -I -u $CAGNN/protscape-cagnn/drug4.py \
+python -I -u $REPO/TxGNN/drug4.py \
   --arm "$ARM" --dim "$DIM" --shard "$SHARD" --nshards "$NSHARDS" \
   --out "$OUTDIR"

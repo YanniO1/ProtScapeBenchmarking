@@ -6,7 +6,7 @@ Le dossier de la release s'appelle ``abmil_..._gated_8_..._att256_..._cw1`` et s
 ``num_heads=8, att_hidden_dim=256, dropout=0, classifier_type=linear``. On reprend : attention A PORTES
 (``tanh(V x) * sigmoid(U x)`` -> 256, puis ``w`` -> 8 tetes), softmax sur les instances d'un sac, une somme ponderee par tete,
 un classifieur LINEAIRE vers un logit. Le detail des poids de la release (normalisation, projection de contexte) n'est PAS
-reproduit : c'est un operateur de meme famille, pas les poids distribues (cf. ``docs/abmil-options.md``).
+reproduit : c'est un operateur de meme famille, pas les poids distribues (cf. ``CellAwareGNN/docs/abmil-options.md``).
 
 COMMENT LES 8 TETES SONT COMBINEES : CONCATENATION
 ---------------------------------------------------

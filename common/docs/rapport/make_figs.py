@@ -8,8 +8,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-ROOT = os.environ.get("CAGNN_ROOT") or os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
-REPO = os.path.join(ROOT, "protscape-cagnn")
+REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
+ROOT = os.environ.get("CAGNN_ROOT") or os.path.dirname(REPO)
 OUT = sys.argv[1]
 os.makedirs(OUT, exist_ok=True)
 PM = f"{ROOT}/diagnostic/paper_metric"
@@ -96,7 +96,7 @@ ax.set_title("Le signe de D − E ne change pas d'une graine à l'autre ; celui 
 fig.savefig(f"{OUT}/fig_cell_perseed.png"); plt.close(fig)
 
 # ---------------------------------------------------------------- Fig 1: light route drug level
-spec = importlib.util.spec_from_file_location("cmp4", f"{REPO}/cmp4.py")
+spec = importlib.util.spec_from_file_location("cmp4", f"{REPO}/TxGNN/cmp4.py")
 c4 = importlib.util.module_from_spec(spec); spec.loader.exec_module(c4)
 d = pd.concat([pd.read_csv(f) for f in sorted(glob.glob(f"{D4}/*.csv"))]).drop_duplicates(["arm", "disease"])
 wd = d.pivot(index="disease", columns="arm", values="auprc").dropna()

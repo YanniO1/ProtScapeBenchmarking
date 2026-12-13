@@ -6,11 +6,11 @@
 #SBATCH --cpus-per-task=5
 #SBATCH --mem=28G
 #SBATCH --time=02:00:00
-#SBATCH --output=$CAGNN_ROOT/logs/ctx_%j.log
+#SBATCH --output=logs/ctx_%j.log
 """ctx.py : does choosing the RIGHT cell contexts for each disease help?
 
 On the cluster:   sbatch ctx.py        (CPU only, the GPU is just the way in)
-Needs why.py in the same folder (it reuses its exam, which is unchanged).
+Needs common/why.py (it reuses its exam, which is unchanged).
 
 why.py averaged all 207 cell contexts into one vector per protein, the same for
 every disease. Here, for each disease, the contexts are CHOSEN from the drugs
@@ -42,17 +42,21 @@ from scipy import sparse
 from scipy.linalg import cho_factor, cho_solve
 import os as _os
 from pathlib import Path as _Path
-_CAGNN_ROOT = _os.environ.get('CAGNN_ROOT') or str(_Path(__file__).resolve().parents[1])
+_CAGNN_ROOT = _os.environ.get('CAGNN_ROOT') or str(_Path(__file__).resolve().parents[2])
 _BASE = _os.environ.get('CAGNN_BASE') or _os.path.dirname(_CAGNN_ROOT)
 
-HERE = f"{_CAGNN_ROOT}/protscape-cagnn"
+# Repository root. Slurm runs a COPY of a submitted file, so its own location is
+# only the first guess; otherwise the clone is expected under CAGNN_ROOT.
+_HERE = _Path(__file__).resolve().parents[1]
+REPO = os.environ.get("REPO_DIR") or (str(_HERE) if (_HERE / "common" / "why.py").is_file()
+                                      else f"{_CAGNN_ROOT}/ProtScapeBenchmarking")
 OUT = f"{_CAGNN_ROOT}/why"
 T0 = time.time()
 
 
 def load_why():
     spec = importlib.util.spec_from_file_location(
-        "why_mod", os.path.join(HERE, "why.py"))
+        "why_mod", os.path.join(REPO, "common", "why.py"))
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m

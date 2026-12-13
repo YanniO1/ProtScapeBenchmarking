@@ -20,7 +20,7 @@ import time
 
 import numpy as np
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common", "src"))
 
 from protscape_cagnn.perdisease import evalmetrics as EM  # noqa: E402
 from protscape_cagnn.perdisease import folds as F  # noqa: E402
@@ -29,7 +29,7 @@ from protscape_cagnn.perdisease import labels as L  # noqa: E402
 from protscape_cagnn.perdisease import train as T  # noqa: E402
 import os as _os
 from pathlib import Path as _Path
-_CAGNN_ROOT = _os.environ.get('CAGNN_ROOT') or str(_Path(__file__).resolve().parents[2])
+_CAGNN_ROOT = _os.environ.get('CAGNN_ROOT') or str(_Path(__file__).resolve().parents[3])
 _BASE = _os.environ.get('CAGNN_BASE') or _os.path.dirname(_CAGNN_ROOT)
 
 KG = f"{_CAGNN_ROOT}/kg1"

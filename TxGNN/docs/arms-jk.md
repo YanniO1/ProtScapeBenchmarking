@@ -79,7 +79,7 @@ Câblage de `inject_before_pretrain` pour J et K sur le **vrai** `kg1` et les **
 Essai de fumée (5 pas de pré-entraînement, 3 époques d'affinage, validation puis test, J puis K, graine 1 ; écrit seulement sous `$CAGNN_ROOT/smoke_jk/`, jamais dans `runs/` ni `logs/arm_*`) :
 
 ```bash
-sbatch $CAGNN_ROOT/protscape-cagnn/slurm/smoke_jk.sbatch
+sbatch $CAGNN_ROOT/ProtScapeBenchmarking/common/slurm/smoke_jk.sbatch
 ```
 
 À lire ensuite : `smoke_jk/report_J.json` et `report_K.json` (`completed`, `optimizer_pretrain_has_P`, `optimizer_finetune_has_P`, `P_grad_nonzero_pretrain` et `_finetune`, `P_changed_in_pretrain` et `_in_finetune`, `z_unchanged`, `inp_unchanged`, `best_model_has_its_own_P`, `saved_has_P_and_z`, `saved_equals_best_model`) et dans `log_J.txt` les deux lignes `[inject]` (rms de h1 et de P z).
@@ -87,7 +87,7 @@ sbatch $CAGNN_ROOT/protscape-cagnn/slurm/smoke_jk.sbatch
 Si l'essai passe, les 10 runs complets :
 
 ```bash
-sbatch --array=35-44%4 $CAGNN_ROOT/protscape-cagnn/slurm/run_arm.sbatch
+sbatch --array=35-44%4 $CAGNN_ROOT/ProtScapeBenchmarking/common/slurm/run_arm.sbatch
 ```
 
 La ligne de commande remplace le `--array` du script (resté sur le plan A à D). Ordre seed-major : une graine complète (J, K) à chaque paire d'indices.

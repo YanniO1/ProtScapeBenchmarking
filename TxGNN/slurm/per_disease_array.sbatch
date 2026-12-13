@@ -1,8 +1,8 @@
 #!/bin/bash
 # ABMIL « par maladie » : les 5 graines en tableau (une tache = une graine).
 # Par defaut Parkinson / 1536-d ; pour une autre maladie ou la source 100-d :
-#   sbatch --export=ALL,DISEASE=33577 slurm/per_disease_array.sbatch
-#   sbatch --export=ALL,SOURCE=100    slurm/per_disease_array.sbatch
+#   sbatch --export=ALL,DISEASE=33577 ProtScapeBenchmarking/TxGNN/slurm/per_disease_array.sbatch
+#   sbatch --export=ALL,SOURCE=100    ProtScapeBenchmarking/TxGNN/slurm/per_disease_array.sbatch
 # Ordre conseille : sbatch per_disease_prepare.sbatch, puis sbatch --dependency=afterok:<id_prepare> per_disease_array.sbatch
 # Cout estime (NON MESURE) : voir per_disease_seed.sbatch, x5 -> ~2,5-5 GPU-h pour une maladie ; les 5 maladies secondaires
 # (positifs 63-94, listes equilibrees plus grandes mais memes plis) : meme ordre de grandeur chacune.
@@ -19,6 +19,7 @@
 # Racine du travail : CAGNN_ROOT, sinon le dossier depuis lequel on soumet (cd $CAGNN_ROOT && sbatch ...).
 CAGNN="${CAGNN_ROOT:-$SLURM_SUBMIT_DIR}"
 BASE="${CAGNN_BASE:-$(dirname "$CAGNN")}"
+REPO="${REPO_DIR:-$CAGNN/ProtScapeBenchmarking}"
 
 set -uo pipefail
 DISEASE=${DISEASE:-parkinson}
@@ -28,4 +29,4 @@ module purge
 module load gcc cuda
 source "$(conda info --base)/etc/profile.d/conda.sh"
 conda activate protscape
-python -I -u $CAGNN/protscape-cagnn/scripts/per_disease_run.py --disease "$DISEASE" --seed "$SLURM_ARRAY_TASK_ID" --source "$SOURCE"
+python -I -u $REPO/TxGNN/scripts/per_disease_run.py --disease "$DISEASE" --seed "$SLURM_ARRAY_TASK_ID" --source "$SOURCE"

@@ -43,7 +43,7 @@ def resolve_key(mapping: Mapping, key, what: str):
 
     Pourquoi : les identifiants de contexte de la release sont des ENTIERS dans
     ``cell_ids`` (le premier lancement reel a plante parce que ``ctx_names`` en
-    contenait), alors qu'ailleurs (``legacy/local/coverage.py``) les memes
+    contenait), alors qu'ailleurs (``TxGNN/legacy/local/coverage.py``) les memes
     identifiants sont cherches aussi sous forme de texte. Une cle presente sous une
     forme et absente sous l'autre ne doit ni echouer par KeyError obscure ni passer
     pour absente ; et si aucune forme n'existe, l'erreur dit lesquelles ont ete essayees.

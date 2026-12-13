@@ -1,7 +1,7 @@
 """Tests des bras exploratoires J et K (``injection/h1.py``) avec les VRAIES couches ``HeteroRGCNLayer`` et le VRAI
 ``HeteroRGCN.forward`` / ``forward_minibatch`` de ``txgnn`` (le predicteur est remplace par un stub qui rend ``h``).
 
-Ces bras ont ete decides APRES avoir vu les resultats des bras A a G : exploratoires (``docs/arms-jk.md``).
+Ces bras ont ete decides APRES avoir vu les resultats des bras A a G : exploratoires (``TxGNN/docs/arms-jk.md``).
 """
 
 import copy
@@ -15,7 +15,7 @@ import numpy as np
 import torch
 import os as _os
 from pathlib import Path as _Path
-_CAGNN_ROOT = _os.environ.get('CAGNN_ROOT') or str(_Path(__file__).resolve().parents[2])
+_CAGNN_ROOT = _os.environ.get('CAGNN_ROOT') or str(_Path(__file__).resolve().parents[3])
 _BASE = _os.environ.get('CAGNN_BASE') or _os.path.dirname(_CAGNN_ROOT)
 
 ROOT = Path(__file__).resolve().parents[1]

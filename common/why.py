@@ -6,7 +6,7 @@
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=24G
 #SBATCH --time=01:30:00
-#SBATCH --output=$CAGNN_ROOT/logs/why_%j.log
+#SBATCH --output=logs/why_%j.log
 """why.py : why did the light-route test say that cellular context does not help?
 
 On the cluster:   sbatch why.py        (CPU only, the GPU is just the way in)
@@ -73,7 +73,7 @@ from scipy import sparse                                            # noqa: E402
 from scipy.linalg import cho_factor, cho_solve                      # noqa: E402
 import os as _os
 from pathlib import Path as _Path
-_CAGNN_ROOT = _os.environ.get('CAGNN_ROOT') or str(_Path(__file__).resolve().parents[1])
+_CAGNN_ROOT = _os.environ.get('CAGNN_ROOT') or str(_Path(__file__).resolve().parents[2])
 _BASE = _os.environ.get('CAGNN_BASE') or _os.path.dirname(_CAGNN_ROOT)
 
 REL = f"{_BASE}/Protscape_release_final/"
@@ -200,6 +200,71 @@ def read_sequence(path, genes):
 
 
 # ------------------------------------------------------------- invented worlds
+def read_ctx(path, genes, dim, say):
+    """X[c, g]: protein g in cell c, centred, shrunk to dim by a fixed random
+    projection. cellv[c]: the cell's own offset (the centre we removed).
+
+    dim <= 0, or dim at least the file's own width, keeps the full 1,536
+    numbers and applies NO projection at all (not even a square one, which
+    would still rotate and rescale). Memory: 207 x genes x 1536 x 4 bytes,
+    which is 3.6 GB for the 2,793 proteins of the drug task.
+    """
+    import torch
+    blob = torch.load(path, map_location="cpu", weights_only=True, mmap=True)
+    say("file keys: %s" % list(blob.keys()))
+    for k in ("dataset_mode", "model_type", "contextual_only",
+              "raw_input_offset"):
+        if k in blob:
+            say("  %s = %s" % (k, blob[k]))
+    emb, names = blob["embeddings"], blob["protein_names"]
+    cn = blob.get("cell_names")
+    say("  cell_names: type %s" % type(cn).__name__)
+    pos = {g: i for i, g in enumerate(genes)}
+    G, C = len(genes), len(emb)
+    rng = np.random.default_rng(0)
+    P = X = pres = cellv = None
+    ids, cname = [], []
+    for ci, (cid, t) in enumerate(emb.items()):
+        ids.append(str(cid))
+        nm_ = None
+        if isinstance(cn, dict):
+            nm_ = cn.get(cid, cn.get(str(cid)))
+        elif isinstance(cn, (list, tuple)) and ci < len(cn):
+            nm_ = cn[ci]
+        cname.append(str(nm_) if nm_ is not None else str(cid))
+        nm = names[cid] if cid in names else names[str(cid)]
+        A = t.float().numpy()
+        if X is None:
+            d_in = A.shape[1]
+            full = dim <= 0 or dim >= d_in
+            d_out = d_in if full else dim
+            # P None means identity: skip the matmul instead of multiplying by
+            # an identity matrix, which at 1536 x 1536 would cost more than the
+            # rest of the loader put together.
+            P = None if full else (rng.standard_normal((d_in, d_out)) /
+                                   np.sqrt(d_out)).astype(np.float32)
+            say("  contexts kept at full width %d, no projection" % d_in
+                if full else
+                "  contexts projected %d -> %d (fixed gaussian sketch)"
+                % (d_in, d_out))
+            X = np.zeros((C, G, d_out), np.float32)
+            pres = np.zeros((G, C), dtype=bool)
+            cellv = np.zeros((C, d_out), np.float32)
+
+        def pr(M, _P=None):
+            return M if P is None else M @ P
+
+        cellv[ci] = pr(A.mean(0))
+        hit = [(i, pos[str(g).upper()]) for i, g in enumerate(nm[:len(A)])
+               if str(g).upper() in pos]
+        if not hit:
+            continue
+        ri, gi = np.array(hit).T
+        np.add.at(X[ci], gi, pr(A[ri] - A.mean(0)))
+        pres[gi, ci] = True
+    return X, pres, cellv, ids, cname
+
+
 def fake_world(kind, seed):
     """Same sizes and same imbalances as the real data, with a known truth."""
     r = np.random.default_rng(seed)

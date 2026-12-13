@@ -16,7 +16,7 @@ dimension. La transformation (projection, centrage, echelle) est donc definie
 UNE fois, puis appliquee aux instances ; la moyenne est ensuite DERIVEE des
 instances transformees (voir ``bags.bag_means``).
 
-Une version anterieure (``legacy/cluster/build_features.py``) mettait a
+Une version anterieure (``TxGNN/legacy/cluster/build_features.py``) mettait a
 l'echelle les instances et la moyenne, puis ne centrait QUE la moyenne, et
 apres la mise a l'echelle : l'ecart-type final de la moyenne etait alors
 inferieur a la cible des que les moyennes par colonne n'etaient pas nulles, et

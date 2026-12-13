@@ -1,6 +1,6 @@
 """Injection ENTRE les deux couches du HeteroRGCN (bras exploratoires J et K).
 
-POURQUOI (etape 0, verifiee sur graphe jouet avec les vraies couches ``HeteroRGCNLayer`` : ``docs/arms-jk.md``)
+POURQUOI (etape 0, verifiee sur graphe jouet avec les vraies couches ``HeteroRGCNLayer`` : ``TxGNN/docs/arms-jk.md``)
 -------------------------------------------------------------------------------------------------------------
 ``HeteroRGCNLayer.forward`` (``model.py:398``) n'a PAS de connexion a soi-meme : la sortie d'un noeud est la
 moyenne des messages de ses VOISINS. Donc ``inp[v]`` n'atteint ``h2(u)`` que par une marche de longueur exactement

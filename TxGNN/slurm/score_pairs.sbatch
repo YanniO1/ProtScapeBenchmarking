@@ -5,8 +5,8 @@
 # task, from a model that is ALREADY TRAINED. Nothing is retrained; runs/ is read only.
 # The CPU half (pooling to proteins + grading) is pool_targets.py and needs no GPU.
 #
-#   sbatch slurm/score_pairs.sbatch                       # arm A (= TxGNN as shipped), seed 1
-#   sbatch --export=ALL,ARM=C,SEED=1 slurm/score_pairs.sbatch   # the best ProtScape arm
+#   sbatch ProtScapeBenchmarking/TxGNN/slurm/score_pairs.sbatch                       # arm A (= TxGNN as shipped), seed 1
+#   sbatch --export=ALL,ARM=C,SEED=1 ProtScapeBenchmarking/TxGNN/slurm/score_pairs.sbatch   # the best ProtScape arm
 #
 # Arm A is the one that answers the question as asked: it IS TxGNN. Arm C is worth a
 # second run, because "ProtScape inside TxGNN, pooled to proteins" is then directly
@@ -35,6 +35,7 @@
 # Racine du travail : CAGNN_ROOT, sinon le dossier depuis lequel on soumet (cd $CAGNN_ROOT && sbatch ...).
 CAGNN="${CAGNN_ROOT:-$SLURM_SUBMIT_DIR}"
 BASE="${CAGNN_BASE:-$(dirname "$CAGNN")}"
+REPO="${REPO_DIR:-$CAGNN/ProtScapeBenchmarking}"
 
 set -uo pipefail
 ARM=${ARM:-A}
@@ -46,5 +47,5 @@ source "$(conda info --base)/etc/profile.d/conda.sh"
 conda activate protscape
 export CAGNN_EXCLUDE_REV=1
 
-python -I -u $CAGNN/protscape-cagnn/scripts/score_pairs.py \
+python -I -u $REPO/TxGNN/scripts/score_pairs.py \
   --arm "$ARM" --seed "$SEED"

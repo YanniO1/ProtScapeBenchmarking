@@ -26,6 +26,7 @@
 # Racine du travail : CAGNN_ROOT, sinon le dossier depuis lequel on soumet (cd $CAGNN_ROOT && sbatch ...).
 CAGNN="${CAGNN_ROOT:-$SLURM_SUBMIT_DIR}"
 BASE="${CAGNN_BASE:-$(dirname "$CAGNN")}"
+REPO="${REPO_DIR:-$CAGNN/ProtScapeBenchmarking}"
 
 set -euo pipefail
 module purge
@@ -33,7 +34,7 @@ module load gcc cuda
 source "$(conda info --base)/etc/profile.d/conda.sh"
 conda activate protscape
 
-PROJECT=$CAGNN/protscape-cagnn
+PROJECT=$REPO/common
 EMB=$BASE/Protscape_release_final/embeddings/s2gae_att_k1_fixed_do04_uni5e6_paper_20260510/protein_embeddings.pt
 OUT=$CAGNN/features
 

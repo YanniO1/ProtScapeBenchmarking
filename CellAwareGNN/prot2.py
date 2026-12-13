@@ -6,10 +6,10 @@
 #SBATCH --cpus-per-task=5
 #SBATCH --mem=28G
 #SBATCH --time=03:00:00
-#SBATCH --output=$CAGNN_ROOT/logs/prot2_%j.log
+#SBATCH --output=logs/prot2_%j.log
 """prot2.py : prot.py redone the way the ProtScape paper does it.
 
-On the cluster:   sbatch prot2.py     (needs why.py in the same folder as prot.py)
+On the cluster:   sbatch prot2.py     (needs common/why.py and prot.py)
 
 prot.py found ProtScape (averaged over contexts) tied with sequence (ESM-2).
 The paper (Extended Data Table 4) gets its gain from three things we skipped:
@@ -43,10 +43,14 @@ from scipy.linalg import cho_factor, cho_solve
 from scipy.stats import rankdata
 import os as _os
 from pathlib import Path as _Path
-_CAGNN_ROOT = _os.environ.get('CAGNN_ROOT') or str(_Path(__file__).resolve().parents[1])
+_CAGNN_ROOT = _os.environ.get('CAGNN_ROOT') or str(_Path(__file__).resolve().parents[2])
 _BASE = _os.environ.get('CAGNN_BASE') or _os.path.dirname(_CAGNN_ROOT)
 
-DIR = os.environ.get("PROT_DIR", f"{_CAGNN_ROOT}/protscape-cagnn")
+# Repository root. Slurm runs a COPY of a submitted file, so its own location is
+# only the first guess; otherwise the clone is expected under CAGNN_ROOT.
+_HERE = _Path(__file__).resolve().parents[1]
+REPO = os.environ.get("REPO_DIR") or (str(_HERE) if (_HERE / "common" / "why.py").is_file()
+                                      else f"{_CAGNN_ROOT}/ProtScapeBenchmarking")
 OUT = f"{_CAGNN_ROOT}/why"
 T0 = time.time()
 BRAIN = ["neuron", "neural", "glia", "astro", "oligodend", "microglia", "brain",
@@ -57,7 +61,8 @@ METS = ("AUROC", "AUROC matched", "AUPRC", "top 10% share")
 
 def load(name):
     spec = importlib.util.spec_from_file_location(
-        name + "_mod", os.path.join(DIR, name + ".py"))
+        name + "_mod", os.path.join(REPO, "common" if name == "why" else "CellAwareGNN",
+                                    name + ".py"))
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m
@@ -101,71 +106,6 @@ def mets(y, s, dg):
 
 
 # ------------------------------------------------------------------ real data
-def read_ctx(path, genes, dim, say):
-    """X[c, g]: protein g in cell c, centred, shrunk to dim by a fixed random
-    projection. cellv[c]: the cell's own offset (the centre we removed).
-
-    dim <= 0, or dim at least the file's own width, keeps the full 1,536
-    numbers and applies NO projection at all (not even a square one, which
-    would still rotate and rescale). Memory: 207 x genes x 1536 x 4 bytes,
-    which is 3.6 GB for the 2,793 proteins of the drug task.
-    """
-    import torch
-    blob = torch.load(path, map_location="cpu", weights_only=True, mmap=True)
-    say("file keys: %s" % list(blob.keys()))
-    for k in ("dataset_mode", "model_type", "contextual_only",
-              "raw_input_offset"):
-        if k in blob:
-            say("  %s = %s" % (k, blob[k]))
-    emb, names = blob["embeddings"], blob["protein_names"]
-    cn = blob.get("cell_names")
-    say("  cell_names: type %s" % type(cn).__name__)
-    pos = {g: i for i, g in enumerate(genes)}
-    G, C = len(genes), len(emb)
-    rng = np.random.default_rng(0)
-    P = X = pres = cellv = None
-    ids, cname = [], []
-    for ci, (cid, t) in enumerate(emb.items()):
-        ids.append(str(cid))
-        nm_ = None
-        if isinstance(cn, dict):
-            nm_ = cn.get(cid, cn.get(str(cid)))
-        elif isinstance(cn, (list, tuple)) and ci < len(cn):
-            nm_ = cn[ci]
-        cname.append(str(nm_) if nm_ is not None else str(cid))
-        nm = names[cid] if cid in names else names[str(cid)]
-        A = t.float().numpy()
-        if X is None:
-            d_in = A.shape[1]
-            full = dim <= 0 or dim >= d_in
-            d_out = d_in if full else dim
-            # P None means identity: skip the matmul instead of multiplying by
-            # an identity matrix, which at 1536 x 1536 would cost more than the
-            # rest of the loader put together.
-            P = None if full else (rng.standard_normal((d_in, d_out)) /
-                                   np.sqrt(d_out)).astype(np.float32)
-            say("  contexts kept at full width %d, no projection" % d_in
-                if full else
-                "  contexts projected %d -> %d (fixed gaussian sketch)"
-                % (d_in, d_out))
-            X = np.zeros((C, G, d_out), np.float32)
-            pres = np.zeros((G, C), dtype=bool)
-            cellv = np.zeros((C, d_out), np.float32)
-
-        def pr(M, _P=None):
-            return M if P is None else M @ P
-
-        cellv[ci] = pr(A.mean(0))
-        hit = [(i, pos[str(g).upper()]) for i, g in enumerate(nm[:len(A)])
-               if str(g).upper() in pos]
-        if not hit:
-            continue
-        ri, gi = np.array(hit).T
-        np.add.at(X[ci], gi, pr(A[ri] - A.mean(0)))
-        pres[gi, ci] = True
-    return X, pres, cellv, ids, cname
-
-
 def real_world(a, why, say):
     import csv
     import re
@@ -182,7 +122,7 @@ def real_world(a, why, say):
                       folds=[z["fold_%d" % f] for f in range(6)]))
         genes_all |= set(g)
     genes_all = sorted(genes_all)
-    X, pres, cellv, cids, cname = read_ctx(a.emb, genes_all, a.dim, say)
+    X, pres, cellv, cids, cname = why.read_ctx(a.emb, genes_all, a.dim, say)
     esm = why.read_sequence(a.esm, genes_all)
     keep = pres.any(1) & (np.abs(esm).sum(1) > 0)
     deg = {}

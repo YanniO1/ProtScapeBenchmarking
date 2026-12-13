@@ -6,10 +6,10 @@
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=32G
 #SBATCH --time=03:00:00
-#SBATCH --output=$CAGNN_ROOT/logs/drug3_%j.log
+#SBATCH --output=logs/drug3_%j.log
 """drug3.py : ABMIL on drug bags, for Parkinson's disease alone.
 
-On the cluster:   sbatch drug3.py        (needs why.py and prot2.py beside it)
+On the cluster:   sbatch drug3.py        (needs common/why.py)
 Invented check:   python drug3.py --fake cells | null
 
 This takes the drug-level question literally. ProtScape pools the 207
@@ -41,10 +41,14 @@ import numpy as np
 from scipy import sparse
 import os as _os
 from pathlib import Path as _Path
-_CAGNN_ROOT = _os.environ.get('CAGNN_ROOT') or str(_Path(__file__).resolve().parents[1])
+_CAGNN_ROOT = _os.environ.get('CAGNN_ROOT') or str(_Path(__file__).resolve().parents[2])
 _BASE = _os.environ.get('CAGNN_BASE') or _os.path.dirname(_CAGNN_ROOT)
 
-DIR = os.environ.get("PROT_DIR", f"{_CAGNN_ROOT}/protscape-cagnn")
+# Repository root. Slurm runs a COPY of a submitted file, so its own location is
+# only the first guess; otherwise the clone is expected under CAGNN_ROOT.
+_HERE = _Path(__file__).resolve().parents[1]
+REPO = os.environ.get("REPO_DIR") or (str(_HERE) if (_HERE / "common" / "why.py").is_file()
+                                      else f"{_CAGNN_ROOT}/ProtScapeBenchmarking")
 OUT = f"{_CAGNN_ROOT}/why"
 T0 = time.time()
 SEQ, PSN, JS = "sequence (ESM-2)", "ProtScape", "ProtScape + sequence"
@@ -54,7 +58,8 @@ METS = ("AUROC", "AUPRC", "R-precision")
 
 def load(name):
     spec = importlib.util.spec_from_file_location(
-        name + "_mod", os.path.join(DIR, name + ".py"))
+        name + "_mod", os.path.join(REPO, "common" if name == "why" else "TxGNN",
+                                    name + ".py"))
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m
@@ -280,10 +285,10 @@ def fake_world(kind, seed=0):
 
 
 # ----------------------------------------------------------------------- real
-def real_world(a, why, prot2, say):
+def real_world(a, why, say):
     links, ind, name, ppi = why.read_kg(a.kg)
     want = sorted({g for S in links.values() for g in S})
-    X, pres, cellv, ids, cname = prot2.read_ctx(a.emb, want, a.dim, say)
+    X, pres, cellv, ids, cname = why.read_ctx(a.emb, want, a.dim, say)
     keep = np.flatnonzero(pres.sum(1) > 0)
     genes = [want[i] for i in keep]
     X, pres = X[:, keep], pres[keep]
@@ -328,7 +333,6 @@ def main():
     ap_.add_argument("--draws", type=int, default=10)
     a = ap_.parse_args()
     why = load("why")
-    prot2 = load("prot2")
     say, title, unit, line, gap = why.say, why.title, why.unit, why.line, why.gap
     a.kg, a.emb, a.esm = a.kg or why.KG, a.emb or why.EMB, a.esm or why.ESM
     if a.fake:
@@ -339,7 +343,7 @@ def main():
         for p in (a.kg, a.emb, a.esm):
             if not os.path.exists(p):
                 raise SystemExit("file not found: " + p)
-        X, pres, esm, Mt, y, ntot = real_world(a, why, prot2, say)
+        X, pres, esm, Mt, y, ntot = real_world(a, why, say)
     say("loaded in %.0f s" % (time.time() - T0))
 
     sel = np.flatnonzero((ntot > 0) & (Mt.sum(1) > 0))
