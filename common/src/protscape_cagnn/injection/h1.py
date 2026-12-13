@@ -1,39 +1,39 @@
-"""Injection ENTRE les deux couches du HeteroRGCN (bras exploratoires J et K).
+"""Injection BETWEEN the two layers of the HeteroRGCN (exploratory arms J and K).
 
-POURQUOI (etape 0, verifiee sur graphe jouet avec les vraies couches ``HeteroRGCNLayer`` : ``TxGNN/docs/arms-jk.md``)
--------------------------------------------------------------------------------------------------------------
-``HeteroRGCNLayer.forward`` (``model.py:398``) n'a PAS de connexion a soi-meme : la sortie d'un noeud est la
-moyenne des messages de ses VOISINS. Donc ``inp[v]`` n'atteint ``h2(u)`` que par une marche de longueur exactement
-2 ``v -> a -> u``. Sur ``medicament D - gene cible g1 - PPI - g2`` sans autre chemin, perturber ``inp[g1]`` laisse
-``h2(D)`` strictement inchange, perturber ``inp[g2]`` le change. Les bras B, C, D, G n'ont jamais donne a un
-medicament le vecteur de SES propres genes cibles directement.
+WHY (step 0, checked on a toy graph with the real ``HeteroRGCNLayer`` layers: ``TxGNN/docs/arms-jk.md``)
+----------------------------------------------------------------------------------------------------
+``HeteroRGCNLayer.forward`` (``model.py:398``) has NO self-connection: a node's output is the
+mean of its NEIGHBOURS' messages. So ``inp[v]`` reaches ``h2(u)`` only through a walk of length exactly
+2, ``v -> a -> u``. On ``drug D - target gene g1 - PPI - g2`` with no other path, perturbing ``inp[g1]`` leaves
+``h2(D)`` strictly unchanged, perturbing ``inp[g2]`` changes it. Arms B, C, D, G never gave a
+drug the vector of ITS OWN target genes directly.
 
-CE QUE FAIT CE MODULE
----------------------
-Apres ``layer1`` et ``leaky_relu``, pour les noeuds ``gene/protein`` seulement :
-``h1_gene <- h1_gene + P(z_gene)``, avec ``z`` GELE (moyenne ProtScape a 100 dim, rms 1 sur les couverts, 0 ailleurs)
-et ``P = Linear(100, 100, bias=False)`` ENTRAINABLE en pre-entrainement ET en affinage.
+WHAT THIS MODULE DOES
+----------------------
+After ``layer1`` and ``leaky_relu``, for ``gene/protein`` nodes only:
+``h1_gene <- h1_gene + P(z_gene)``, with ``z`` FROZEN (100-d ProtScape mean, rms 1 on the covered genes, 0 elsewhere)
+and ``P = Linear(100, 100, bias=False)`` TRAINABLE during pretraining AND finetuning.
 
-COMMENT, SANS TOUCHER AU CODE AMONT (meme principe que ``attach.py``)
----------------------------------------------------------------------
-* ``H1Injector`` est enregistre comme SOUS-MODULE de ``model.model.layer2`` et un ``forward_pre_hook`` de ``layer2``
-  ajoute ``P(z)`` a l'entree de la couche 2, c'est-a-dire a ``leaky_relu(h1)`` (le dict que ``HeteroRGCN`` lui passe).
-  - ``P`` est donc dans ``model.parameters()``, donc dans l'AdamW du pre-entrainement ET dans celui de ``finetune``
-    (construits chacun a leur debut, apres l'attache).
-  - Le hook ne referme rien : il lit ``module.h1_inject``. ``finetune`` garde ``best_model = deepcopy(model)`` et le
-    test final est evalue sur cette copie : la copie utilise SON ``P`` (teste), pas celui de l'original.
-  - ``P`` et ``z`` sont dans ``state_dict`` (``layer2.h1_inject.P.weight``, ``layer2.h1_inject.z``).
-    ``load_pretrained`` strict ne sait pas les relire : l'evaluation par maladie n'est pas prise en charge (comme D, E).
-* Plein graphe : ``layer2(G, h_dict)`` ; ``h_dict['gene/protein']`` est aligne sur les noeuds de ``G`` : ``z`` en entier.
-* Mini-lots (pre-entrainement) : ``layer2(blocks[1], h_dict)`` ; les lignes de ``h_dict`` sont les noeuds SOURCE du
-  bloc 1, dans l'ordre : on choisit ``z[NID d'origine]``, jamais par position locale.
+HOW, WITHOUT TOUCHING THE UPSTREAM CODE (same principle as ``attach.py``)
+---------------------------------------------------------------------------
+* ``H1Injector`` is registered as a SUBMODULE of ``model.model.layer2`` and a ``forward_pre_hook`` of ``layer2``
+  adds ``P(z)`` to the input of layer 2, i.e. to ``leaky_relu(h1)`` (the dict ``HeteroRGCN`` passes it).
+  - ``P`` is therefore in ``model.parameters()``, hence in the pretraining AdamW AND in the finetune one
+    (each built at its start, after attaching).
+  - The hook closes over nothing: it reads ``module.h1_inject``. ``finetune`` keeps ``best_model = deepcopy(model)`` and the
+    final test is evaluated on that copy: the copy uses ITS OWN ``P`` (tested), not the original's.
+  - ``P`` and ``z`` are in ``state_dict`` (``layer2.h1_inject.P.weight``, ``layer2.h1_inject.z``).
+    Strict ``load_pretrained`` cannot read them back: per-disease evaluation is not supported (as for D, E).
+* Full graph: ``layer2(G, h_dict)``; ``h_dict['gene/protein']`` is aligned on the nodes of ``G``: ``z`` in full.
+* Minibatches (pretraining): ``layer2(blocks[1], h_dict)``; the rows of ``h_dict`` are the SOURCE nodes of
+  block 1, in order: ``z[original NID]`` is chosen, never by local position.
 
-ECHELLE DE P (calibree UNE fois)
---------------------------------
-``rms(P z)`` est rendu egal a ``rms(h1_gene)`` sur les genes couverts, a l'initialisation (``h1`` = couche 1 de la graine
-courante, Xavier de A, sur le graphe complet, en CPU). Les deux valeurs sont journalisees. Ni ``P`` ni sa
-calibration ne consomment le generateur global : generateur dedie + ``fork_rng``. Les poids partages (couches,
-decodeur, flux aleatoire) sont donc identiques dans A, J et K a graine egale.
+SCALE OF P (calibrated ONCE)
+----------------------------
+``rms(P z)`` is made equal to ``rms(h1_gene)`` on the covered genes, at initialisation (``h1`` = layer 1 of the current
+seed, Xavier of A, on the full graph, on CPU). Both values are logged. Neither ``P`` nor its
+calibration consumes the global generator: dedicated generator + ``fork_rng``. The shared weights (layers,
+decoder, random stream) are therefore identical in A, J and K at equal seed.
 """
 
 from __future__ import annotations
@@ -49,20 +49,20 @@ from torch import nn
 
 from .match import NTYPE
 
-#: decalage de la graine d'init de P (comme ``_ABMIL_SEED_OFFSET``) : ne pas la confondre avec la graine d'entrainement.
+#: offset of P's init seed (like ``_ABMIL_SEED_OFFSET``): not to be confused with the training seed.
 _H1_SEED_OFFSET = 20_000
 
 
 def rms(x: torch.Tensor) -> float:
-    """Valeur quadratique moyenne sur toutes les composantes."""
+    """Root mean square over all components."""
     return float(x.detach().double().pow(2).mean().sqrt())
 
 
 def build_z(n_nodes: int, node_rows, mean_rows, dtype=torch.float32) -> torch.Tensor:
-    """``z`` de forme ``(n_nodes, d)`` : ``mean_rows`` mis a rms 1 sur les couverts, 0 ailleurs.
+    """``z`` of shape ``(n_nodes, d)``: ``mean_rows`` rescaled to rms 1 on the covered genes, 0 elsewhere.
 
-    ``mean_rows`` : ``(m, d)``, ligne ``j`` pour le noeud ``node_rows[j]``. Pour K, c'est la moyenne PERMUTEE
-    entre couverts (meme rms : la permutation ne change pas l'echelle).
+    ``mean_rows``: ``(m, d)``, row ``j`` for node ``node_rows[j]``. For K, it is the mean PERMUTED
+    among the covered genes (same rms: the permutation does not change the scale).
     """
     m = torch.as_tensor(mean_rows).double()
     r = rms(m)
@@ -74,10 +74,10 @@ def build_z(n_nodes: int, node_rows, mean_rows, dtype=torch.float32) -> torch.Te
 
 
 def h1_gene_rms(layer1: nn.Module, G, covered_rows, ntype: str = NTYPE) -> float:
-    """rms de ``leaky_relu(layer1(G, inp))`` pour les genes couverts, au poids courant, en CPU.
+    """rms of ``leaky_relu(layer1(G, inp))`` for the covered genes, at the current weights, on CPU.
 
-    Copie profonde de la couche (aucun tirage aleatoire) ; ``G.local_scope`` pour ne laisser aucun
-    champ ``Wh_*`` dans ``G``. Un seul passage plein graphe, sans gradient.
+    Deep copy of the layer (no random draw); ``G.local_scope`` to leave no
+    ``Wh_*`` field in ``G``. A single full-graph pass, without gradient.
     """
     l1 = copy.deepcopy(layer1).cpu().eval()
     with torch.no_grad(), G.local_scope():
@@ -87,30 +87,30 @@ def h1_gene_rms(layer1: nn.Module, G, covered_rows, ntype: str = NTYPE) -> float
 
 
 class H1Injector(nn.Module):
-    """``P`` entrainable + ``z`` gele ; ``forward(h_dict, g)`` renvoie ``h_dict`` avec ``P(z)`` ajoute aux genes."""
+    """Trainable ``P`` + frozen ``z``; ``forward(h_dict, g)`` returns ``h_dict`` with ``P(z)`` added for the genes."""
 
     def __init__(self, z: torch.Tensor, p_weight: torch.Tensor, ntype: str = NTYPE):
         super().__init__()
         d = z.shape[1]
         if tuple(p_weight.shape) != (d, d):
             raise ValueError(f"P attendu {(d, d)}, recu {tuple(p_weight.shape)}")
-        with torch.random.fork_rng(devices=[]):  # nn.Linear tire son init dans le generateur global : on l'isole
+        with torch.random.fork_rng(devices=[]):  # nn.Linear draws its init from the global generator: isolate it
             self.P = nn.Linear(d, d, bias=False)
         with torch.no_grad():
             self.P.weight.copy_(p_weight)
         self.ntype = ntype
-        self.register_buffer("z", z.detach().clone())  # persistant : dans state_dict, donc sauve/relu avec le modele
+        self.register_buffer("z", z.detach().clone())  # persistent: in state_dict, so saved/reloaded with the model
 
     def forward(self, h_dict: Dict[str, torch.Tensor], g) -> Dict[str, torch.Tensor]:
         h = h_dict.get(self.ntype)
         if h is None:
             return h_dict
-        if g.is_block:   # pre-entrainement : noeuds source du bloc, identifies par leur numero D'ORIGINE
+        if g.is_block:   # pretraining: source nodes of the block, identified by their ORIGINAL number
             z = self.z[g.srcnodes[self.ntype].data[dgl.NID].to(self.z.device).long()]
-        else:            # plein graphe : une ligne par noeud de G
+        else:            # full graph: one row per node of G
             z = self.z
         if z.shape[0] != h.shape[0]:
-            raise ValueError(f"{self.ntype} : {h.shape[0]} lignes dans h1 mais {z.shape[0]} dans z")
+            raise ValueError(f"{self.ntype}: {h.shape[0]} rows in h1 but {z.shape[0]} in z")
         out = dict(h_dict)
         out[self.ntype] = h + self.P(z.to(h.dtype))
         return out
@@ -130,7 +130,7 @@ def initial_p_weight(seed: int, d: int = 100) -> torch.Tensor:
 
 
 def calibrated_p_weight(seed: int, z: torch.Tensor, target_rms: float, covered_rows) -> Tuple[torch.Tensor, float, float]:
-    """Poids de P tels que ``rms(P z) = target_rms`` sur les couverts. Renvoie ``(poids, rms_avant, facteur)``."""
+    """Weights of P such that ``rms(P z) = target_rms`` on the covered genes. Returns ``(weights, rms_before, factor)``."""
     w0 = initial_p_weight(seed, z.shape[1])
     rows = torch.as_tensor(covered_rows, dtype=torch.long)
     before = rms(z[rows].float() @ w0.T)
@@ -142,7 +142,7 @@ def calibrated_p_weight(seed: int, z: torch.Tensor, target_rms: float, covered_r
 
 def attach_h1_injection(txgnn_model: nn.Module, z: torch.Tensor, p_weight: torch.Tensor, device,
                         ntype: str = NTYPE) -> H1Injector:
-    """Branche P et z sur ``model.model.layer2``. A appeler AVANT ``pretrain`` (P doit etre dans l'optimiseur des deux phases)."""
+    """Wires P and z onto ``model.model.layer2``. To be called BEFORE ``pretrain`` (P must be in the optimizer of both phases)."""
     layer2 = txgnn_model.layer2
     if hasattr(layer2, "h1_inject"):
         raise RuntimeError("h1_inject deja attache")

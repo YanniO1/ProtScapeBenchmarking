@@ -1,42 +1,42 @@
-"""Features des bras exploratoires F (« constant ») et G (« ProtScape + hasard »).
+"""Features of the exploratory arms F ("constant") and G ("ProtScape + random").
 
-STATUT : bras EXPLORATOIRES, decides APRES avoir vu les resultats des graines 1 a 3
-(``docs/diagnostic-protscape.md``). Ils n'etaient pas dans le plan initial ; leur
-resultat ne se presente pas comme une comparaison pre-enregistree.
+STATUS: EXPLORATORY arms, decided AFTER seeing the results of seeds 1 to 3
+(``docs/diagnostic-protscape.md``). They were not in the initial plan; their
+result is not presented as a pre-registered comparison.
 
-Fonctions pures (torch), testables sans TxGNN.
+Pure functions (torch), testable without TxGNN.
 
-BRAS F : un vecteur CONSTANT pour tous les ``gene/protein``
------------------------------------------------------------
-Question : le modele utilise-t-il les features autrement que comme identifiants ?
-Si tous les genes ont le meme vecteur, plus rien ne les distingue a l'entree.
+ARM F: a CONSTANT vector for all ``gene/protein``
+--------------------------------------------------
+Question: does the model use the features for anything other than as identifiers?
+If all genes have the same vector, nothing distinguishes them at the input any more.
 
-Le vecteur est la MOYENNE des Xavier de A (meme graine) sur tous les noeuds
-``gene/protein``, MISE A L'ECHELLE (``rescale=True``) pour que sa valeur
-quadratique moyenne par composante egale l'ecart-type du Xavier de A.
-Pourquoi cette mise a l'echelle : la moyenne brute de 27 610 tirages
-independants a un ecart-type 1/sqrt(27 610) = 0,6 % de celui d'un tirage ; les
-entrees seraient quasi nulles et la premiere couche ne verrait plus qu'un
-signal ~170 fois plus petit que dans tous les autres bras. On mesurerait alors
-« entrees ecrasees » et non « pas d'identifiants ». ``rescale=False`` donne la
-moyenne brute (non utilisee par defaut, pour qui voudrait la comparer).
+The vector is the MEAN of A's Xavier vectors (same seed) over all
+``gene/protein`` nodes, RESCALED (``rescale=True``) so that its mean
+squared value per component equals the standard deviation of A's Xavier.
+Why this rescaling: the raw mean of 27,610 independent draws has a standard
+deviation of 1/sqrt(27,610) = 0.6 % of a single draw's; the inputs would be
+near zero and the first layer would see a signal ~170 times smaller than in
+every other arm. That would measure "crushed inputs", not "no identifiers".
+``rescale=False`` gives the raw mean (not used by default, for anyone who wants
+to compare it).
 
-BRAS G : (Xavier de A + ProtScape) / sqrt(2) sur les genes couverts
--------------------------------------------------------------------
-Question : ProtScape aide-t-il quand on GARDE l'identification aleatoire ?
+ARM G: (A's Xavier + ProtScape) / sqrt(2) on the covered genes
+----------------------------------------------------------------
+Question: does ProtScape help when the random identification is KEPT?
 
-Choix de l'echelle ``1/sqrt(2)``. ``X`` (Xavier de A) et ``M`` (``mean.npy``) ont
-deja chacun l'ecart-type cible ``s`` (``M`` a ete mis a l'echelle pour cela).
-Pour deux variables de moyenne nulle et INDEPENDANTES, ``var(X+M) = 2 s^2`` : diviser
-par ``sqrt(2)`` redonne ``s^2``. Les deux contributions ont ainsi le meme poids (50/50
-en variance) et la premiere couche voit la meme echelle que dans A, B et C.
-Hypothese sur laquelle repose ce calcul : ``X`` et ``M`` sont non correles ;
-c'est vrai en pratique car ``X`` est tire au hasard independamment de ``M``,
-mais l'identite n'est exacte qu'en esperance (l'ecart sur un jeu reel est borne par
-le test, a 1 %). Un autre poids ``alpha`` (``X + alpha M``) changerait l'echelle
-et doit etre re-normalise ; non essaye ici.
+Choice of scale ``1/sqrt(2)``. ``X`` (A's Xavier) and ``M`` (``mean.npy``) already
+each have the target standard deviation ``s`` (``M`` was rescaled for that).
+For two zero-mean, INDEPENDENT variables, ``var(X+M) = 2 s^2``: dividing
+by ``sqrt(2)`` gives back ``s^2``. The two contributions thus carry the same weight (50/50
+in variance) and the first layer sees the same scale as in A, B and C.
+Assumption this calculation rests on: ``X`` and ``M`` are uncorrelated;
+this holds in practice because ``X`` is drawn at random independently of ``M``,
+but the identity is exact only in expectation (the gap on a real set is bounded
+by the test, at 1 %). Another weight ``alpha`` (``X + alpha M``) would change the scale
+and would need re-normalising; not tried here.
 
-Les non couverts gardent EXACTEMENT le Xavier de A (meme somme de controle).
+The uncovered genes keep EXACTLY A's Xavier (same checksum).
 """
 
 from __future__ import annotations
@@ -58,7 +58,7 @@ def constant_vector(base: torch.Tensor, rescale: bool = True) -> torch.Tensor:
 
 
 def mix_xavier_and_mean(xavier_rows: torch.Tensor, mean: torch.Tensor) -> torch.Tensor:
-    """``(X + M) / sqrt(2)`` pour les genes couverts ; ``X`` = Xavier de A sur ces noeuds, ``M`` = ProtScape."""
+    """``(X + M) / sqrt(2)`` for the covered genes; ``X`` = A's Xavier on these nodes, ``M`` = ProtScape."""
     if xavier_rows.shape != mean.shape:
         raise ValueError(f"formes differentes : {tuple(xavier_rows.shape)} et {tuple(mean.shape)}")
     return (xavier_rows.detach() + mean.detach().to(xavier_rows.dtype)) / math.sqrt(2.0)

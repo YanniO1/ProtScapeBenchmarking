@@ -1,10 +1,10 @@
-"""Optimiseur de l'affinage avec les parametres d'ABMIL.
+"""Finetuning optimizer with the ABMIL parameters.
 
-POURQUOI (§7.4, point 3) : le depot amont ne donne a l'optimiseur de
-l'affinage que ``self.model.parameters()``. Si ABMIL n'y est pas ajoute, le
-gradient arrive bien aux poids d'attention (``.grad`` non nul) mais aucun pas
-ne les modifie : le bras E est alors indiscernable du bras D, sans aucune
-erreur. ``tests/test_abmil_grad.py`` verifie que les poids bougent.
+WHY (§7.4, point 3): the upstream repository gives the finetuning optimizer
+only ``self.model.parameters()``. If ABMIL is not added to it, the
+gradient does reach the attention weights (``.grad`` non-zero) but no step
+modifies them: arm E is then indistinguishable from arm D, with no
+error at all. ``tests/test_abmil_grad.py`` checks that the weights move.
 """
 
 from __future__ import annotations

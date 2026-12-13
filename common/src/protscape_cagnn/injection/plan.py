@@ -1,9 +1,9 @@
-"""Plan d'injection : quelles features vont sur quels noeuds, pour un bras donne.
+"""Injection plan: which features go onto which nodes, for a given arm.
 
-Fonction pure (numpy), testable sans TxGNN. La permutation (bras B et E) est
-appliquee APRES restriction aux genes apparies : on ne permute qu'entre genes qui
-recevront effectivement un vecteur, sinon un vecteur serait « perdu » sur un gene
-sans noeud et la couverture ne serait plus identique entre les bras.
+Pure function (numpy), testable without TxGNN. The permutation (arms B and E) is
+applied AFTER restriction to the matched genes: permutation only happens between genes that
+will actually receive a vector, otherwise a vector would be "lost" on a gene
+with no node and coverage would no longer be identical between the arms.
 """
 
 from __future__ import annotations
@@ -30,9 +30,9 @@ class InjectionPlan:
 
 def make_plan(arm: Arm, feats: LoadedFeatures, feature_rows: np.ndarray, node_rows: np.ndarray,
               perm_seed: int) -> Optional[InjectionPlan]:
-    """``None`` pour A (rien a injecter) et F (vecteur constant : pas de features ProtScape).
+    """``None`` for A (nothing to inject) and F (constant vector: no ProtScape features).
 
-    G (``mean_plus_xavier``) recoit la moyenne non permutee ; J et K (``h1_mean``) la moyenne, permutee pour K (meme permutation que B) ; le melange avec le Xavier se fait dans ``train.py``.
+    G (``mean_plus_xavier``) receives the unpermuted mean; J and K (``h1_mean``) the mean, permuted for K (same permutation as B); the mixing with Xavier happens in ``train.py``.
     """
     if not arm.needs_features:
         return None

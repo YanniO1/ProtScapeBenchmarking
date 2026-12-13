@@ -1,14 +1,14 @@
-"""Ecriture des features ProtScape dans le graphe (``G.nodes[...].data['inp']``).
+"""Writing the ProtScape features into the graph (``G.nodes[...].data['inp']``).
 
-POURQUOI CETTE FONCTION EST UNE LIGNE ENTOURÉE DE JUSTIFICATION
----------------------------------------------------------------
-L'affinage lit les features par acces direct au tenseur
-``G.nodes[ntype].data['inp']`` (§7.3). Pour que le gradient de la perte
-medicament-maladie remonte jusqu'aux poids d'attention, il faut y deposer le
-**tenseur brut** issu d'ABMIL, qui garde son historique de calcul. Le piege
-(§7.4, point 1) : ``nn.Parameter(abmil(bags))`` cree une nouvelle feuille et
-coupe ce lien sans lever d'erreur. Ce module n'utilise donc jamais
-``nn.Parameter`` ; ``tests/test_no_detach.py`` le verifie sur tout ``src/``.
+WHY THIS FUNCTION IS ONE LINE SURROUNDED BY JUSTIFICATION
+----------------------------------------------------------
+Finetuning reads the features by direct access to the tensor
+``G.nodes[ntype].data['inp']`` (§7.3). For the drug-disease loss's gradient to
+reach the attention weights, the **raw tensor** produced by ABMIL must be
+placed there, keeping its computation history. The trap
+(§7.4, point 1): ``nn.Parameter(abmil(bags))`` creates a new leaf and
+cuts that link without raising an error. This module therefore never uses
+``nn.Parameter``; ``tests/test_no_detach.py`` checks this over all of ``src/``.
 """
 
 from __future__ import annotations
@@ -18,22 +18,22 @@ import torch
 
 def write_inp(G, ntype: str, base: torch.Tensor, rows: torch.Tensor,
               abmil_out: torch.Tensor, scale: float = 1.0) -> torch.Tensor:
-    """Depose ``scale * abmil_out`` aux lignes ``rows`` de ``base`` et l'ecrit dans ``G``.
+    """Places ``scale * abmil_out`` at the ``rows`` rows of ``base`` and writes it into ``G``.
 
-    Pourquoi ``index_copy`` hors-place : ecrire en place dans ``base`` (feuille
-    gelee, ``requires_grad=False``) rendrait l'operation impossible ou
-    silencieusement hors graphe. Hors-place, le resultat reste relie a
-    ``abmil_out`` donc aux poids ABMIL.
+    Why ``index_copy`` out of place: writing in place into ``base`` (a frozen
+    leaf, ``requires_grad=False``) would make the operation impossible or
+    silently take it off the graph. Out of place, the result stays linked to
+    ``abmil_out`` and therefore to the ABMIL weights.
 
-    Pourquoi ``base`` est conserve pour les noeuds hors ProtScape : 12 828
-    noeuds ``gene/protein`` gardent leur Xavier, la partition reste identique
-    entre les bras B, C et D (§8).
+    Why ``base`` is kept for the non-ProtScape nodes: 12,828
+    ``gene/protein`` nodes keep their Xavier, the partition stays identical
+    between arms B, C and D (§8).
 
-    Pourquoi ``scale`` : la remise a l'echelle Xavier du type vise (§7.1) est
-    un facteur scalaire ; il multiplie sans couper le graphe.
+    Why ``scale``: rescaling to the targeted type's Xavier scale (§7.1) is a
+    scalar factor; it multiplies without cutting the graph.
 
-    A appeler **a chaque iteration** (§7.4, point 2) : ``backward()`` libere le
-    graphe, une sortie reutilisee d'une iteration a l'autre leve une erreur.
+    To be called **at every iteration** (§7.4, point 2): ``backward()`` frees the
+    graph, an output reused from one iteration to the next raises an error.
     """
     inp = base.index_copy(0, rows, scale * abmil_out)
     G.nodes[ntype].data["inp"] = inp  # tenseur brut : JAMAIS nn.Parameter (§7.4, 1)

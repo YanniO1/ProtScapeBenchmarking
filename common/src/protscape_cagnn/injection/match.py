@@ -1,34 +1,34 @@
-"""Appariement des genes ProtScape et des noeuds ``gene/protein`` de PrimeKG, par symbole.
+"""Matching ProtScape genes and PrimeKG's ``gene/protein`` nodes, by symbol.
 
-REGLE (docs/00-contexte.md §2.3, ``TxGNN/legacy/local/coverage.py``) : la jointure se
-fait sur le SYMBOLE de gene, en MAJUSCULES des deux cotes. Resultat attendu : les
-14 782 genes ProtScape trouvent tous un noeud PrimeKG. Le graphe compte 27 610
-noeuds ``gene/protein`` (et non 27 671 : 61 symboles partagent un identifiant NCBI
-avec un autre et ``preprocess_kg`` les fusionne) : les 12 828 autres noeuds gardent leur Xavier.
+RULE (docs/00-contexte.md §2.3, ``TxGNN/legacy/local/coverage.py``): the join is
+made on the gene SYMBOL, in UPPERCASE on both sides. Expected result: all
+14,782 ProtScape genes find a PrimeKG node. The graph has 27,610
+``gene/protein`` nodes (not 27,671: 61 symbols share an NCBI identifier
+with another one and ``preprocess_kg`` merges them): the other 12,828 nodes keep their Xavier.
 
-OU SONT REELLEMENT LES NOMS ET LES INDICES (verifie dans le vrai code, TxData.py / utils.py)
---------------------------------------------------------------------------------------------
-* ``model.df`` (= ``kg_directed.csv``) n'a que ``x_type, x_id, relation, y_type, y_id, x_idx,
-  y_idx`` : PAS de nom. ``preprocess_kg`` le restreint a ces colonnes puis, par type de noeud,
-  numerote les ``x_id``/``y_id`` UNIQUES (tri) : ``x_idx`` = rang de l'identifiant dans son type.
-  ``x_id`` est un texte comme ``"9796.0"`` (``convert2str`` le passe en flottant).
-* Les noms sont dans ``node.csv`` du dossier de donnees, SEPARE PAR TABULATIONS : ``node_index,
-  node_id, node_type, node_name, node_source`` ; pour ``gene/protein``, ``node_id`` est l'identifiant
-  NCBI (``"9796"``) et ``node_name`` le SYMBOLE (``"PHYHIP"``). ``kg.csv`` porte les memes noms
-  (``x_name``/``y_name``) mais pese ~1 Go.
-* La jointure est donc : symbole --(node.csv)--> ``node_id`` --(model.df, apres retrait du ``.0``)-->
-  ``idx``. Les identifiants sont normalises en texte des DEUX cotes.
-* ATTENTION : ``node_id`` n'est pas injectif dans ``node.csv`` (plusieurs noeuds ``gene/protein``
-  partagent un meme identifiant NCBI). ``preprocess_kg`` les FUSIONNE en un seul ``idx`` : deux
-  symboles peuvent donc designer le meme noeud du graphe. C'est detecte et rapporte (``shared_node``).
+WHERE THE NAMES AND INDICES REALLY ARE (checked in the real code, TxData.py / utils.py)
+-----------------------------------------------------------------------------------------
+* ``model.df`` (= ``kg_directed.csv``) only has ``x_type, x_id, relation, y_type, y_id, x_idx,
+  y_idx``: NO name. ``preprocess_kg`` restricts it to these columns then, per node type,
+  numbers the UNIQUE ``x_id``/``y_id`` (sorted): ``x_idx`` = rank of the identifier within its type.
+  ``x_id`` is text like ``"9796.0"`` (``convert2str`` turns it into a float).
+* The names are in ``node.csv`` of the data folder, TAB-SEPARATED: ``node_index,
+  node_id, node_type, node_name, node_source``; for ``gene/protein``, ``node_id`` is the NCBI
+  identifier (``"9796"``) and ``node_name`` the SYMBOL (``"PHYHIP"``). ``kg.csv`` carries the same names
+  (``x_name``/``y_name``) but weighs ~1 GB.
+* The join is therefore: symbol --(node.csv)--> ``node_id`` --(model.df, after removing the ``.0``)-->
+  ``idx``. The identifiers are normalised to text on BOTH sides.
+* WARNING: ``node_id`` is not injective in ``node.csv`` (several ``gene/protein`` nodes
+  share the same NCBI identifier). ``preprocess_kg`` MERGES them into a single ``idx``: two
+  symbols can therefore denote the same node of the graph. This is detected and reported (``shared_node``).
 
-CE QUE LE MODULE REFUSE DE DEVINER
-----------------------------------
-Un symbole qui designe plusieurs noeuds PrimeKG, ou deux symboles ProtScape qui
-tombent sur la meme cle apres passage en majuscules, est AMBIGU : il n'est pas
-apparie et il est SIGNALE. Mettre un vecteur sur le mauvais noeud est pire que
-n'en mettre aucun. Le rapport liste aussi les symboles ProtScape sans noeud :
-rien n'est ignore en silence.
+WHAT THE MODULE REFUSES TO GUESS
+--------------------------------
+A symbol that denotes several PrimeKG nodes, or two ProtScape symbols that
+collapse onto the same key after uppercasing, is AMBIGUOUS: it is not
+matched and it is FLAGGED. Placing a vector on the wrong node is worse than
+placing none. The report also lists the ProtScape symbols with no node:
+nothing is silently ignored.
 """
 
 from __future__ import annotations
@@ -61,11 +61,11 @@ class MatchReport:
 
 
 def load_node_table(data_folder: str):
-    """``node.csv`` du dossier de donnees (tabulations, tout en texte).
+    """``node.csv`` of the data folder (tabs, everything as text).
 
-    Pourquoi ``dtype=str`` : ``node_id`` doit rester un texte comparable a ``x_id`` apres
-    normalisation ; ``"9796"`` lu en entier ne se confondrait pas avec ``"9796.0"`` sans
-    cette etape, et des identifiants comme ``DB00001`` ne sont pas numeriques.
+    Why ``dtype=str``: ``node_id`` must stay a text comparable to ``x_id`` after
+    normalisation; ``"9796"`` read as an integer would not be confused with ``"9796.0"`` without
+    this step, and identifiers like ``DB00001`` are not numeric.
     """
     import pandas as pd
     return pd.read_csv(os.path.join(data_folder, "node.csv"), sep="\t", dtype=str,
@@ -73,24 +73,24 @@ def load_node_table(data_folder: str):
 
 
 def normalize_ids(series):
-    """Identifiants en texte, sans ``.0`` final : ``"9796.0"`` et ``"9796"`` deviennent ``"9796"``."""
+    """Identifiers as text, without a trailing ``.0``: ``"9796.0"`` and ``"9796"`` become ``"9796"``."""
     return series.astype(str).str.strip().str.replace(r"\.0$", "", regex=True)
 
 
 def build_prime_index(df, nodes, ntype: str = NTYPE) -> Dict[str, List[int]]:
-    """``SYMBOLE_MAJUSCULE -> [indices de noeud du graphe]``.
+    """``UPPERCASE_SYMBOL -> [graph node indices]``.
 
-    ``df`` : ``model.df`` (colonnes ``x_type, x_id, y_type, y_id, x_idx, y_idx``).
-    ``nodes`` : ``load_node_table(...)`` (colonnes ``node_id, node_type, node_name``).
-    Un noeud de ``node.csv`` absent de ``df`` (isole, ecarte par le pretraitement) n'a pas
-    d'``idx`` : il est ignore, il n'existe pas dans le graphe.
+    ``df``: ``model.df`` (columns ``x_type, x_id, y_type, y_id, x_idx, y_idx``).
+    ``nodes``: ``load_node_table(...)`` (columns ``node_id, node_type, node_name``).
+    A node of ``node.csv`` absent from ``df`` (isolated, dropped by preprocessing) has no
+    ``idx``: it is ignored, it does not exist in the graph.
     """
     id2idx: Dict[str, int] = {}
     for side in ("x", "y"):
         sub = df.loc[df[f"{side}_type"] == ntype, [f"{side}_id", f"{side}_idx"]].drop_duplicates()
         for nid, idx in zip(normalize_ids(sub[f"{side}_id"]), sub[f"{side}_idx"]):
-            idx = int(float(idx))  # le CSV stocke les idx en flottants ("27422.0")
-            if id2idx.setdefault(nid, idx) != idx:  # un identifiant, deux numeros : le graphe serait incoherent
+            idx = int(float(idx))  # the CSV stores the idx as floats ("27422.0")
+            if id2idx.setdefault(nid, idx) != idx:  # one identifier, two numbers: the graph would be inconsistent
                 raise ValueError(f"identifiant {nid!r} associe a deux idx ({id2idx[nid]} et {idx})")
     nd = nodes.loc[nodes["node_type"] == ntype, ["node_id", "node_name"]].copy()
     nd["node_id"] = normalize_ids(nd["node_id"])
@@ -103,11 +103,11 @@ def build_prime_index(df, nodes, ntype: str = NTYPE) -> Dict[str, List[int]]:
 
 def match_symbols(protscape_genes: Sequence[str], prime_index: Mapping[str, Sequence[int]]
                   ) -> Tuple[np.ndarray, np.ndarray, MatchReport]:
-    """Renvoie ``(feature_rows, node_rows, rapport)``.
+    """Returns ``(feature_rows, node_rows, report)``.
 
-    ``feature_rows[j]`` est l'indice du gene dans les features ProtScape ;
-    ``node_rows[j]`` le noeud PrimeKG correspondant ; ``j`` suit l'ordre des
-    features. Seuls les appariements non ambigus y figurent.
+    ``feature_rows[j]`` is the index of the gene in the ProtScape features;
+    ``node_rows[j]`` the corresponding PrimeKG node; ``j`` follows the order of
+    the features. Only the unambiguous matches appear there.
     """
     rep = MatchReport(n_protscape=len(protscape_genes),
                       n_prime_nodes=len({i for v in prime_index.values() for i in v}))
@@ -128,8 +128,8 @@ def match_symbols(protscape_genes: Sequence[str], prime_index: Mapping[str, Sequ
         else:
             frows.append(i)
             nrows.append(int(nodes[0]))
-    # Deux symboles ProtScape sur le MEME noeud (identifiant NCBI partage, fusionne par preprocess_kg) :
-    # l'un ecraserait l'autre. On n'en garde aucun, et on les rapporte.
+    # Two ProtScape symbols on the SAME node (shared NCBI identifier, merged by preprocess_kg):
+    # one would overwrite the other. Neither is kept, and they are reported.
     by_node: Dict[int, List[int]] = defaultdict(list)
     for j, n in enumerate(nrows):
         by_node[n].append(j)

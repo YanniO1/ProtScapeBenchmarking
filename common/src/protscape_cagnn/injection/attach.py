@@ -1,31 +1,31 @@
-"""Pose des features ProtScape dans le graphe TxGNN et branchement de l'attention a l'affinage.
+"""Places ProtScape features in the TxGNN graph and wires the attention at finetuning.
 
-POURQUOI SANS TOUCHER A ``txgnn/TxGNN.py``
-------------------------------------------
-Ce fichier porte un correctif local dont dependent tous les resultats recents
-(§6.4) ; on ne le modifie pas. L'attention est donc branchee de l'EXTERIEUR :
+WHY WITHOUT TOUCHING ``txgnn/TxGNN.py``
+---------------------------------------
+This file carries a local patch that all recent results depend on
+(§6.4); it is not modified. The attention is therefore wired from OUTSIDE:
 
-* **Optimiseur (§7.4, piege 3).** ``TxGNN.finetune`` construit son AdamW avec
-  ``self.model.parameters()``. En enregistrant l'ABMIL comme SOUS-MODULE de
-  ``model.model`` (via ``BagInjector``), ses parametres y figurent sans rien
-  modifier. (Consequence a connaitre : le weight decay d'AdamW, 0,01 par defaut,
-  s'applique aussi a l'attention.)
-* **Recalcul a chaque iteration (§7.4, piege 2) et tenseur brut (piege 1).** Un
-  ``forward_pre_hook`` sur ``model.model`` recalcule la sortie d'ABMIL et l'ecrit
-  dans ``G.nodes['gene/protein'].data['inp']`` AVANT chaque ``forward`` complet
-  (affinage et evaluations). Il ne se declenche pas pendant le pre-entrainement,
-  qui passe par ``forward_minibatch``.
-* **Pourquoi un hook de niveau module et non une fermeture.** ``finetune`` garde
-  ``self.best_model = copy.deepcopy(self.model)`` et le test final est evalue
-  sur cette copie. Une fermeture referencant l'ABMIL d'origine ferait evaluer la
-  copie avec les poids COURANTS de l'attention au lieu des poids de meilleure
-  validation. Le hook, lui, appelle ``module.injector`` : la copie profonde
-  embarque son propre injecteur.
-* **Pourquoi ``G`` n'est pas capture** : il est lu dans ``args[0]`` du hook (la
-  copie profonde dupliquerait sinon le graphe entier, 14 M d'aretes).
+* **Optimizer (§7.4, trap 3).** ``TxGNN.finetune`` builds its AdamW with
+  ``self.model.parameters()``. By registering the ABMIL as a SUBMODULE of
+  ``model.model`` (via ``BagInjector``), its parameters appear there without
+  modifying anything. (Consequence to know: AdamW's weight decay, 0.01 by
+  default, also applies to the attention.)
+* **Recomputation at every iteration (§7.4, trap 2) and raw tensor (trap 1).**
+  A ``forward_pre_hook`` on ``model.model`` recomputes the ABMIL output and
+  writes it into ``G.nodes['gene/protein'].data['inp']`` BEFORE every full
+  ``forward`` (finetuning and evaluations). It does not trigger during
+  pretraining, which goes through ``forward_minibatch``.
+* **Why a module-level hook and not a closure.** ``finetune`` keeps
+  ``self.best_model = copy.deepcopy(self.model)`` and the final test is
+  evaluated on that copy. A closure referencing the original ABMIL would
+  evaluate the copy with the CURRENT attention weights instead of the best
+  validation weights. The hook instead calls ``module.injector``: the deep
+  copy carries its own injector.
+* **Why ``G`` is not captured**: it is read from ``args[0]`` of the hook
+  (the deep copy would otherwise duplicate the whole graph, 14 M edges).
 
-Les tampons de l'injecteur (sacs, offsets, base Xavier) sont non persistants :
-ils n'entrent ni dans ``state_dict`` ni dans ``model.pt``.
+The injector's buffers (bags, offsets, Xavier base) are non-persistent:
+they enter neither ``state_dict`` nor ``model.pt``.
 """
 
 from __future__ import annotations
@@ -37,17 +37,17 @@ from .abmil import ABMIL
 from .inject import write_inp
 from .match import NTYPE
 
-#: Decalage de la graine d'init de l'attention, pour ne pas la confondre avec la graine d'entrainement.
+#: Offset of the attention's init seed, so it is not confused with the training seed.
 _ABMIL_SEED_OFFSET = 10_000
 
 
 def make_abmil(seed: int, dim: int = 100) -> ABMIL:
-    """ABMIL neuf, initialise SANS consommer le generateur global.
+    """New ABMIL, initialised WITHOUT consuming the global generator.
 
-    Pourquoi ``fork_rng`` : les bras D et E doivent avoir le meme flux
-    aleatoire que le bras A pour tout le reste (poids de TxGNN, negatifs,
-    melange des mini-lots). Creer l'ABMIL decalerait ce flux ; on l'initialise
-    donc dans un generateur isole, restaure ensuite.
+    Why ``fork_rng``: arms D and E must have the same random stream as arm A
+    for everything else (TxGNN weights, negatives, minibatch shuffling).
+    Creating the ABMIL would shift that stream; it is therefore initialised in
+    an isolated generator, restored afterwards.
     """
     with torch.random.fork_rng(devices=[]):
         torch.manual_seed(_ABMIL_SEED_OFFSET + seed)
@@ -55,18 +55,18 @@ def make_abmil(seed: int, dim: int = 100) -> ABMIL:
 
 
 def write_static(G, base: torch.Tensor, node_rows, features: torch.Tensor, ntype: str = NTYPE) -> torch.Tensor:
-    """Injection gelee : ecrit ``features`` aux lignes ``node_rows`` de ``base``, sans gradient.
+    """Frozen injection: writes ``features`` into the ``node_rows`` rows of ``base``, without gradient.
 
-    Utilisee pour les bras B et C, et pour D/E AVANT le pre-entrainement. Les
-    lignes non couvertes gardent EXACTEMENT les valeurs de ``base`` (le Xavier de
-    la graine courante, identique a celui du bras A).
+    Used for arms B and C, and for D/E BEFORE pretraining. Uncovered rows keep
+    EXACTLY the values of ``base`` (the Xavier of the current seed, identical to
+    that of arm A).
     """
     rows = torch.as_tensor(node_rows, dtype=torch.long, device=base.device)
     return write_inp(G, ntype, base, rows, features.detach().to(base.device, base.dtype))
 
 
 class BagInjector(nn.Module):
-    """ABMIL + sacs : produit les features des genes couverts et les ecrit dans ``G``."""
+    """ABMIL + bags: produces the features of the covered genes and writes them into ``G``."""
 
     def __init__(self, abmil: ABMIL, instances, offsets, node_rows, base, ntype: str = NTYPE):
         super().__init__()
@@ -81,18 +81,18 @@ class BagInjector(nn.Module):
 
 
 def _refresh_inp_hook(module, args, kwargs):
-    """Pre-hook de ``HeteroRGCN.forward`` : rafraichit ``inp`` avant chaque passage complet."""
+    """Pre-hook of ``HeteroRGCN.forward``: refreshes ``inp`` before every full pass."""
     module.injector(args[0])
     return None
 
 
 def attach_trainable_attention(txgnn_model: nn.Module, abmil: ABMIL, instances, offsets, node_rows, base,
                                device, ntype: str = NTYPE) -> BagInjector:
-    """Branche l'attention sur ``model.model`` (le ``HeteroRGCN``), a appeler APRES le pre-entrainement.
+    """Wires the attention onto ``model.model`` (the ``HeteroRGCN``), to be called AFTER pretraining.
 
-    Pourquoi apres : le journal du pre-entrainement reste identique a celui du
-    bras A (``#param: 1015000``), et l'attention n'y recoit de toute facon aucun
-    gradient (§7.3).
+    Why after: the pretraining log stays identical to arm A's
+    (``#param: 1015000``), and the attention receives no gradient there anyway
+    (§7.3).
     """
     inj = BagInjector(abmil, instances, offsets, node_rows, base, ntype).to(device)
     txgnn_model.add_module("injector", inj)
