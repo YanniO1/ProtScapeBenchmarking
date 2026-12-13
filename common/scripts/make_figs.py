@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Figures of the report (docs/rapport/rapport-final-2026-12-13.html). Every number is parsed from a results file,
+"""Figures of the project report (kept outside this repository). Every number is parsed from a results file,
 not typed. Run with the protscape env: python -I make_figs.py OUTDIR"""
 import csv, glob, importlib.util, os, re, sys, json
 import numpy as np

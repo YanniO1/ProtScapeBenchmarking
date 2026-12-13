@@ -37,7 +37,7 @@ Cette section est une **valeur donnée, non mesurée ici**.
 
 *Mesure* : `node_embs.pt` chargés en CPU avec `weights_only=True` (`requires_grad=False`, 27 610 lignes, écart-type 0,008488 pour A…C). Pour C (pré-entraînement et finetune) : écart-type des 14 782 lignes couvertes 0,008486 = écart-type de `mean.npy`, différence nulle.
 *Limite* : c'est la valeur **sauvegardée** de `inp` ; que la couche la lise est établi par le code (lignes ci-dessus), pas par une trace d'exécution. Pour D les features sont recalculées à chaque passage par l'attention ; non testé ici (modèle D sans attention sauvegardable comme `node_embs`).
-*Remarque* : l'écart-type de l'ensemble de A (0,008495) correspond à sqrt(2/(100+27610)), qui confirme 27 610 nœuds (voir `limites-connues.md`).
+*Remarque* : l'écart-type de l'ensemble de A (0,008495) correspond à sqrt(2/(100+27610)), qui confirme 27 610 nœuds (voir `known-limitations.md`).
 
 ### Test 2 : discriminabilité
 Hypothèse « les features ProtScape sont plus corrélées que du hasard, donc moins bonnes comme identifiants » : **soutenue en direction, faible en amplitude**. Le rang effectif reste de 89,9 ; les lignes sont de norme plus variable (coefficient de variation 0,325 contre 0,045 pour Xavier). Le centrage par colonne a été fait à la construction (le vecteur moyen vaut 1,5·10⁻⁸ de la norme des lignes), d'où brut = centré.

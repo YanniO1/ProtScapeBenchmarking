@@ -9,14 +9,8 @@ drug-discovery prediction? ([ProtScape preprint](https://doi.org/10.64898/2026.0
 |---|---|---|
 | [`TxGNN/`](TxGNN/) | ProtScape against TxGNN: baseline reproduction, ProtScape on TxGNN's task, TxGNN on ProtScape's task | [`TxGNN/README.md`](TxGNN/README.md) |
 | [`CellAwareGNN/`](CellAwareGNN/) | The CellAwareGNN question: does the *cell context* help? | [`CellAwareGNN/README.md`](CellAwareGNN/README.md) |
-| [`common/`](common/) | Code both of the above rely on: the `protscape_cagnn` package, graph training and scoring, tests, the upstream patch, the report | [`common/README.md`](common/README.md) (French) |
+| [`common/`](common/) | Code both of the above rely on: the `protscape_cagnn` package, graph training and scoring, tests, the upstream patch | [`common/README.md`](common/README.md) |
 | [`KG-Bench/`](KG-Bench/) | ProtScape on KG-Bench, and disease-aware therapeutic-target scoring | [`KG-Bench/README.md`](KG-Bench/README.md) |
-
-The report on TxGNN and CellAwareGNN (French) is
-[`common/docs/rapport/rapport-final-2026-12-13.html`](common/docs/rapport/rapport-final-2026-12-13.html).
-It was written before the folders were reorganised: where it cites
-`protscape-cagnn/<file>` or `slurm/<script>`, look for that file in `common/`,
-`TxGNN/` or `CellAwareGNN/`.
 
 `KG-Bench/` is self-contained; follow its own README, reading its paths as
 relative to `KG-Bench/`. The rest of this page is about the other three folders.
