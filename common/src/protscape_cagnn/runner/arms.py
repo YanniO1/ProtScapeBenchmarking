@@ -1,56 +1,57 @@
-"""Les bras (A a E, puis F et G exploratoires) et le decodage (bras, graine) <- ``$SLURM_ARRAY_TASK_ID``.
+"""The arms (A to E, then exploratory F and G) and the decoding (arm, seed) <- ``$SLURM_ARRAY_TASK_ID``.
 
-COMPOSITION DES BRAS : DECISION DU PROJET DU 2026-12-09
+COMPOSITION OF THE ARMS: PROJECT DECISION OF 2026-12-09
 --------------------------------------------------------------
-Elle remplace le tableau du §8 de ``00-contexte.md`` (note de passation du 2026-12-09, hors depot) :
+It replaces the table of §8 of ``00-contexte.md`` (handoff note of 2026-12-09, outside the repository):
 
 =====  ===========================================  ==========================
-Bras   Features du type ``gene/protein`` (genes      Attention
-       couverts uniquement)
+Arm    Features of the ``gene/protein`` type         Attention
+       (covered genes only)
 =====  ===========================================  ==========================
-A      Xavier gele : le depot tel quel               -
-B      ProtScape, MOYENNE PERMUTEE entre genes, gele -
-C      ProtScape, MOYENNE sur les contextes, gele    -
-D      ProtScape, SACS passes dans une attention     ABMIL 100 dim NEUVE,
-       neuve                                         entrainee avec TxGNN
-E      ProtScape, SACS PERMUTES entre genes, meme    meme ABMIL que D,
-       attention que D : le controle de D            entrainee avec TxGNN
+A      Frozen Xavier: the repository as is           -
+B      ProtScape, PERMUTED MEAN between genes,        -
+       frozen
+C      ProtScape, MEAN over the contexts, frozen      -
+D      ProtScape, BAGS passed through a NEW           NEW 100-dim ABMIL,
+       attention                                      trained with TxGNN
+E      ProtScape, BAGS PERMUTED between genes, same   same ABMIL as D,
+       attention as D: the control of D               trained with TxGNN
 =====  ===========================================  ==========================
 
-Pourquoi chaque comparaison voisine isole un facteur : A->B la distribution et
-la couverture ; B->C le contenu biologique ; C->D l'attention contre la moyenne
-(+ l'adaptation, voir ``CellAwareGNN/docs/abmil-pretrain-gap.md``) ; E->D le contenu biologique
-DANS le regime attention. Les 12 828 noeuds non couverts gardent partout le meme
-Xavier (meme graine d'initialisation que A).
+Why each neighbouring comparison isolates a factor: A->B the distribution and
+the coverage; B->C the biological content; C->D attention against the mean
+(+ the adaptation, see ``CellAwareGNN/docs/abmil-pretrain-gap.md``); E->D the biological content
+WITHIN the attention regime. The 12,828 uncovered nodes keep the same
+Xavier everywhere (same init seed as A).
 
-Pourquoi D et E partagent la graine d'initialisation de l'attention : une
-difference D-E ne doit pas venir d'un tirage different des poids.
+Why D and E share the attention's init seed: a
+D-E difference should not come from a different draw of the weights.
 
-BRAS J ET K (voie « entre les deux couches », exploratoires, decides apres A..G) : voir
-``TxGNN/docs/arms-jk.md`` et ``injection/h1.py``. Indices ``35 + (graine - 1) * 2 + (0 pour J, 1 pour K)``,
-soit 35 a 44 pour les graines 1 a 5. H et I restent reservees a la voie « graphe ».
+ARMS J AND K (the "between the two layers" route, exploratory, decided after A..G): see
+``TxGNN/docs/arms-jk.md`` and ``injection/h1.py``. Indices ``35 + (seed - 1) * 2 + (0 for J, 1 for K)``,
+i.e. 35 to 44 for seeds 1 to 5. H and I stay reserved for the "graph" route.
 
-BRAS EXPLORATOIRES F ET G (decides le 2026-12-09, APRES les resultats des graines 1 a 3)
+EXPLORATORY ARMS F AND G (decided on 2026-12-09, AFTER the results of seeds 1 to 3)
 ------------------------------------------------------------------------------------------
-Ils ne faisaient pas partie du plan initial : a lire comme exploratoires, pas comme des
-comparaisons pre-enregistrees (``docs/diagnostic-protscape.md``). Details : ``injection/variants.py``.
+They were not part of the initial plan: read as exploratory, not as
+pre-registered comparisons (``docs/diagnostic-protscape.md``). Details: ``injection/variants.py``.
 
 =====  ===============================================================  ==========
-Bras   Features du type ``gene/protein``                                 Attention
+Arm    Features of the ``gene/protein`` type                             Attention
 =====  ===============================================================  ==========
-F      « constant » : le MEME vecteur pour les 27 610 noeuds             -
-G      (Xavier de A + ProtScape moyenne) / sqrt(2), genes couverts       -
-       uniquement ; les 12 828 autres gardent le Xavier de A
+F      "constant": the SAME vector for all 27,610 nodes                  -
+G      (A's Xavier + ProtScape mean) / sqrt(2), covered genes             -
+       only; the other 12,828 keep A's Xavier
 =====  ===============================================================  ==========
 
-NUMEROTATION : A..E inchangee (``tache = indice_graine * 5 + indice_bras``, 0..24). F et G
-prennent les indices SUIVANTS, sans toucher aux anciens :
-``tache = 25 + (graine - 1) * 2 + (0 pour F, 1 pour G)``, soit 25..34 pour les graines 1 a 5.
+NUMBERING: A..E unchanged (``task = seed_index * 5 + arm_index``, 0..24). F and G
+take the FOLLOWING indices, without touching the old ones:
+``task = 25 + (seed - 1) * 2 + (0 for F, 1 for G)``, i.e. 25..34 for seeds 1 to 5.
 
-ORDRE DES TACHES (A..E) : seed-major. ``tache = indice_graine * 5 + indice_bras``. Si le
-tableau est interrompu, on dispose de graines COMPLETES (les 5 bras sur la meme
-graine), donc de contrastes apparies, plutot que d'un bras sur 5 graines et rien
-sur les autres.
+TASK ORDER (A..E): seed-major. ``task = seed_index * 5 + arm_index``. If the
+array is interrupted, COMPLETE seeds are available (the 5 arms on the same
+seed), hence paired contrasts, rather than one arm over 5 seeds and nothing
+on the others.
 """
 
 from __future__ import annotations
@@ -59,7 +60,7 @@ from dataclasses import dataclass
 from typing import Tuple
 
 SEEDS: Tuple[int, ...] = (1, 2, 3, 4, 5)
-#: Graine FIXE de la projection 1536 -> 100 : partagee par tous les bras et toutes les graines.
+#: FIXED seed of the 1536 -> 100 projection: shared by all arms and all seeds.
 PROJECTION_SEED = 0
 
 
@@ -69,7 +70,7 @@ class Arm:
     name: str
     source: str       # 'xavier' | 'mean' | 'bags' | 'constant' (F) | 'mean_plus_xavier' (G) | 'h1_mean' (J, K)
     permuted: bool
-    attention: bool   # ABMIL entraine avec TxGNN a l'affinage
+    attention: bool   # ABMIL trained with TxGNN at finetuning
 
     @property
     def injects(self) -> bool:
@@ -77,34 +78,34 @@ class Arm:
 
     @property
     def h1_route(self) -> bool:
-        """J et K : ProtScape ajoute ENTRE les deux couches (``inp`` reste le Xavier de A)."""
+        """J and K: ProtScape added BETWEEN the two layers (``inp`` stays A's Xavier)."""
         return self.source == "h1_mean"
 
     @property
     def needs_features(self) -> bool:
-        """Le bras lit ``--features`` : tous sauf A (rien) et F (vecteur constant tire du Xavier de A)."""
+        """The arm reads ``--features``: all except A (nothing) and F (constant vector drawn from A's Xavier)."""
         return self.source not in ("xavier", "constant")
 
 
 ARMS = {a.key: a for a in (
-    Arm("A", "Xavier gele (depot tel quel)", "xavier", False, False),
-    Arm("B", "ProtScape moyenne permutee, gele", "mean", True, False),
-    Arm("C", "ProtScape moyenne, gele", "mean", False, False),
-    Arm("D", "ProtScape sacs + attention neuve 100 dim entrainee", "bags", False, True),
-    Arm("E", "ProtScape sacs permutes + attention neuve (controle de D)", "bags", True, True),
-    # exploratoires, decides apres les resultats (voir l'en-tete du module)
-    Arm("F", "constant : meme vecteur pour tous les gene/protein (exploratoire)", "constant", False, False),
-    Arm("G", "(Xavier de A + ProtScape moyenne)/sqrt(2), couverts (exploratoire)", "mean_plus_xavier", False, False),
-    # voie « entre les deux couches » (decidee apres avoir vu A..G) : TxGNN/docs/arms-jk.md
-    Arm("J", "ProtScape moyenne ajoutee a h1 des genes via P entrainable (exploratoire)", "h1_mean", False, False),
-    Arm("K", "idem avec la moyenne PERMUTEE entre genes couverts (controle de J, exploratoire)", "h1_mean", True, False),
+    Arm("A", "Frozen Xavier (repository as is)", "xavier", False, False),
+    Arm("B", "ProtScape permuted mean, frozen", "mean", True, False),
+    Arm("C", "ProtScape mean, frozen", "mean", False, False),
+    Arm("D", "ProtScape bags + new trained 100-dim attention", "bags", False, True),
+    Arm("E", "ProtScape permuted bags + new attention (control of D)", "bags", True, True),
+    # exploratory, decided after the results (see the module header)
+    Arm("F", "constant: same vector for all gene/protein (exploratory)", "constant", False, False),
+    Arm("G", "(A's Xavier + ProtScape mean)/sqrt(2), covered (exploratory)", "mean_plus_xavier", False, False),
+    # "between the two layers" route (decided after seeing A..G): TxGNN/docs/arms-jk.md
+    Arm("J", "ProtScape mean added to h1 of the genes via trainable P (exploratory)", "h1_mean", False, False),
+    Arm("K", "same but with the mean PERMUTED between covered genes (control of J, exploratory)", "h1_mean", True, False),
 )}
-ARM_ORDER = ("A", "B", "C", "D", "E")      # numerotation d'origine : ne pas modifier
-EXTRA_ARM_ORDER = ("F", "G")               # taches 25 a 34
-JK_ARM_ORDER = ("J", "K")                  # taches 35 a 44 ; H et I restent reservees a la voie « graphe »
+ARM_ORDER = ("A", "B", "C", "D", "E")      # original numbering: do not modify
+EXTRA_ARM_ORDER = ("F", "G")               # tasks 25 to 34
+JK_ARM_ORDER = ("J", "K")                  # tasks 35 to 44; H and I stay reserved for the "graph" route
 EXPLORATORY = frozenset(EXTRA_ARM_ORDER + JK_ARM_ORDER)
-N_BASE_TASKS = len(SEEDS) * len(ARM_ORDER)  # 25 : A..E
-N_FG_END = N_BASE_TASKS + len(SEEDS) * len(EXTRA_ARM_ORDER)  # 35 : fin des taches F, G
+N_BASE_TASKS = len(SEEDS) * len(ARM_ORDER)  # 25: A..E
+N_FG_END = N_BASE_TASKS + len(SEEDS) * len(EXTRA_ARM_ORDER)  # 35: end of tasks F, G
 N_TASKS = N_FG_END + len(SEEDS) * len(JK_ARM_ORDER)  # 45
 
 
@@ -112,19 +113,19 @@ N_TASKS = N_FG_END + len(SEEDS) * len(JK_ARM_ORDER)  # 45
 class RunConfig:
     arm: Arm
     seed: int
-    split: str = "pregenerated_test"  # reference de comparaison : chemin d'import (§5)
+    split: str = "pregenerated_test"  # comparison reference: import path (§5)
     test_size: float = 0.3
     epochs: int = 500
-    exclude_rev: bool = True          # CAGNN_EXCLUDE_REV=1 : tous les runs a venir (§3.4)
+    exclude_rev: bool = True          # CAGNN_EXCLUDE_REV=1: every future run (§3.4)
 
     @property
     def perm_seed(self) -> int:
-        """Graine de la permutation (bras B et E) : la graine d'entrainement, donc un tirage par graine."""
+        """Seed of the permutation (arms B and E): the training seed, hence one draw per seed."""
         return self.seed
 
     @property
     def abmil_seed(self) -> int:
-        """Graine d'init de l'attention (D et E) : la meme pour D et E a graine egale."""
+        """Attention init seed (D and E): the same for D and E at equal seed."""
         return self.seed
 
     @property
@@ -133,14 +134,14 @@ class RunConfig:
 
 
 def decode_task(task_id: int) -> RunConfig:
-    """``$SLURM_ARRAY_TASK_ID`` -> (bras, graine).
+    """``$SLURM_ARRAY_TASK_ID`` -> (arm, seed).
 
-    0..24 : A..E, seed-major (``graine * 5 + bras``). 25..34 : F et G,
-    ``25 + (graine - 1) * 2 + (0 pour F, 1 pour G)``. 35..44 : J et K,
-    ``35 + (graine - 1) * 2 + (0 pour J, 1 pour K)``.
+    0..24: A..E, seed-major (``seed * 5 + arm``). 25..34: F and G,
+    ``25 + (seed - 1) * 2 + (0 for F, 1 for G)``. 35..44: J and K,
+    ``35 + (seed - 1) * 2 + (0 for J, 1 for K)``.
     """
     if not 0 <= task_id < N_TASKS:
-        raise ValueError(f"task_id {task_id} hors de 0..{N_TASKS - 1}")
+        raise ValueError(f"task_id {task_id} outside 0..{N_TASKS - 1}")
     if task_id < N_BASE_TASKS:
         seed = SEEDS[task_id // len(ARM_ORDER)]
         return RunConfig(arm=ARMS[ARM_ORDER[task_id % len(ARM_ORDER)]], seed=seed)
@@ -152,7 +153,7 @@ def decode_task(task_id: int) -> RunConfig:
 
 
 def task_id_for(arm_key: str, seed: int) -> int:
-    """Inverse de ``decode_task``."""
+    """Inverse of ``decode_task``."""
     if arm_key in ARM_ORDER:
         return SEEDS.index(seed) * len(ARM_ORDER) + ARM_ORDER.index(arm_key)
     if arm_key in EXTRA_ARM_ORDER:
@@ -164,20 +165,20 @@ def config_for(arm_key: str, seed: int) -> RunConfig:
     return RunConfig(arm=ARMS[arm_key], seed=seed)
 
 
-# --- Plan reduit (decision du projet, 2026-12-09) -----------------------------------
-#: Bras A a D seulement (E n'est pas lance), graines 1 a 3.
+# --- Reduced plan (project decision, 2026-12-09) -----------------------------------
+#: Arms A to D only (E is not launched), seeds 1 to 3.
 REDUCED_ARMS = ("A", "B", "C", "D")
 REDUCED_SEEDS = (1, 2, 3)
-#: A graine 1 est ECARTE : deja fait (``reimport_5243225``, 0,7976, meme protocole).
+#: A seed 1 is SKIPPED: already done (``reimport_5243225``, 0.7976, same protocol).
 REDUCED_EXCLUDED = frozenset({("A", 1)})
 
 
 def reduced_plan_tasks() -> list:
-    """Indices de tableau (de la numerotation a 25 taches) du plan reduit : 11 taches.
+    """Array indices (from the 25-task numbering) of the reduced plan: 11 tasks.
 
-    Pourquoi on garde la numerotation complete et non une numerotation 0..10 : un seul
-    decodage (``decode_task``) pour tous les plans, donc un seul endroit ou se tromper.
-    Le prix : l'argument ``--array`` n'est pas contigu.
+    Why the full numbering is kept rather than a 0..10 numbering: a single
+    decoding (``decode_task``) for all plans, hence a single place to get it wrong.
+    The price: the ``--array`` argument is not contiguous.
     """
     out = []
     for seed in REDUCED_SEEDS:
@@ -187,22 +188,22 @@ def reduced_plan_tasks() -> list:
     return sorted(out)
 
 
-#: Plan des bras exploratoires F et G, graines 1 a 3 (decision du 2026-12-09).
+#: Plan of the exploratory arms F and G, seeds 1 to 3 (decision of 2026-12-09).
 EXPLORATORY_SEEDS = (1, 2, 3)
 
 
 def exploratory_plan_tasks() -> list:
-    """Indices des bras F et G pour les graines 1 a 3 : 25..30 (contigus)."""
+    """Indices of arms F and G for seeds 1 to 3: 25..30 (contiguous)."""
     return sorted(task_id_for(a, s) for s in EXPLORATORY_SEEDS for a in EXTRA_ARM_ORDER)
 
 
 def jk_plan_tasks(seeds=SEEDS) -> list:
-    """Indices de J et K : 35 a 44 pour les 5 graines (``--array=35-44``)."""
+    """Indices of J and K: 35 to 44 for the 5 seeds (``--array=35-44``)."""
     return sorted(task_id_for(a, s) for s in seeds for a in JK_ARM_ORDER)
 
 
 def slurm_array_spec(tasks) -> str:
-    """``[1, 2, 3, 5, 6]`` -> ``'1-3,5-6'`` (syntaxe ``--array`` de SLURM, sans le plafond ``%N``)."""
+    """``[1, 2, 3, 5, 6]`` -> ``'1-3,5-6'`` (SLURM's ``--array`` syntax, without the ``%N`` cap)."""
     tasks = sorted(tasks)
     parts, start = [], tasks[0]
     for prev, cur in zip(tasks, tasks[1:] + [None]):
