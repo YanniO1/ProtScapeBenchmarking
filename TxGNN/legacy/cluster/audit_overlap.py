@@ -1,11 +1,11 @@
-"""Mesure combien d'aretes du jeu de test figurent AUSSI dans train ou valid.
+"""Measures how many test set edges ALSO appear in train or valid.
 
-Un decoupage sain a un recouvrement nul. On lit les identifiants comme des
-chaines (dtype=str) et on retire un eventuel '.0' final, pour que '10' et
-'10.0' designent le meme noeud : c'est le piege que convert2str corrige du
-cote test dans le depot, et dont on veut savoir s'il est corrige du cote train.
+A sound split has zero overlap. The identifiers are read as strings (dtype=str)
+and a possible trailing '.0' is removed, so that '10' and '10.0' denote the same
+node: that is the trap which convert2str fixes on the test side in the
+repository, and we want to know whether it is fixed on the train side.
 
-Usage : python audit_overlap.py DOSSIER_DE_DECOUPAGE [DOSSIER ...]
+Usage: python audit_overlap.py SPLIT_FOLDER [FOLDER ...]
 """
 
 import sys
@@ -34,7 +34,7 @@ def audit(folder):
     print(folder)
     print(f"train {len(train):>10,}   valid {len(valid):>9,}   test {len(test):>10,}")
     n_seen = int(test["seen"].sum())
-    print(f"aretes de test deja presentes dans train/valid : {n_seen:,} "
+    print(f"test edges already present in train/valid: {n_seen:,} "
           f"sur {len(test):,}  ({100.0 * n_seen / len(test):.1f} %)")
 
     g = test.groupby("relation")["seen"].agg(n="size", vues="sum")
@@ -44,9 +44,9 @@ def audit(folder):
 
     dd = test[test["relation"].isin(DD)]
     if len(dd):
-        print(f"\nRELATIONS MEDICAMENT-MALADIE (celles que l'AUPRC mesure) : "
+        print(f"\nDRUG-DISEASE RELATIONS (the ones the AUPRC measures): "
               f"{int(dd['seen'].sum()):,} sur {len(dd):,} "
-              f"({100.0 * dd['seen'].mean():.1f} %) du test sont aussi dans train/valid")
+              f"({100.0 * dd['seen'].mean():.1f} %) of test are also in train/valid")
 
 
 if __name__ == "__main__":

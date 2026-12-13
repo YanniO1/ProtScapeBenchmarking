@@ -1,25 +1,25 @@
-"""Score les modeles sauvegardes avec la metrique « par maladie » de l'article (NON EXECUTE, NON TESTE sur GPU).
+"""Scores the saved models with the article's per-disease metric (NOT RUN, NOT TESTED on GPU).
 
-Pour chaque graine et chaque bras : recharge le modele affine (``finetune/model.pt`` + ``node_embs.pt``), score les paires
-(medicament, indication, maladie) des listes de ``eval/paper_metric.py`` dans les DEUX sens, ecrit une ligne CSV par
-(modele, sens, maladie, tirage), et recalcule l'AUPRC micro poolee (la metrique des journaux) sur le meme modele.
+For each seed and each arm: reloads the finetuned model (``finetune/model.pt`` + ``node_embs.pt``), scores the
+(drug, indication, disease) pairs of the ``eval/paper_metric.py`` lists in BOTH directions, writes one CSV row per
+(model, direction, disease, draw), and recomputes the pooled micro AUPRC (the metric of the logs) on the same model.
 
-Rien n'est reentraine ; ``runs/``, ``logs/`` et ``features/`` ne sont ouverts qu'en lecture. Sorties dans ``--out-dir``.
-Lancement : ``slurm/eval_paper_metric.sbatch`` (GPU). Agregation (CPU, sans modele) : ``--aggregate``.
+Nothing is retrained; ``runs/``, ``logs/`` and ``features/`` are only opened read-only. Outputs in ``--out-dir``.
+Launch: ``slurm/eval_paper_metric.sbatch`` (GPU). Aggregation (CPU, no model): ``--aggregate``.
 
-COMMENT UN MODELE EST RECONSTRUIT (le meme code que ``runner/train.py``, sans entrainer)
-----------------------------------------------------------------------------------------
-``TxGNN`` + ``model_initialize`` avec les arguments de ``train.py`` ; puis selon le bras :
-* A, B, C, F, G : rien de plus (``inp`` statique = ``node_embs.pt``) ;
-* D, E : (E = D avec sacs permutes entre genes ; le plan est celui du bras) attention neuve branchee comme a l'affinage (``attach_trainable_attention``, avec les memes sacs), puis les poids
-  de ``model.pt`` (cle ``injector.abmil.*``) ecrasent l'initialisation ; ``inp`` est RECALCULE par le hook a chaque
-  passage a partir des poids de ``best_model`` (``node_embs.pt`` de D est celui de la derniere epoque, pas de la meilleure) ;
-* J, K : ``H1Injector`` attache avec ``z`` et ``P`` factices, ecrases par ``model.pt`` (``layer2.h1_inject.*``).
-``load_state_dict`` est STRICT : une architecture qui ne correspond pas echoue au lieu de scorer un modele faux.
+HOW A MODEL IS REBUILT (the same code as ``runner/train.py``, without training)
+-------------------------------------------------------------------------------
+``TxGNN`` + ``model_initialize`` with the arguments of ``train.py``; then depending on the arm:
+* A, B, C, F, G: nothing more (static ``inp`` = ``node_embs.pt``);
+* D, E: (E = D with bags permuted between genes; the plan is the arm's) new attention attached as at finetuning (``attach_trainable_attention``, with the same bags), then the weights
+  of ``model.pt`` (key ``injector.abmil.*``) overwrite the initialisation; ``inp`` is RECOMPUTED by the hook at every
+  pass from the weights of ``best_model`` (D's ``node_embs.pt`` is that of the last epoch, not the best one);
+* J, K: ``H1Injector`` attached with dummy ``z`` and ``P``, overwritten by ``model.pt`` (``layer2.h1_inject.*``).
+``load_state_dict`` is STRICT: a mismatching architecture fails instead of scoring a wrong model.
 
-SCORE : meme chemin que ``evaluate_fb`` (``model.model(G, g, g, pretrain_mode=False, mode='test')``) sur un graphe ne
-contenant que la relation scoree ; chaque sens est passe SEPAREMENT, car le predicteur remplace en place l'embedding des
-maladies (prototypes) relation apres relation : un graphe a deux sens melangerait les deux.
+SCORE: same path as ``evaluate_fb`` (``model.model(G, g, g, pretrain_mode=False, mode='test')``) on a graph
+containing only the scored relation; each direction is passed SEPARATELY, because the predictor replaces the disease
+embeddings (prototypes) in place, relation after relation: a graph with two directions would mix the two.
 """
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ CANON = {"fwd": ("drug", "indication", "disease"), "rev": ("disease", "rev_indic
 
 
 def finetune_dir(arm: str, seed: int, min_age_s: float = 300.0):
-    """Dossier ``finetune/`` du modele, ou ``(None, raison)``. Les fichiers trop recents sont ignores (run en cours d'ecriture)."""
+    """``finetune/`` folder of the model, or ``(None, reason)``. Files that are too recent are ignored (run still writing)."""
     cands = [RUNS / "arms" / f"TxGNN_{arm}_{seed}_pregenerated_test" / "finetune"]
     if arm == "A" and seed == 1:
         cands.insert(0, RUNS / "reimport" / "TxGNN_1_pregenerated_test" / "finetune")
@@ -63,11 +63,11 @@ def finetune_dir(arm: str, seed: int, min_age_s: float = 300.0):
             if time.time() - (d / "model.pt").stat().st_mtime < min_age_s:
                 return None, f"{d} : modifie il y a moins de {int(min_age_s)} s (run en cours ?)"
             return d, ""
-    return None, "pas de model.pt + node_embs.pt (run absent ou non termine)"
+    return None, "no model.pt + node_embs.pt (run absent or not finished)"
 
 
 def read_logs(log_dir: str):
-    """{(arm, graine): AUPRC micro du journal} pour les journaux COMPLETS (lecture seule)."""
+    """{(arm, seed): micro AUPRC of the log} for the COMPLETE logs (read-only)."""
     from protscape_cagnn.eval.log_parser import collect
     labels = {"reimport": ("A", 1), "A_seed2": ("A", 2)}
     out = {}
@@ -97,7 +97,7 @@ def append_csv(path: Path, fields, rows):
 
 
 def aggregate(out_dir: Path) -> None:
-    """Resume (CPU) : moyenne sur maladies puis tirages, par (bras, sens, graine), puis moyenne et ecart-type sur graines."""
+    """Summary (CPU): mean over diseases then draws, per (arm, direction, seed), then mean and standard deviation over seeds."""
     rows = []
     for p in sorted(out_dir.glob("rows_*.csv")):
         with open(p) as fh:
@@ -133,12 +133,12 @@ def main() -> None:
     ap.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3, 4, 5])
     ap.add_argument("--arms", nargs="+", default=ALL_ARMS, choices=ALL_ARMS)
     ap.add_argument("--draws", type=int, default=10)
-    ap.add_argument("--neg-seed", type=int, default=0, help="graine FIXE des negatifs, commune a tous les modeles")
+    ap.add_argument("--neg-seed", type=int, default=0, help="FIXED seed of the negatives, common to all models")
     ap.add_argument("--pool", choices=["all", "indicated"], default="all",
-                    help="all : tous les noeuds drug ; indicated : seulement ceux ayant au moins une indication dans le KG")
-    ap.add_argument("--also-exclude", nargs="*", default=[], help="relations dont les medicaments sont aussi retires du reservoir (ex. contraindication)")
-    ap.add_argument("--n-perm", type=int, default=30, help="ordres aleatoires par liste pour la reference « classement aleatoire »")
-    ap.add_argument("--max-diseases", type=int, default=None, help="ESSAI : ne garder que les N premieres maladies")
+                    help="all: every drug node; indicated: only those with at least one indication in the KG")
+    ap.add_argument("--also-exclude", nargs="*", default=[], help="relations whose drugs are also removed from the pool (e.g. contraindication)")
+    ap.add_argument("--n-perm", type=int, default=30, help="random orderings per list for the 'random ranking' reference")
+    ap.add_argument("--max-diseases", type=int, default=None, help="TRIAL: keep only the first N diseases")
     ap.add_argument("--out-dir", default=f"{_CAGNN_ROOT}/diagnostic/paper_metric")
     ap.add_argument("--log-dir", default=f"{_CAGNN_ROOT}/logs")
     ap.add_argument("--device", default="cuda:0")
@@ -251,11 +251,11 @@ def main() -> None:
                 src, dst = (drugs_k, dis_k) if direction == "fwd" else (dis_k, drugs_k)
                 g_data[et] = (torch.as_tensor(src), torch.as_tensor(dst))
                 g = dgl.heterograph(g_data, num_nodes_dict={nt: G.number_of_nodes(nt) for nt in G.ntypes}).to(dev)
-                # garde-fou : le predicteur bascule en « mode entrainement » si le nombre de noeuds source interroges
-                # egale celui des noeuds source de G pour cette relation
+                # safeguard: the predictor switches to "training mode" if the number of queried source nodes
+                # equals that of the source nodes of G for this relation
                 n_q = int((g.out_degrees(etype=et) != 0).sum()); n_k = int((G.out_degrees(etype=et) != 0).sum())
                 if n_q == n_k:
-                    raise RuntimeError(f"{et} : {n_q} noeuds source interroges = {n_k} cles de G : le predicteur prendrait la branche d'entrainement")
+                    raise RuntimeError(f"{et}: {n_q} queried source nodes = {n_k} keys of G: the predictor would take the training branch")
                 with torch.no_grad():
                     scores = model.model(G, g, g, pretrain_mode=False, mode="test")[0]
                 return scores[et].reshape(-1).detach().cpu().numpy().astype(np.float64)
@@ -269,7 +269,7 @@ def main() -> None:
                 m = summarize(rows)
                 print(f"[seed {seed}] {arm} {direction}: AUPRC {m['auprc']:.4f} | AP@5 {m['ap5']:.4f} AP@10 {m['ap10']:.4f} "
                       f"R@5 {m['recall5']:.4f} R@10 {m['recall10']:.4f} MRR@10 {m['mrr10']:.4f} | {len(rows)} lignes", flush=True)
-            # sanity : AUPRC micro poolee de test (toutes relations, les deux sens), comme dans les journaux
+            # sanity: pooled micro test AUPRC (all relations, both directions), as in the logs
             torch.manual_seed(seed)
             (_, _, _, micro_auprc, _, _), loss = evaluate_fb(model.model, model.g_test_pos, model.g_test_neg, G, model.dd_etypes, dev, False, mode="test")
             logv = log_vals.get((arm, seed))

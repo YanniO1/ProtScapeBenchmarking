@@ -7,7 +7,7 @@ F=f"{_CAGNN_ROOT}/features"
 X=np.load(f"{F}/mean.npy").astype(np.float64); n,d=X.shape
 std=X.std(); rng=np.random.default_rng(0)
 b=std*np.sqrt(3); Xv=rng.uniform(-b,b,size=(n,d))
-# Xavier REEL du bras A sur les memes noeuds
+# REAL Xavier of arm A on the same nodes
 A=torch.load(f"{_CAGNN_ROOT}/runs/reimport/TxGNN_1_pregenerated_test/finetune/node_embs.pt",map_location="cpu",weights_only=True)["gene/protein"].detach().double().numpy()
 import sys; sys.path.insert(0,str(_Path(__file__).resolve().parents[2] / "src"))
 import pandas as pd
@@ -42,8 +42,8 @@ def highcos(M,name,ths=(0.9,0.5,0.3)):
         for t in ths: cnt[t]+=int((C>t).sum())
     tot=len(Mt)*(len(Mt)-1)
     print(f"[{name}] paires non ordonnees cos>seuil sur {tot//2} : "+", ".join(f"{t}: {cnt[t]//2}" for t in ths))
-for nm,M in (("ProtScape mean.npy",X),("Xavier tire (meme std)",Xv),("Xavier reel bras A",Xa)):
+for nm,M in (("ProtScape mean.npy",X),("Xavier drawn (same std)",Xv),("Xavier real arm A",Xa)):
     cosstats(M,nm); spectrum(M,nm); highcos(M,nm)
 # moyenne globale : le vecteur moyen domine-t-il ?
-mu=X.mean(0); print("ProtScape : norme du vecteur moyen / norme moyenne des lignes =",np.linalg.norm(mu)/np.linalg.norm(X,axis=1).mean())
+mu=X.mean(0); print("ProtScape: norm of the mean vector / mean norm of the rows =",np.linalg.norm(mu)/np.linalg.norm(X,axis=1).mean())
 print("Xavier tire : idem =",np.linalg.norm(Xv.mean(0))/np.linalg.norm(Xv,axis=1).mean())

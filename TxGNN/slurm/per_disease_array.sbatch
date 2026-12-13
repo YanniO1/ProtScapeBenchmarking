@@ -1,11 +1,11 @@
 #!/bin/bash
-# ABMIL « par maladie » : les 5 graines en tableau (une tache = une graine).
-# Par defaut Parkinson / 1536-d ; pour une autre maladie ou la source 100-d :
+# Per-disease ABMIL: the 5 seeds as an array (one task = one seed).
+# By default Parkinson / 1536-d; for another disease or the 100-d source:
 #   sbatch --export=ALL,DISEASE=33577 ProtScapeBenchmarking/TxGNN/slurm/per_disease_array.sbatch
 #   sbatch --export=ALL,SOURCE=100    ProtScapeBenchmarking/TxGNN/slurm/per_disease_array.sbatch
-# Ordre conseille : sbatch per_disease_prepare.sbatch, puis sbatch --dependency=afterok:<id_prepare> per_disease_array.sbatch
-# Cout estime (NON MESURE) : voir per_disease_seed.sbatch, x5 -> ~2,5-5 GPU-h pour une maladie ; les 5 maladies secondaires
-# (positifs 63-94, listes equilibrees plus grandes mais memes plis) : meme ordre de grandeur chacune.
+# Recommended order: sbatch per_disease_prepare.sbatch, then sbatch --dependency=afterok:<prepare_id> per_disease_array.sbatch
+# Estimated cost (NOT MEASURED): see per_disease_seed.sbatch, x5 -> ~2.5-5 GPU-h for one disease; the 5 secondary diseases
+# (63-94 positives, larger balanced lists but the same folds): same order of magnitude each.
 #SBATCH --job-name=cagnn-pd-arr
 #SBATCH --account=cs-433
 #SBATCH --partition=l40s
@@ -16,7 +16,7 @@
 #SBATCH --array=1-5%4
 #SBATCH --output=per_disease/arr_%x_%A_%a.log
 
-# Racine du travail : CAGNN_ROOT, sinon le dossier depuis lequel on soumet (cd $CAGNN_ROOT && sbatch ...).
+# Working root: CAGNN_ROOT, otherwise the folder you submit from (cd $CAGNN_ROOT && sbatch ...).
 CAGNN="${CAGNN_ROOT:-$SLURM_SUBMIT_DIR}"
 BASE="${CAGNN_BASE:-$(dirname "$CAGNN")}"
 REPO="${REPO_DIR:-$CAGNN/ProtScapeBenchmarking}"

@@ -1,15 +1,15 @@
-"""Essai de fumee CPU du chemin complet d'un bras (B, C ou D) sur le VRAI modele : quelques pas, aucun job.
+"""CPU smoke test of the full path of an arm (B, C or D) on the REAL model: a few steps, no job.
 
-POURQUOI CE SCRIPT : les tests unitaires utilisent un faux modele ; le premier vrai passage de l'injection
-et du branchement de l'attention sur le ``HeteroRGCN`` ne doit pas se faire pendant un run de 1 h 14.
-Il charge le vrai ``kg1`` et le vrai ``TxGNN``, appelle ``train.main`` tel quel, mais :
+WHY THIS SCRIPT: the unit tests use a fake model; the first real pass of the injection
+and of the attention wiring on the ``HeteroRGCN`` must not happen during a 1 h 14 run.
+It loads the real ``kg1`` and the real ``TxGNN``, calls ``train.main`` as is, but:
 
-* le DataLoader du pre-entrainement est limite a ``--pretrain-steps`` pas (1 epoque) ;
-* ``finetune`` est force a 1 epoque (un pas plein-graphe + une validation) ;
-* ``torch.optim.AdamW`` est enveloppe pour retrouver l'optimiseur du finetune.
+* the pretraining DataLoader is limited to ``--pretrain-steps`` steps (1 epoch);
+* ``finetune`` is forced to 1 epoch (one full-graph step + one validation);
+* ``torch.optim.AdamW`` is wrapped to retrieve the finetune optimizer.
 
-Il ecrit un JSON de verifications (``--report``) que ``scripts/smoke_compare.py`` croise entre bras.
-Rien ici ne s'execute en production : ``train.py`` reste inchange.
+It writes a JSON of checks (``--report``) that ``scripts/smoke_compare.py`` cross-checks between arms.
+Nothing here runs in production: ``train.py`` stays unchanged.
 """
 from __future__ import annotations
 
@@ -90,7 +90,7 @@ def main() -> None:
 
     # 4. TxGNN reel : pretrain/finetune a 1 epoque, avec verifications autour
     sys.path.insert(0, f"{_CAGNN_ROOT}/CellAwareGNN")
-    from txgnn import TxGNN as TxCls  # ``txgnn.TxGNN`` est la classe, pas le module (reexport dans __init__)
+    from txgnn import TxGNN as TxCls  # ``txgnn.TxGNN`` is the class, not the module (re-export in __init__)
     real_pre, real_fine = TxCls.pretrain, TxCls.finetune
 
     def pretrain(self, *args, **kw):
@@ -111,12 +111,12 @@ def main() -> None:
         if ab is not None and opt is not None:
             ids = {id(p) for g in opt.param_groups for p in g["params"]}
             rep["abmil_params_total"] = sum(p.numel() for p in ab.parameters())
-            # ``attach`` enregistre l'attention sur model.model : on regarde les parametres de CE module
+            # ``attach`` registers the attention on model.model: we look at the parameters of THAT module
             inj = getattr(self.model, "injector", None)
             mine = list(inj.parameters()) if inj is not None else []
             rep["attention_registered_on_model"] = bool(mine) and sum(p.numel() for p in mine) == rep["abmil_params_total"]
             rep["attention_in_finetune_optimizer"] = bool(mine) and all(id(p) in ids for p in mine)
-            # ``ab`` est le meme objet que ``model.injector.abmil`` : ses poids ont-ils bouge apres 1 pas ?
+            # ``ab`` is the same object as ``model.injector.abmil``: did its weights move after 1 step?
             rep["attention_weights_changed"] = any(not torch.equal(before[k], v) for k, v in ab.state_dict().items())
             inp = state["G"].nodes[NTYPE].data["inp"]
             rep["uncovered_equal_base_after_finetune"] = bool(torch.equal(inp[~state["cov"]], state["base"][~state["cov"]]))
@@ -134,7 +134,7 @@ def main() -> None:
     try:
         train.main(argv)
         rep["completed"] = True
-    except BaseException as e:  # noqa: BLE001 - on veut le rapport meme en cas d'echec
+    except BaseException as e:  # noqa: BLE001 - we want the report even in case of failure
         import traceback
         rep["completed"] = False
         rep["errors"].append(traceback.format_exc())

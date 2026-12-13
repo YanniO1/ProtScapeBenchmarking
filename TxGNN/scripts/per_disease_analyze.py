@@ -1,9 +1,9 @@
 #!/usr/bin/env python
-"""Analyse des ``oof_*.npz`` : tableau par variante et contrastes appaires avec bootstrap sur les medicaments positifs.
+"""Analysis of the ``oof_*.npz``: table per variant and paired contrasts with a bootstrap over the positive drugs.
 
-La regle (seuil 0,03, IC 95 % bootstrap excluant 0, contrastes primaires a-c et a-b) est ECRITE dans
-``docs/per-disease-abmil.md`` AVANT tout run ; ce script ne fait que l'appliquer, sans parametre a regler.
-CPU uniquement. Usage : python -I scripts/per_disease_analyze.py --disease parkinson --source 1536
+The rule (threshold 0.03, bootstrap 95 % CI excluding 0, primary contrasts a-c and a-b) is WRITTEN in
+``docs/per-disease-abmil.md`` BEFORE any run; this script only applies it, with no parameter to tune.
+CPU only. Usage: python -I scripts/per_disease_analyze.py --disease parkinson --source 1536
 """
 
 import argparse
@@ -36,7 +36,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     files = sorted(glob.glob(os.path.join(a.dir, "oof_%s_%s_seed*.npz" % (a.disease, a.source))))
     if not files:
-        print("aucun fichier oof pour", a.disease, a.source)
+        print("no oof file for", a.disease, a.source)
         return 1
     records, per = [], {}
     for f in files:
@@ -55,9 +55,9 @@ def main(argv=None):
                 per.setdefault(v, []).append(m)
             for d in draws:
                 records.append({"pos": te[y[te] == 1], "neg": d, "scores": {v: np.nan_to_num(sc[v], nan=0.0) for v in variants}})
-    print("fichiers : %d graines ; listes (graine, pli, tirage) : %d" % (len(files), len(records)))
+    print("files: %d seeds; lists (seed, fold, draw): %d" % (len(files), len(records)))
     cols = ("bal_auprc", "full_auprc", "full_auroc", "ap10", "recall10", "bal_chance")
-    print("%-18s %10s %10s %10s %8s %8s %8s %9s   (hasard : bal_chance pour la liste equilibree ; prevalence pour le pool)" % (("variante", "bal_auprc", "full_auprc", "auroc", "ap10", "recall10", "prevalence", "bal_chance")))
+    print("%-18s %10s %10s %10s %8s %8s %8s %9s   (chance: bal_chance for the balanced list; prevalence for the pool)" % (("variant", "bal_auprc", "full_auprc", "auroc", "ap10", "recall10", "prevalence", "bal_chance")))
     rows = []
     for v, ms in per.items():
         mv = {c: float(np.nanmean([m[c] for m in ms if c in m])) for c in cols}

@@ -1,13 +1,13 @@
-"""Tests de ``eval/log_parser.py``.
+"""Tests of ``eval/log_parser.py``.
 
-Les contrôles sur les vrais logs sont ceux fixés par le projet : le
-témoin doit donner 0,7771, le correctif 0,7822, le réimport 0,7976 (valeurs de
-docs/00-contexte.md §3.4 et §4.2, recopiées ici sans être recalculées). Les
-logs de ``results/logs/`` font foi ; si le dossier est absent, ces tests sont
-ignorés plutôt que de passer à vide.
+The checks on the real logs are those set by the project: the control must give
+0.7771, the patch 0.7822, the re-import 0.7976 (values of
+docs/00-contexte.md §3.4 and §4.2, copied here without recomputation). The logs
+in ``results/logs/`` are authoritative; if the folder is absent, these tests are
+skipped rather than passing on nothing.
 
-Écrit avec ``unittest`` (stdlib) : l'environnement de base n'a pas pytest, et
-pytest collecte aussi ces tests.
+Written with ``unittest`` (stdlib): the base environment has no pytest, and
+pytest collects these tests too.
 """
 
 import sys
@@ -57,9 +57,9 @@ class RealLogs(unittest.TestCase):
         self.assertAlmostEqual(v, 0.7823, places=4)
 
     def test_macro_is_mean_of_six_relations(self):
-        # §4.7 : la macro imprimee est la moyenne non ponderee des six
-        # relations. On le verifie sur les nombres lus, sans les recalculer
-        # dans le parseur.
+        # §4.7: the printed macro is the unweighted mean of the six
+        # relations. This is checked on the numbers read, without recomputing
+        # them in the parser.
         for name in ("base_5236879.log", "exclrev_5241984.log", "reimport_5243225.log"):
             r = self.rows[name]
             vals = [float(r[lp._col("test_auprc", rel)]) for rel in lp.RELATIONS]
@@ -86,14 +86,14 @@ class RealLogs(unittest.TestCase):
             self.assertTrue(r["cancelled_at"], name)
 
     def test_simultaneous_cancellations_are_hypothesis_only(self):
-        # Deux logs annules a la meme seconde : note d'hypothese. Le troisieme
-        # (nopre_5238621, annule plus tard) ne doit PAS etre rapproche.
+        # Two logs cancelled in the same second: hypothesis note. The third
+        # (nopre_5238621, cancelled later) must NOT be grouped.
         for name in ("frac05_5238167.log", "frac05_5238248.log"):
             note = self.rows[name]["note"]
-            self.assertIn("HYPOTHESE NON VERIFIEE", note, name)
+            self.assertIn("UNVERIFIED HYPOTHESIS", note, name)
             self.assertIn("5238167", note)
             self.assertIn("5238248", note)
-        self.assertNotIn("HYPOTHESE", self.rows["nopre_5238621.log"]["note"])
+        self.assertNotIn("HYPOTHESIS", self.rows["nopre_5238621.log"]["note"])
 
     def test_timing_log_is_not_a_result(self):
         r = self.rows["timing.log"]
@@ -102,9 +102,9 @@ class RealLogs(unittest.TestCase):
 
     def test_nopre_duplicates_flagged_and_kept(self):
         a, b = self.rows["nopre_5238166.log"], self.rows["nopre_5238247.log"]
-        self.assertIn("doublon", a["note"])
-        self.assertIn("doublon", b["note"])
-        self.assertNotIn("doublon", self.rows["frac05_5238622.log"]["note"])
+        self.assertIn("duplicate", a["note"])
+        self.assertIn("duplicate", b["note"])
+        self.assertNotIn("duplicate", self.rows["frac05_5238622.log"]["note"])
 
 
 class Synthetic(unittest.TestCase):
@@ -130,8 +130,8 @@ class Synthetic(unittest.TestCase):
 
     def test_timeout(self):
         r = self._parse("slurmstepd: error: *** JOB 1 ON n1 CANCELLED AT 2026-01-01T00:00:00 DUE TO TIME LIMIT ***\n")
-        # Le message de limite de temps contient aussi CANCELLED : il doit
-        # tout de meme etre classe en timeout, pas en annulation.
+        # The time limit message also contains CANCELLED: it must still be
+        # classified as timeout, not as cancellation.
         self.assertEqual(r["status"], "timeout")
 
 

@@ -1,19 +1,19 @@
 #!/bin/bash
-# Construit les features ProtScape (src/protscape_cagnn/features/build.py) sur le vrai
-# protein_embeddings.pt de 6,9 Go. JOB SANS GPU.
+# Builds the ProtScape features (src/protscape_cagnn/features/build.py) from the real
+# 6.9 GB protein_embeddings.pt. JOB WITHOUT GPU.
 #
-# Partition : sinfo ne montre que des partitions GPU (l40s, h100, mig12gb, mig24gb), pas de
-# partition CPU dediee. On demande donc l40s SANS --gres : aucun GPU n'est reserve. A confirmer.
+# Partition: sinfo only shows GPU partitions (l40s, h100, mig12gb, mig24gb), no dedicated
+# CPU partition. We therefore ask for l40s WITHOUT --gres: no GPU is reserved. To be confirmed.
 #
-# Ressources, et pourquoi :
-#  --mem=16G : torch.load(mmap=True) ne charge pas les 6,9 Go ; les pages lues comptent dans le
-#    cgroup mais sont recuperables. Pic de RAM attendu : projected + instances (2 x N x 100 x 4 o)
-#    + reduceat en float64 (N x 100 x 8 o) + les listes de noms. Avec N ~ 1,12 M (fichier de
-#    6,89 Go / 6 144 o par vecteur float32, dtype non verifie) : ~2,5 Go. Avec N ~ 3,06 M (chiffre
-#    implicite du §7.2) : ~6 Go. 16 Go laisse plus de deux fois la marge du cas pessimiste.
-#  --cpus-per-task=4 : un seul processus ; seul le produit matriciel (BLAS) profite des coeurs.
-#  --time=01:00:00 : lecture sequentielle de 6,9 Go + 207 produits matriciels + boucles courtes ;
-#    quelques minutes attendues, non mesurees. Marge large, a ajuster apres le premier passage.
+# Resources, and why:
+#  --mem=16G : torch.load(mmap=True) does not load the 6.9 GB; the pages read count in the
+#    cgroup but are reclaimable. Expected RAM peak: projected + instances (2 x N x 100 x 4 B)
+#    + reduceat in float64 (N x 100 x 8 B) + the name lists. With N ~ 1.12 M (6.89 GB file
+#    / 6,144 B per float32 vector, dtype not checked): ~2.5 GB. With N ~ 3.06 M (figure
+#    implied by §7.2): ~6 GB. 16 GB leaves more than twice the margin of the pessimistic case.
+#  --cpus-per-task=4 : a single process; only the matrix product (BLAS) benefits from the cores.
+#  --time=01:00:00 : sequential read of 6.9 GB + 207 matrix products + short loops;
+#    a few minutes expected, not measured. Wide margin, to adjust after the first run.
 #SBATCH --job-name=cagnn-features
 #SBATCH --account=cs-433
 #SBATCH --partition=l40s
@@ -23,7 +23,7 @@
 #SBATCH --time=01:00:00
 #SBATCH --output=logs/features_%j.log
 
-# Racine du travail : CAGNN_ROOT, sinon le dossier depuis lequel on soumet (cd $CAGNN_ROOT && sbatch ...).
+# Working root: CAGNN_ROOT, otherwise the folder you submit from (cd $CAGNN_ROOT && sbatch ...).
 CAGNN="${CAGNN_ROOT:-$SLURM_SUBMIT_DIR}"
 BASE="${CAGNN_BASE:-$(dirname "$CAGNN")}"
 REPO="${REPO_DIR:-$CAGNN/ProtScapeBenchmarking}"
@@ -38,9 +38,9 @@ PROJECT=$REPO/common
 EMB=$BASE/Protscape_release_final/embeddings/s2gae_att_k1_fixed_do04_uni5e6_paper_20260510/protein_embeddings.pt
 OUT=$CAGNN/features
 
-# -I obligatoire : le .pt vient d'une release tierce (un pickle est du code executable) ; le
-# script ajoute lui-meme src/ au chemin d'import, et seulement lui. Lance depuis un dossier
-# exterieur a l'arborescence des donnees.
+# -I is mandatory: the .pt comes from a third-party release (a pickle is executable code); the
+# script adds src/ to the import path itself, and only that. Run from a folder
+# outside the data tree.
 cd $CAGNN
 python -I -u "$PROJECT/src/protscape_cagnn/features/build.py" --emb "$EMB" --out "$OUT"
 

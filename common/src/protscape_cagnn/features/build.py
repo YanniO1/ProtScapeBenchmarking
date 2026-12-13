@@ -1,29 +1,29 @@
-"""Construit les features ProtScape pour l'injection dans TxGNN/CellAwareGNN.
+"""Builds the ProtScape features for injection into TxGNN/CellAwareGNN.
 
-Remplace ``TxGNN/legacy/cluster/build_features.py`` (jamais execute) en corrigeant
-ses divergences avec docs/00-contexte.md §7.5 (voir ``projection.py``) :
+Replaces ``TxGNN/legacy/cluster/build_features.py`` (never run), fixing its
+divergences from docs/00-contexte.md §7.5 (see ``projection.py``):
 
-* UNE transformation (projection, centrage, echelle) pour les instances ET la
-  moyenne ; la moyenne est derivee des instances transformees, donc les bras C
-  et D sont dans le meme repere ;
-* controles explicites qui font echouer le script : 207 contextes de 1 536
-  dimensions, ``len(names[cid]) == emb[cid].shape[0]``, aucun gene en double
-  dans un contexte, 14 782 genes ;
-* en plus des six sorties du §7.5 : ``ctx_names.txt`` (nom de chaque indice de
-  ``ctx_index``, sans quoi ce dernier est illisible), ``shift.npy`` et
-  ``transform.json`` (echelle, graine, cible), pour reproduire et auditer.
+* ONE transformation (projection, centring, scale) for the instances AND the
+  mean; the mean is derived from the transformed instances, so arms C and D
+  share the same reference frame;
+* explicit checks that make the script fail: 207 contexts of 1,536 dimensions,
+  ``len(names[cid]) == emb[cid].shape[0]``, no duplicate gene within a
+  context, 14,782 genes;
+* in addition to the six outputs of §7.5: ``ctx_names.txt`` (name of each index
+  of ``ctx_index``, without which it is unreadable), ``shift.npy`` and
+  ``transform.json`` (scale, seed, target), to reproduce and audit.
 
-Commande (``-I`` obligatoire :
-le fichier ``.pt`` vient d'une release tierce, un pickle est du code executable,
-et l'isolement evite qu'un module plante dans le dossier courant soit importe) ::
+Command (``-I`` is mandatory:
+the ``.pt`` file comes from a third-party release, a pickle is executable code,
+and isolation prevents a module planted in the current folder from being imported) ::
 
     python -I src/protscape_cagnn/features/build.py \\
       --emb $CAGNN_BASE/Protscape_release_final/embeddings/s2gae_att_k1_fixed_do04_uni5e6_paper_20260510/protein_embeddings.pt \\
       --out $CAGNN_ROOT/features
 
-Sorties attendues : ``genes 14782``, ``mean (14782, 100)``, ecart-type de la
-moyenne egal a la cible (0,008486 pour ``gene/protein``), moyennes par colonne
-nulles.
+Expected outputs: ``genes 14782``, ``mean (14782, 100)``, standard deviation of
+the mean equal to the target (0.008486 for ``gene/protein``), zero column
+means.
 """
 
 from __future__ import annotations
@@ -41,7 +41,7 @@ from pathlib import Path as _Path
 _CAGNN_ROOT = _os.environ.get('CAGNN_ROOT') or str(_Path(__file__).resolve().parents[5])
 _BASE = _os.environ.get('CAGNN_BASE') or _os.path.dirname(_CAGNN_ROOT)
 
-if __package__ in (None, ""):  # lancement direct sous ``python -I`` : -I retire le chemin du script
+if __package__ in (None, ""):  # direct launch under ``python -I``: -I removes the script's path
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
     from protscape_cagnn.features.bags import (Expect, FeatureBuildError, bag_means,  # type: ignore
                                                build_index, resolve_key, validate_inputs)
@@ -51,11 +51,11 @@ else:
     from .bags import Expect, FeatureBuildError, bag_means, build_index, resolve_key, validate_inputs
     from .projection import fit_transform, make_projection, xavier_target_std
 
-#: Tolerances des post-conditions. Relative 1e-4 sur l'ecart-type : la moyenne est
-#: stockee en float32 (erreur de l'ordre de 1e-7 en relatif par valeur) ; 1e-4 laisse
-#: une marge honnete sans masquer une vraie erreur de repere (qui se chiffre en %).
+#: Tolerances of the post-conditions. Relative 1e-4 on the standard deviation: the mean is
+#: stored in float32 (relative error of the order of 1e-7 per value); 1e-4 leaves an
+#: honest margin without hiding a real reference-frame error (which is counted in %).
 STD_RTOL = 1e-4
-#: Moyennes par colonne : 1e-6 en absolu, soit ~1e-4 de l'ecart-type cible (8,5e-3).
+#: Column means: 1e-6 absolute, i.e. ~1e-4 of the target standard deviation (8.5e-3).
 COLMEAN_ATOL = 1e-6
 
 
@@ -70,15 +70,15 @@ class FeatureSet:
     shift: np.ndarray         # float32 (dim,)
     scale: float
     target_std: float
-    ctx_names: List[str]      # TOUJOURS du texte, meme si cell_ids est entier (voir build_feature_set)
+    ctx_names: List[str]      # ALWAYS text, even if cell_ids holds integers (see build_feature_set)
     seed: int
     n_nodes: int
 
     def save(self, out: str) -> None:
-        """Ecrit les sorties du §7.5 plus ``ctx_names.txt``, ``shift.npy``, ``transform.json``."""
-        # Tout le texte est prepare AVANT d'ecrire quoi que ce soit : un premier lancement reel
-        # a plante a l'ecriture de ctx_names.txt (entiers) et laisse un dossier a moitie ecrit
-        # (genes.txt et un ctx_names.txt vide). Une erreur de typage doit echouer ici, sans trace.
+        """Writes the outputs of §7.5 plus ``ctx_names.txt``, ``shift.npy``, ``transform.json``."""
+        # All text is prepared BEFORE writing anything: a first real launch crashed
+        # while writing ctx_names.txt (integers) and left a half-written folder
+        # (genes.txt and an empty ctx_names.txt). A typing error must fail here, leaving nothing.
         genes_txt = "\n".join(str(g) for g in self.genes) + "\n"
         ctx_txt = "\n".join(str(c) for c in self.ctx_names) + "\n"
         meta = {"scale": float(self.scale), "target_std": float(self.target_std), "seed": int(self.seed),
@@ -101,7 +101,7 @@ class FeatureSet:
 
 
 def _as_float32(x) -> np.ndarray:
-    """Tenseur torch (mmap) ou ndarray -> ndarray float32, sans importer torch ici."""
+    """torch tensor (mmap) or ndarray -> float32 ndarray, without importing torch here."""
     if hasattr(x, "float") and hasattr(x, "numpy"):
         return x.float().numpy()
     return np.asarray(x, dtype=np.float32)
@@ -110,16 +110,16 @@ def _as_float32(x) -> np.ndarray:
 def build_feature_set(embeddings: Mapping[object, object], names: Mapping[object, Sequence[str]],
                       cell_ids: Sequence[object], dim: int = 100, n_nodes: int = 27671, seed: int = 0,
                       expect: Expect = Expect(), verbose: bool = False) -> FeatureSet:
-    """Fonction pure : embeddings par contexte -> features projetees, centrees, mises a l'echelle.
+    """Pure function: per-context embeddings -> projected, centred, scaled features.
 
-    Pourquoi une fonction separee de ``main`` : elle se teste sur de petits
-    tenseurs synthetiques, sans les 6,9 Go ni torch.
+    Why a function separate from ``main``: it can be tested on small synthetic
+    tensors, without the 6.9 GB or torch.
     """
     cell_ids = list(cell_ids)
-    # Identifiants de contexte : ENTIERS dans la release, pas du texte. Ils servent de cles de
-    # recherche tels quels (resolve_key essaie aussi la forme texte), et sont convertis en texte
-    # UNE fois, ici, pour tout ce qui s'ecrit (ctx_names.txt). ctx_index, lui, est un indice de
-    # POSITION dans cell_ids : il ne depend pas du type des noms.
+    # Context identifiers: INTEGERS in the release, not text. They are used as lookup
+    # keys as they are (resolve_key also tries the text form), and are converted to text
+    # ONCE, here, for everything that gets written (ctx_names.txt). ctx_index is an index of
+    # POSITION in cell_ids: it does not depend on the type of the names.
     ctx_names = [str(c) for c in cell_ids]
     emb_by = {c: resolve_key(embeddings, c, "embeddings") for c in cell_ids}
     names = {c: resolve_key(names, c, "protein_names") for c in cell_ids}
@@ -133,7 +133,7 @@ def build_feature_set(embeddings: Mapping[object, object], names: Mapping[object
     lens = [len(names[c]) for c in cell_ids]
     rows = np.concatenate([[0], np.cumsum(lens)])
     projected = np.empty((int(rows[-1]), dim), dtype=np.float32)
-    for ci, cid in enumerate(cell_ids):  # un contexte a la fois : le .pt est lu en mmap
+    for ci, cid in enumerate(cell_ids):  # one context at a time: the .pt is read by mmap
         projected[rows[ci]:rows[ci + 1]] = _as_float32(emb_by[cid]) @ proj
         if verbose and ci % 50 == 0:
             print("  contexte %d/%d" % (ci, len(cell_ids)), flush=True)
@@ -164,12 +164,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--n-nodes", type=int, default=27671,
                     help="nombre de noeuds gene/protein de PrimeKG (echelle de Xavier)")
     ap.add_argument("--seed", type=int, default=0,
-                    help="graine de la projection : fixe, partagee par tous les bras et toutes les graines")
+                    help="projection seed: fixed, shared by all arms and all seeds")
     args = ap.parse_args(argv)
 
-    import torch  # import tardif : le reste du module n'en a pas besoin
+    import torch  # late import: the rest of the module does not need it
 
-    # weights_only=True : un pickle est du code executable ; mmap=True : pas de 6,9 Go en RAM.
+    # weights_only=True: a pickle is executable code; mmap=True: no 6.9 GB in RAM.
     blob = torch.load(args.emb, map_location="cpu", weights_only=True, mmap=True)
     cell_ids = list(blob["cell_ids"])
     print("contextes : %d" % len(cell_ids))

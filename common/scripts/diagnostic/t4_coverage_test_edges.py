@@ -33,10 +33,10 @@ for rel_set,name in ((None,"toutes drug-disease"),(["indication"],"indication"),
     drugs=np.where(sub.source_node_type=="drug",sub.source_node_id,sub.target_node_id); dis=np.where(sub.source_node_type=="disease",sub.source_node_id,sub.target_node_id)
     stats(idn(pd.Series(drugs)),dp,"medicaments"); stats(idn(pd.Series(dis)),sp,"maladies")
     td,cd,_=stats(idn(pd.Series(drugs)),dp,"") if False else (None,None,None)
-    # aretes dont les DEUX extremites ont un voisin couvert
+    # edges whose BOTH ends have a covered neighbour
     gd=dp.groupby("n").g.apply(set); gs=sp.groupby("n").g.apply(set)
     dc=np.array([len(gd.get(n,set())&cov)>0 for n in idn(pd.Series(drugs))]); sc=np.array([len(gs.get(n,set())&cov)>0 for n in idn(pd.Series(dis))])
-    print(f"aretes : med. couvert {dc.mean():.4f} | maladie couverte {sc.mean():.4f} | les DEUX {np.mean(dc&sc):.4f} | aucun {np.mean(~dc&~sc):.4f}")
-# reference: couverture des voisins sur TOUTES les aretes du KG
+    print(f"edges: drug covered {dc.mean():.4f} | disease covered {sc.mean():.4f} | BOTH {np.mean(dc&sc):.4f} | neither {np.mean(~dc&~sc):.4f}")
+# reference: coverage of neighbours over ALL KG edges
 for rel,col in (("drug_protein","y_idx"),("disease_protein","x_idx")):
-    s=df[df.relation==rel][col].astype(float).astype(int); print(f"\nreference {rel}: part des aretes dont la proteine est couverte = {s.isin(cov).mean():.4f} (couverture globale {len(cov)/27610:.4f})")
+    s=df[df.relation==rel][col].astype(float).astype(int); print(f"\nreference {rel}: share of edges whose protein is covered = {s.isin(cov).mean():.4f} (global coverage {len(cov)/27610:.4f})")

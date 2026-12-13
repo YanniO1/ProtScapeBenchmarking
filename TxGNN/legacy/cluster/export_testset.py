@@ -1,9 +1,9 @@
-"""Exporte le jeu de test du bras temoin au format node_id.
+"""Exports the test set of the control arm in node_id format.
 
-export_test_set_by_nodeid existe dans txgnn/utils.py mais aucun script du
-depot ne l'appelle. Le decoupage disease_stratified graine 1 test_size 0.3
-existe deja sur disque : prepare_split le recharge, donc le jeu de test
-exporte est exactement celui du run temoin.
+export_test_set_by_nodeid exists in txgnn/utils.py but no script of the
+repository calls it. The disease_stratified split, seed 1, test_size 0.3,
+already exists on disk: prepare_split reloads it, so the exported test set
+is exactly the one of the control run.
 """
 
 import argparse

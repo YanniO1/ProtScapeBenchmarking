@@ -1,15 +1,15 @@
 #!/usr/bin/env python
-"""ABMIL par maladie : cinq variantes, validation croisee groupee repetee, UNE graine par appel (NON EXECUTE SUR GPU).
+"""Per-disease ABMIL: five variants, repeated grouped cross-validation, ONE seed per call (NOT RUN ON GPU).
 
-Variantes (memes plis, memes graines) :
-  a_abmil_real     ABMIL sur les vecteurs reels          b_mean_real      moyenne, meme classifieur
-  c_abmil_permuted ABMIL, vecteurs permutes entre genes  d_abmil_random   ABMIL, un vecteur aleatoire fixe par gene
-  e_popularity     regression logistique (nb d'indications d'AUTRES maladies, nb de cibles), sans embeddings
+Variants (same folds, same seeds):
+  a_abmil_real     ABMIL on the real vectors             b_mean_real      mean, same classifier
+  c_abmil_permuted ABMIL, vectors permuted between genes  d_abmil_random   ABMIL, one fixed random vector per gene
+  e_popularity     logistic regression (number of indications for OTHER diseases, number of targets), no embeddings
 
-Sorties dans ``--out-dir`` (un fichier par maladie, source et graine) :
-  oof_<maladie>_<source>_seed<s>.npz   score hors-pli de chaque variante pour chaque candidat + pli + etiquettes
-  folds_<maladie>_<source>_seed<s>.csv metriques par pli et par variante (primaire : bal_auprc)
-Lecture seule sur kg1/ et sur le cache. Analyse : ``scripts/per_disease_analyze.py``.
+Outputs in ``--out-dir`` (one file per disease, source and seed):
+  oof_<disease>_<source>_seed<s>.npz   out-of-fold score of each variant for each candidate + fold + labels
+  folds_<disease>_<source>_seed<s>.csv metrics per fold and per variant (primary: bal_auprc)
+Read-only on kg1/ and on the cache. Analysis: ``scripts/per_disease_analyze.py``.
 """
 
 import argparse
@@ -56,7 +56,7 @@ def load_task(cache: str, source: str, disease: str):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--disease", default="parkinson", help="'parkinson' ou un node_index de maladie")
+    ap.add_argument("--disease", default="parkinson", help="'parkinson' or a disease node_index")
     ap.add_argument("--seed", type=int, required=True, help="graine de validation croisee (1..5)")
     ap.add_argument("--source", choices=["1536", "100"], default="1536")
     ap.add_argument("--variants", default=",".join(VARIANTS))
@@ -74,7 +74,7 @@ def main(argv=None):
     groups = F.signatures(table.targets)
     n_other = L.n_ind_other(kg, table, dis)
     ntc = np.asarray([len(t) for t in table.targets])
-    print("maladie %d (%s) : %d candidats, %d positifs, %d groupes de signature (%d medicaments partagent une signature)"
+    print("disease %d (%s): %d candidates, %d positives, %d signature groups (%d drugs share a signature)"
           % (dis, kg.names[dis], len(y), y.sum(), len(set(groups)), len(y) - len(set(groups))), flush=True)
     store = store_raw.standardize()
     cfg = T.TrainConfig(max_epochs=a.max_epochs)
@@ -100,7 +100,7 @@ def main(argv=None):
         fold_of[te] = k
         if only and k not in only:
             continue
-        assert not set(groups[tr]) & set(groups[te]), "fuite : une signature est dans deux plis"
+        assert not set(groups[tr]) & set(groups[te]), "leak: a signature is in two folds"
         fit, val = F.inner_split(tr, y, groups, a.seed * 100 + k)
         neg_te = te[y[te] == 0]
         draws = EM.balanced_negatives(te[y[te] == 1], neg_te, a.seed, k, N_DRAWS, NEG_SEED)

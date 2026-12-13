@@ -32,7 +32,7 @@
 #SBATCH --time=01:00:00
 #SBATCH --output=logs/score_pairs_%x_%j.log
 
-# Racine du travail : CAGNN_ROOT, sinon le dossier depuis lequel on soumet (cd $CAGNN_ROOT && sbatch ...).
+# Working root: CAGNN_ROOT, otherwise the folder you submit from (cd $CAGNN_ROOT && sbatch ...).
 CAGNN="${CAGNN_ROOT:-$SLURM_SUBMIT_DIR}"
 BASE="${CAGNN_BASE:-$(dirname "$CAGNN")}"
 REPO="${REPO_DIR:-$CAGNN/ProtScapeBenchmarking}"

@@ -1,7 +1,7 @@
 #!/bin/bash
-# Suite de tests complete (CPU, donnees synthetiques + les vraies couches de TxGNN pour test_h1).
-# Lancer depuis la racine du travail :  cd $CAGNN_ROOT && sbatch ProtScapeBenchmarking/common/slurm/tests.sbatch
-# Un job : sur le noeud de login la session est plafonnee a 8 Go et test_h1 / test_perdisease depassent la limite de temps.
+# Full test suite (CPU, synthetic data + the real TxGNN layers for test_h1).
+# Run from the working root:  cd $CAGNN_ROOT && sbatch ProtScapeBenchmarking/common/slurm/tests.sbatch
+# One job: on the login node the session is capped at 8 GB and test_h1 / test_perdisease exceed the time limit.
 #SBATCH --job-name=cagnn-tests
 #SBATCH --account=cs-433
 #SBATCH --partition=l40s
@@ -11,7 +11,7 @@
 #SBATCH --time=02:00:00
 #SBATCH --output=logs/tests_%j.log
 
-# Racine du travail : CAGNN_ROOT, sinon le dossier depuis lequel on soumet.
+# Working root: CAGNN_ROOT, otherwise the folder you submit from.
 CAGNN="${CAGNN_ROOT:-$SLURM_SUBMIT_DIR}"
 REPO="${REPO_DIR:-$CAGNN/ProtScapeBenchmarking}"
 

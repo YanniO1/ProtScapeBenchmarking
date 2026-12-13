@@ -1,13 +1,13 @@
 #!/bin/bash
-# Essai de fumee CPU des bras B, C, D sur le VRAI modele (scripts/smoke_cpu.py).
+# CPU smoke test of arms B, C, D on the REAL model (scripts/smoke_cpu.py).
 #
-# Pourquoi un job : sur le noeud de login, le cgroup de la session plafonne la memoire a 8 Go
-# (/sys/fs/cgroup/memory.max = 8589934592) ; un worker du DataLoader du pre-entrainement y a ete tue
-# ("killed by signal: Killed") apres l'injection. Le script tourne sur CPU (--device cpu), la GPU
-# eventuellement reservee (comme features.sbatch) n'est pas utilisee.
-#  --mem=48G : kg1 (4 M d'aretes) + graphe DGL + 4 workers forkes + 1 pas plein-graphe en CPU ; le pic n'est
-#    pas mesure (le run sur login est mort a 8 Go), 48 Go laisse de la marge. 24 Go suffisent en GPU (run_arm).
-#  --time=02:00:00 : 3 bras x (chargement + 3 pas + 1 pas plein-graphe + validation) ; non mesure.
+# Why a job: on the login node, the session cgroup caps memory at 8 GB
+# (/sys/fs/cgroup/memory.max = 8589934592); a pretraining DataLoader worker was killed there
+# ("killed by signal: Killed") after the injection. The script runs on CPU (--device cpu); the GPU
+# possibly reserved (as in features.sbatch) is not used.
+#  --mem=48G : kg1 (4 M edges) + DGL graph + 4 forked workers + 1 full-graph step on CPU; the peak is
+#    not measured (the run on login died at 8 GB), 48 GB leaves a margin. 24 GB suffice on GPU (run_arm).
+#  --time=02:00:00 : 3 arms x (loading + 3 steps + 1 full-graph step + validation); not measured.
 #SBATCH --job-name=cagnn-smoke-cpu
 #SBATCH --account=cs-433
 #SBATCH --partition=l40s
@@ -17,7 +17,7 @@
 #SBATCH --time=02:00:00
 #SBATCH --output=logs/smoke_cpu_%j.log
 
-# Racine du travail : CAGNN_ROOT, sinon le dossier depuis lequel on soumet (cd $CAGNN_ROOT && sbatch ...).
+# Working root: CAGNN_ROOT, otherwise the folder you submit from (cd $CAGNN_ROOT && sbatch ...).
 CAGNN="${CAGNN_ROOT:-$SLURM_SUBMIT_DIR}"
 BASE="${CAGNN_BASE:-$(dirname "$CAGNN")}"
 REPO="${REPO_DIR:-$CAGNN/ProtScapeBenchmarking}"

@@ -73,7 +73,7 @@ def main():
             st.stdev(test_k) if len(test_k) > 1 else 0.0,
         ))
 
-    hdr = (f"{'espace':<16}{'arêtes':>9}{'maladies':>10}"
+    hdr = (f"{'space':<16}{'edges':>9}{'diseases':>10}"
            f"{'ind/mal':>18}{'test':>8}{'test/mal':>18}")
     print(hdr)
     print("-" * len(hdr))
@@ -89,7 +89,7 @@ def main():
     for (sp, ne, nd, m, s, nt, tm, ts) in rows:
         gap = 100 * (nd - TARGET_DISEASES) / TARGET_DISEASES
         mark = "  <-- le plus proche" if sp == best[0] else ""
-        print(f"{sp:<16} {nd:>6,} maladies, écart {gap:+6.1f}%{mark}")
+        print(f"{sp:<16} {nd:>6,} diseases, gap {gap:+6.1f}%{mark}")
 
 
 if __name__ == "__main__":

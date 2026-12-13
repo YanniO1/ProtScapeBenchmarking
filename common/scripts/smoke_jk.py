@@ -1,12 +1,12 @@
-"""Essai de fumee GPU des bras J et K sur le VRAI modele (NON EXECUTE, NON TESTE : exige un GPU et plus de 8 Go).
+"""GPU smoke test of arms J and K on the REAL model (NOT RUN, NOT TESTED: requires a GPU and more than 8 GB).
 
-Appelle ``train.main`` tel quel, mais : pre-entrainement limite a ``--pretrain-steps`` pas (1 epoque), affinage limite a
-``--finetune-epochs`` epoques (la validation a lieu a l'epoque 0, puis le test final). Il ecrit un JSON de verifications
-et NE TOUCHE PAS aux noms reels ``runs/`` ni ``logs/`` : tout va sous ``--out-dir`` (par defaut $CAGNN_ROOT/smoke_jk).
+Calls ``train.main`` as is, but: pretraining limited to ``--pretrain-steps`` steps (1 epoch), finetuning limited to
+``--finetune-epochs`` epochs (validation happens at epoch 0, then the final test). It writes a JSON of checks
+and DOES NOT TOUCH the real ``runs/`` and ``logs/`` names: everything goes under ``--out-dir`` (default $CAGNN_ROOT/smoke_jk).
 
-Verifie, sur le vrai ``HeteroRGCN`` : P dans l'optimiseur de chaque phase ; gradient de P non nul avant chaque pas ;
-P modifie par chaque phase ; z inchange ; ``inp`` inchange (= Xavier de A) ; la copie ``best_model`` a son propre P ;
-``model.pt`` sauve contient ``layer2.h1_inject.P.weight`` et ``z`` et ils egalent ceux de ``best_model``.
+Checks, on the real ``HeteroRGCN``: P in the optimizer of each phase; non-zero gradient of P before each step;
+P modified by each phase; z unchanged; ``inp`` unchanged (= Xavier of A); the ``best_model`` copy has its own P;
+the saved ``model.pt`` contains ``layer2.h1_inject.P.weight`` and ``z`` and they equal those of ``best_model``.
 """
 from __future__ import annotations
 
@@ -113,7 +113,7 @@ def main() -> None:
     try:
         train.main(argv)
         rep["completed"] = True
-    except BaseException:  # noqa: BLE001 - le rapport doit exister meme en cas d'echec
+    except BaseException:  # noqa: BLE001 - the report must exist even in case of failure
         import traceback
         rep["completed"] = False
         rep["errors"].append(traceback.format_exc())

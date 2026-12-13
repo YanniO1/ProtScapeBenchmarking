@@ -18,21 +18,21 @@ pw=pd.DataFrame({"g":pw.x_idx.astype(float).astype(int),"p":pw.y_idx.astype(floa
 pw=pw[pw.g.isin(node2row)]
 members=pw.groupby("p").g.apply(list)
 members=members[(members.str.len()>=5)&(members.str.len()<=100)]
-print("voies PrimeKG avec 5-100 genes couverts:",len(members),"| aretes pathway_protein (genes couverts):",len(pw))
+print("PrimeKG pathways with 5-100 covered genes:",len(members),"| pathway_protein edges (covered genes):",len(pw))
 order=rng.permutation(len(members)); sample=set(); chosen=[]
 for o in order:
     if len(sample)>=2000: break
     chosen.append(members.index[o]); sample.update(members.iloc[o])
 sample=sorted(sample); print("echantillon:",len(sample),"genes via",len(chosen),"voies")
 pos_of={g:i for i,g in enumerate(sample)}
-# paires meme voie (dans l'echantillon, voies choisies)
+# same-pathway pairs (within the sample, chosen pathways)
 same=set()
 for p in chosen:
     m=[pos_of[g] for g in members[p] if g in pos_of]
     for a in range(len(m)):
         for b in range(a+1,len(m)): same.add((min(m[a],m[b]),max(m[a],m[b])))
 same=np.array(sorted(same)); print("paires meme voie distinctes:",len(same))
-# toutes les voies (meme non choisies) pour exclure du hasard
+# all pathways (even unchosen ones) to exclude from chance
 allsh=set(map(tuple,same.tolist()))
 for p,mem in pw.groupby("p").g:
     m=[pos_of[g] for g in mem if g in pos_of]
@@ -44,8 +44,8 @@ rand=[]
 while len(rand)<len(same):
     i,j=rng.integers(0,len(sample),2)
     if i!=j and (min(i,j),max(i,j)) not in allsh: rand.append((min(i,j),max(i,j)))
-rand=np.array(rand); print("paires tirees:",len(rand),"(meme nombre, ne partageant AUCUNE voie)")
-# (a) 1536 dim, moyenne par gene sur les instances de tous les contextes
+rand=np.array(rand); print("pairs drawn:",len(rand),"(same number, sharing NO pathway)")
+# (a) 1536 dim, per-gene mean over the instances of all contexts
 names=[genes[node2row[g]] for g in sample]; want={n:i for i,n in enumerate(names)}
 t=time.time(); blob=torch.load(EMB,map_location="cpu",weights_only=True,mmap=True)
 S1=np.zeros((len(sample),1536),np.float64); cnt=np.zeros(len(sample))
@@ -73,6 +73,6 @@ def auroc(M):
         i=rng.integers(0,n1,n1); j=rng.integers(0,n0,n0); x=np.r_[cp[i],cr[j]]; rr=rankdata(x); bs.append((rr[:n1].sum()-n1*(n1+1)/2)/(n1*n0))
     return a,np.percentile(bs,[2.5,97.5]),cp.mean(),cr.mean()
 print(f"\n{'representation':48s} AUROC [IC95 bootstrap]   cos moyen meme voie / hasard")
-for nm,M in (("(a) 1536 dim brut (moyenne par gene)",A1536),("(a) 1536 dim centre par colonne",Ac),
+for nm,M in (("(a) 1536 dim raw (per-gene mean)",A1536),("(a) 1536 dim column-centred",Ac),
              ("(a') 100 premieres composantes PCA de (a)",P100),("(b) mean.npy 100 dim (projection aleatoire)",B100),("(c) Xavier reel bras A 100 dim",Xav)):
     a,ci,cp,cr=auroc(M); print(f"{nm:48s} {a:.4f} [{ci[0]:.4f},{ci[1]:.4f}]   {cp:.4f} / {cr:.4f}")

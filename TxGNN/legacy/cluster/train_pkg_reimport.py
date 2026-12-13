@@ -1,12 +1,12 @@
-"""Copie de scripts/train_pkg.py, a une ligne pres : prepare_split passe par
-'pregenerated_test' et reimporte le jeu de test exporte, au lieu de le
-fabriquer par 'disease_stratified'.
+"""Copy of scripts/train_pkg.py, except for one line: prepare_split goes through
+'pregenerated_test' and re-imports the exported test set, instead of building it
+with 'disease_stratified'.
 
---test_size reste a 0.3 : prepare_split construit
-frac = [1 - validation_size - test_size, validation_size, test_size], et
-pregenerated_test_fold renormalise train/valid sur le reliquat. A 0.3 / 0.05
-cela donne 0.05 / 0.70 = 7,14 % du reliquat en validation, soit exactement
-la proportion appliquee par disease_stratified_fold dans le run temoin.
+--test_size stays at 0.3: prepare_split builds
+frac = [1 - validation_size - test_size, validation_size, test_size], and
+pregenerated_test_fold renormalises train/valid over the remainder. At 0.3 / 0.05
+that gives 0.05 / 0.70 = 7.14 % of the remainder as validation, which is exactly
+the proportion applied by disease_stratified_fold in the control run.
 """
 
 import argparse
@@ -59,7 +59,7 @@ def main():
         Path(finetune_path).mkdir(parents=True, exist_ok=True)
 
         data = TxData(data_folder_path=args.data_path)
-        # LA SEULE LIGNE QUI DIFFERE DE train_pkg.py
+        # THE ONLY LINE THAT DIFFERS FROM train_pkg.py
         data.prepare_split(split=split, seed=seed, no_kg=False,
                            test_size=args.test_size,
                            disease_eval_idx=args.test_set_path)

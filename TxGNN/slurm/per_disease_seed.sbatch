@@ -1,11 +1,11 @@
 #!/bin/bash
-# ABMIL « par maladie » : UNE graine de validation croisee, UNE maladie, UNE source.
-# Usage :  sbatch --export=ALL,SEED=1 ProtScapeBenchmarking/TxGNN/slurm/per_disease_seed.sbatch            (Parkinson, 1536-d)
+# Per-disease ABMIL: ONE cross-validation seed, ONE disease, ONE source.
+# Usage:  sbatch --export=ALL,SEED=1 ProtScapeBenchmarking/TxGNN/slurm/per_disease_seed.sbatch            (Parkinson, 1536-d)
 #          sbatch --export=ALL,SEED=1,DISEASE=33577,SOURCE=100 ProtScapeBenchmarking/TxGNN/slurm/per_disease_seed.sbatch
-# Cout estime (NON MESURE) : 5 plis x 4 reseaux entraines (a, b, c, d) = 20 entrainements, ~250 lots de 32 sacs par epoque
-# (26 positifs x ~0,8 + 10x negatifs), validation de ~1 200 medicaments par epoque, <= 100 epoques : ~1-3 min par entrainement
-# -> ~30-60 min par graine sur une L40S. Memoire GPU : table 1,5 Go (x2 si variante aleatoire) + un lot (sacs jusqu'a ~27 000
-# instances x 1536 x 4 o = 0,2 Go par sac extreme). --mem=20G (max 5,9 Go par coeur de la partition, 4 coeurs) : KG (~3 Go) + cache 1536-d + standardisation (3 Go).
+# Estimated cost (NOT MEASURED): 5 folds x 4 trained networks (a, b, c, d) = 20 trainings, ~250 batches of 32 bags per epoch
+# (26 positives x ~0.8 + 10x negatives), validation of ~1,200 drugs per epoch, <= 100 epochs: ~1-3 min per training
+# -> ~30-60 min per seed on an L40S. GPU memory: table 1.5 GB (x2 for the random variant) + one batch (bags up to ~27,000
+# instances x 1536 x 4 B = 0.2 GB per extreme bag). --mem=20G (max 5.9 GB per core of the partition, 4 cores): KG (~3 GB) + 1536-d cache + standardisation (3 GB).
 #SBATCH --job-name=cagnn-pd-seed
 #SBATCH --account=cs-433
 #SBATCH --partition=l40s
@@ -15,7 +15,7 @@
 #SBATCH --time=02:00:00
 #SBATCH --output=per_disease/seed_%x_%j.log
 
-# Racine du travail : CAGNN_ROOT, sinon le dossier depuis lequel on soumet (cd $CAGNN_ROOT && sbatch ...).
+# Working root: CAGNN_ROOT, otherwise the folder you submit from (cd $CAGNN_ROOT && sbatch ...).
 CAGNN="${CAGNN_ROOT:-$SLURM_SUBMIT_DIR}"
 BASE="${CAGNN_BASE:-$(dirname "$CAGNN")}"
 REPO="${REPO_DIR:-$CAGNN/ProtScapeBenchmarking}"

@@ -1,4 +1,4 @@
-"""Relecture du dossier ecrit par ``features/build.py``."""
+"""Reading back the folder written by ``features/build.py``."""
 
 from __future__ import annotations
 
@@ -20,11 +20,11 @@ class LoadedFeatures:
 
 
 def load_feature_dir(path: str) -> LoadedFeatures:
-    """Charge les sorties de ``build.py``.
+    """Loads the outputs of ``build.py``.
 
-    Pourquoi ``allow_pickle=False`` : ce sont des tableaux numeriques ; un
-    ``.npy`` qui exigerait un pickle serait du code executable, et on refuse
-    (meme raison que ``weights_only=True`` pour le ``.pt`` de la release).
+    Why ``allow_pickle=False``: these are numeric arrays; a ``.npy`` that needed
+    a pickle would be executable code, and it is refused (same reason as
+    ``weights_only=True`` for the release ``.pt``).
     """
     with open(os.path.join(path, "genes.txt")) as fh:
         genes = fh.read().split("\n")

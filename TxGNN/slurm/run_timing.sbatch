@@ -8,15 +8,15 @@
 #SBATCH --job-name=cagnn-timing
 #SBATCH --output=logs/timing_%j.log
 
-# Racine du travail : CAGNN_ROOT, sinon le dossier depuis lequel on soumet (cd $CAGNN_ROOT && sbatch ...).
+# Working root: CAGNN_ROOT, otherwise the folder you submit from (cd $CAGNN_ROOT && sbatch ...).
 CAGNN="${CAGNN_ROOT:-$SLURM_SUBMIT_DIR}"
 BASE="${CAGNN_BASE:-$(dirname "$CAGNN")}"
 
-# Run chronometre de train_pkg.py, une seule graine.
-# Objectif : mesurer le cout reel des deux phases, pas obtenir un resultat.
-# Le script n'est pas modifie ; chaque ligne de sortie est horodatee, ce qui
-# suffit a dater "Starting pretraining...", "Starting finetuning..." et les
-# lignes d'epoque que le code imprime deja.
+# Timed run of train_pkg.py, a single seed.
+# Goal: measure the real cost of the two phases, not obtain a result.
+# The script is not modified; every output line is timestamped, which is
+# enough to date "Starting pretraining...", "Starting finetuning..." and the
+# epoch lines the code already prints.
 
 set -euo pipefail
 

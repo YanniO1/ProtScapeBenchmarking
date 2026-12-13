@@ -1,35 +1,35 @@
-"""Extraction des métriques des logs SLURM vers ``results/runs.csv``.
+"""Extraction of the metrics from SLURM logs into ``results/runs.csv``.
 
-POURQUOI CE MODULE EXISTE
--------------------------
-Le script d'entraînement amont n'écrit ni le ``Testing Micro AUPRC``, ni les
-AUPRC par relation, ni les pertes par époque : tout cela n'existe que dans le
-log SLURM (docs/00-contexte.md §6.5). Or ``/scratch`` est purgeable. Le log
-*est* le résultat ; ce module le convertit en un CSV durable et versionnable.
+WHY THIS MODULE EXISTS
+----------------------
+The upstream training script writes neither the ``Testing Micro AUPRC``, nor the
+per-relation AUPRCs, nor the per-epoch losses: all of that only exists in the
+SLURM log (docs/00-contexte.md §6.5). And ``/scratch`` can be purged. The log
+*is* the result; this module turns it into a durable, versionable CSV.
 
-CE QUE LE PARSEUR REFUSE DE SUPPOSER
-------------------------------------
-* **Un log n'est pas un résultat.** Plusieurs logs du dossier sont des runs
-  annulés en plein pré-entraînement. Chaque ligne du CSV porte donc un
-  ``status`` (voir :func:`classify`) et seuls les logs ``complete`` ont des
-  métriques de test. Aucune métrique n'est inventée ni extrapolée pour un log
-  interrompu.
-* **Le nom du fichier n'est pas la configuration.** Le job et l'étiquette
-  viennent du nom (``base_5236879.log``) parce que le log ne les imprime pas ;
-  tout le reste (split, correctif ``CAGNN_EXCLUDE_REV``, tailles de découpage)
-  est lu *dans* le log quand il y figure, et laissé vide sinon. Un champ vide
-  veut dire « le log ne le dit pas », pas « faux ».
-* **« Testing » ne suffit pas pour dire « complet ».** ``timing.log`` contient
-  une ligne ``Testing Micro AUPRC`` (0,5195) alors que son affinage s'est
-  arrêté à l'époque 0 : c'est une mesure de coût, pas un résultat. Le statut
-  ``short_run`` l'écarte de toute comparaison.
-* **Les micro et macro ne sont pas ce qu'on croit** (§4.7) : la macro est la
-  moyenne non pondérée des six relations médicament–maladie. Ce module ne fait
-  que recopier les chiffres imprimés ; il n'en recalcule aucun. Les six AUPRC
-  par relation sont conservées pour que ce contrôle reste possible.
+WHAT THE PARSER REFUSES TO ASSUME
+---------------------------------
+* **A log is not a result.** Several logs in the folder are runs cancelled in
+  the middle of pretraining. Each CSV row therefore carries a ``status`` (see
+  :func:`classify`) and only ``complete`` logs have test metrics. No metric is
+  invented or extrapolated for an interrupted log.
 
-Les chiffres sont recopiés tels qu'imprimés, sans arrondi (le log donne 4
-décimales pour les lignes ``Testing`` et ~16 pour les relations).
+* **The file name is not the configuration.** The job and the label come from
+  the name (``base_5236879.log``) because the log does not print them;
+  everything else (split, ``CAGNN_EXCLUDE_REV`` patch, split sizes)
+  is read *from* the log when it is there, and left empty otherwise. An empty field
+  means "the log does not say", not "false".
+* **"Testing" is not enough to say "complete".** ``timing.log`` contains
+  a ``Testing Micro AUPRC`` line (0.5195) although its finetuning
+  stopped at epoch 0: it is a cost measurement, not a result. The status
+  ``short_run`` excludes it from any comparison.
+* **Micro and macro are not what one thinks** (§4.7): the macro is the
+  unweighted mean of the six drug-disease relations. This module only copies
+  the printed figures; it recomputes none. The six per-relation AUPRCs
+  are kept so that this check remains possible.
+
+The figures are copied as printed, without rounding (the log gives 4 decimals
+for the ``Testing`` lines and ~16 for the relations).
 
 Usage ::
 
@@ -48,8 +48,8 @@ from typing import Dict, Iterable, List, Optional
 
 # --- Motifs -----------------------------------------------------------------
 
-# timing.log est horodaté ("14:57:03 Testing ...") ; les autres logs ne le sont
-# pas. On retire le préfixe pour qu'un seul jeu de motifs serve aux deux.
+# timing.log is timestamped ("14:57:03 Testing ..."); the other logs are not.
+# The prefix is removed so that a single set of patterns serves both.
 _TS = re.compile(r"^\d{2}:\d{2}:\d{2} ")
 
 _TESTING = re.compile(
@@ -78,8 +78,8 @@ _DISEASE_REL = re.compile(r"^Evaluating relation: (?P<rel>.+?)\s*$")
 _DISEASE_AUPRC = re.compile(r"^AUPRC mean: (?P<v>[\d.]+) \(calculated on (?P<n>\d+)/(?P<N>\d+) folds\)")
 _FILENAME = re.compile(r"^(?P<label>.+)_(?P<job>\d+)\.log$")
 
-# Les six relations thérapeutiques, dans l'ordre d'impression du dépôt. Les
-# colonnes du CSV sont fixes pour que deux runs soient comparables ligne à ligne.
+# The six therapeutic relations, in the printing order of the repository. The
+# CSV columns are fixed so that two runs can be compared row by row.
 RELATIONS = [
     ("drug", "contraindication", "disease"),
     ("drug", "indication", "disease"),
@@ -89,8 +89,8 @@ RELATIONS = [
     ("disease", "rev_off-label use", "drug"),
 ]
 
-#: Époque de validation à partir de laquelle un affinage de 500 époques est
-#: considéré comme terminé (validation toutes les 20 époques : 0, 20, ..., 480).
+#: Validation epoch from which a 500-epoch finetuning is considered finished
+#: (validation every 20 epochs: 0, 20, ..., 480).
 DEFAULT_EXPECTED_EPOCHS = 500
 _VALID_EVERY = 20
 
@@ -129,16 +129,16 @@ FIELDNAMES = _fieldnames()
 # --- Lecture d'un log -------------------------------------------------------
 
 def parse_log(path: Path, expected_epochs: int = DEFAULT_EXPECTED_EPOCHS) -> Dict[str, object]:
-    """Lit un log SLURM et renvoie une ligne de ``runs.csv`` (dict).
+    """Reads a SLURM log and returns one row of ``runs.csv`` (dict).
 
-    Pourquoi on lit ligne à ligne et sans charger le fichier : les logs
-    contiennent des barres de progression ``tqdm`` de plusieurs centaines
-    d'octets par ligne (400 Ko au total pour ~3 000 lignes) ; un motif ancré en
-    début de ligne les ignore sans les analyser.
+    Why read line by line without loading the file: the logs contain ``tqdm``
+    progress bars of several hundred bytes per line (400 KB in total for ~3,000
+    lines); a pattern anchored at the start of the line ignores them without
+    analysing them.
 
-    Pourquoi on garde la *dernière* occurrence de chaque motif de validation :
-    ``Best Macro AUROC`` est monotone (c'est un maximum courant), donc la
-    dernière valeur est celle du modèle conservé pour le test (§3.4).
+    Why keep the *last* occurrence of each validation pattern:
+    ``Best Macro AUROC`` is monotone (it is a running maximum), so the last
+    value is that of the model kept for the test (§3.4).
     """
     path = Path(path)
     row: Dict[str, object] = {k: "" for k in FIELDNAMES}
@@ -147,7 +147,7 @@ def parse_log(path: Path, expected_epochs: int = DEFAULT_EXPECTED_EPOCHS) -> Dic
     row["label"] = m.group("label") if m else path.stem
     row["job"] = m.group("job") if m else ""
 
-    in_test_block = False       # on est après la ligne "Testing Loss"
+    in_test_block = False       # we are past the "Testing Loss" line
     in_auprc_block = False
     in_auroc_block = False
     disease_rel: Optional[str] = None
@@ -158,16 +158,16 @@ def parse_log(path: Path, expected_epochs: int = DEFAULT_EXPECTED_EPOCHS) -> Dic
             line = _TS.sub("", raw.rstrip("\n"))
 
             if (mm := _RUNNING.match(line)):
-                # Un seul "Running:" par log ; on garde le premier. Dans
-                # reimport_*.log il y en a un seul aussi (l'étape 1 n'en
-                # imprime pas, c'est l'export).
+                # A single "Running:" per log; keep the first. In
+                # reimport_*.log there is also only one (step 1 prints
+                # none, it is the export).
                 if not row["split"]:
                     row["split"], row["seed"], row["model"] = (
                         mm.group("split"), mm.group("seed"), mm.group("model"))
                 continue
             if (mm := _ARM.match(line)):
-                # Ligne imprimee par runner/train.py : le nom du fichier SLURM (tableau)
-                # ne porte que l'indice de tache, pas le bras.
+                # Line printed by runner/train.py: the SLURM file name (array)
+                # only carries the task index, not the arm.
                 row["arm"] = mm.group("arm")
                 continue
             if (mm := _PATCH.search(line)):
@@ -206,9 +206,9 @@ def parse_log(path: Path, expected_epochs: int = DEFAULT_EXPECTED_EPOCHS) -> Dic
                 if line.startswith("-----------"):
                     in_auroc_block = in_auprc_block = False
 
-            # Évaluation par maladie (régime 2, §3.6). Seule la première
-            # ligne "AUPRC mean" après "Evaluating relation" est l'AUPRC ;
-            # les lignes "AP@k" suivantes sont d'autres métriques.
+            # Per-disease evaluation (regime 2, §3.6). Only the first
+            # "AUPRC mean" line after "Evaluating relation" is the AUPRC;
+            # the following "AP@k" lines are other metrics.
             if (mm := _DISEASE_REL.match(line)):
                 disease_rel = mm.group("rel").replace(" ", "-")
                 continue
@@ -218,9 +218,9 @@ def parse_log(path: Path, expected_epochs: int = DEFAULT_EXPECTED_EPOCHS) -> Dic
                 disease_rel = None
                 continue
 
-            # La limite de temps SLURM s'imprime aussi sous la forme
-            # "CANCELLED AT ... DUE TO TIME LIMIT" : on teste donc le timeout
-            # AVANT l'annulation, sinon un timeout serait classe en annulation.
+            # The SLURM time limit is also printed as
+            # "CANCELLED AT ... DUE TO TIME LIMIT": the timeout is tested
+            # BEFORE the cancellation, otherwise it would count as cancelled.
             if _TIMEOUT.search(line):
                 timed_out = True
             elif (mm := _CANCEL.search(line)):
@@ -235,59 +235,58 @@ def parse_log(path: Path, expected_epochs: int = DEFAULT_EXPECTED_EPOCHS) -> Dic
 
 def classify(row: Dict[str, object], cancelled: bool, timed_out: bool,
              traceback: bool, expected_epochs: int = DEFAULT_EXPECTED_EPOCHS):
-    """Attribue un statut au log et dit pourquoi.
+    """Gives the log a status and says why.
 
-    Statuts :
+    Statuses:
 
-    ``complete``   ligne ``Testing`` présente ET affinage arrivé à la dernière
-                   validation attendue. Seuls ces logs sont des résultats.
-    ``short_run``  ligne ``Testing`` présente mais affinage arrêté bien avant
-                   ``expected_epochs`` (cas de ``timing.log``). Mesure de coût.
-    ``cancelled``  ``scancel`` ou équivalent (message ``slurmstepd``), sans test.
-    ``timeout``    limite de temps SLURM atteinte, sans test.
-    ``failed``     ``Traceback`` Python, sans test.
-    ``truncated``  aucun de ces signes, mais pas de ``Testing`` : log coupé
-                   sans cause visible. On ne devine pas la cause.
+    ``complete``   ``Testing`` line present AND finetuning reached the last
+                   expected validation. Only these logs are results.
+    ``short_run``  ``Testing`` line present but finetuning stopped well before
+                   ``expected_epochs`` (case of ``timing.log``). Cost measurement.
+    ``cancelled``  ``scancel`` or equivalent (``slurmstepd`` message), no test.
+    ``timeout``    SLURM time limit reached, no test.
+    ``failed``     Python ``Traceback``, no test.
+    ``truncated``  none of these signs, but no ``Testing``: log cut off with no
+                   visible cause. The cause is not guessed.
 
-    Pourquoi la fin de l'affinage est testée *en plus* de la ligne ``Testing`` :
-    voir l'avertissement sur ``timing.log`` en tête de module.
+    Why the end of finetuning is checked *in addition to* the ``Testing`` line:
+    see the warning about ``timing.log`` at the top of the module.
     """
     has_test = bool(row["test_micro_auprc"])
     if has_test:
         last = row["finetune_last_epoch"]
         if last == "" or int(last) < expected_epochs - _VALID_EVERY:
             return "short_run", (
-                f"ligne Testing presente mais affinage arrete a l'epoque {last or '?'} "
-                f"sur {expected_epochs} : mesure de cout, pas un resultat")
+                f"Testing line present but finetuning stopped at epoch {last or '?'} "
+                f"of {expected_epochs}: cost measurement, not a result")
         return "complete", ""
     if cancelled:
-        stage = ("pendant l'affinage" if row["finetune_last_epoch"] != ""
-                 else f"pendant le pre-entrainement (dernier pas {row['pretrain_last_step']})"
+        stage = ("during finetuning" if row["finetune_last_epoch"] != ""
+                 else f"during pretraining (last step {row['pretrain_last_step']})"
                  if row["pretrain_last_step"] != ""
-                 else "avant le premier pas de pre-entrainement")
-        return "cancelled", f"annule {stage}, aucune metrique de test"
+                 else "before the first pretraining step")
+        return "cancelled", f"cancelled {stage}, no test metric"
     if timed_out:
-        return "timeout", "limite de temps SLURM, aucune metrique de test"
+        return "timeout", "SLURM time limit, no test metric"
     if traceback:
-        return "failed", "Traceback Python, aucune metrique de test"
-    return "truncated", "pas de ligne Testing ni de cause visible dans le log"
+        return "failed", "Python Traceback, no test metric"
+    return "truncated", "no Testing line and no visible cause in the log"
 
 
-# --- Doublons ---------------------------------------------------------------
+# --- Duplicates --------------------------------------------------------------
 
 def flag_duplicates(rows: List[Dict[str, object]]) -> None:
-    """Annote, dans ``note``, les logs ``complete`` qui répètent une étiquette.
+    """Flags, in ``note``, the ``complete`` logs that repeat a label.
 
-    Pourquoi : ``nopre_5238166`` et ``nopre_5238247`` sont deux exécutions
-    complètes de la même configuration (le doublon accidentel qui a fourni le
-    plancher de bruit, §3.3 et §3.5). Les fusionner ou en écarter une fausserait
-    ce plancher ; on les garde toutes deux et on signale le groupe.
+    Why: ``nopre_5238166`` and ``nopre_5238247`` are two complete executions of
+    the same configuration (the accidental duplicate that provided the noise
+    floor, §3.3 and §3.5). Merging them or discarding one would distort that
+    floor; both are kept and the group is flagged.
 
-    Le critère est volontairement étroit : même ``label`` (préfixe du nom de
-    fichier) ET statut ``complete``. Le parseur ne sait pas lire la
-    configuration dans le log (``--test_size`` n'y est pas imprimé), donc il ne
-    prétend pas détecter des doublons « de fait » sous des étiquettes
-    différentes.
+    The criterion is deliberately narrow: same ``label`` (file name prefix) AND
+    status ``complete``. The parser cannot read the configuration in the log
+    (``--test_size`` is not printed there), so it does not claim to detect de
+    facto duplicates under different labels.
     """
     groups: Dict[str, List[Dict[str, object]]] = defaultdict(list)
     for r in rows:
@@ -297,22 +296,22 @@ def flag_duplicates(rows: List[Dict[str, object]]) -> None:
         if len(rs) > 1:
             jobs = ", ".join(str(r["job"]) for r in rs)
             for r in rs:
-                extra = f"doublon complet de l'etiquette '{label}' (jobs {jobs})"
+                extra = f"complete duplicate of label '{label}' (jobs {jobs})"
                 r["note"] = f"{r['note']}; {extra}" if r["note"] else extra
 
 
 def flag_simultaneous_cancellations(rows: List[Dict[str, object]]) -> None:
-    """Signale les logs annules a la meme seconde, comme HYPOTHESE.
+    """Flags logs cancelled in the same second, as a HYPOTHESIS.
 
-    Pourquoi : deux annulations a l'horodatage identique peuvent venir d'un
-    ``scancel`` en bloc (par ex. ``scancel --me``) plutot que de deux echecs
-    independants. Le log ne le dit pas : ``slurmstepd`` imprime l'heure, pas la
-    commande qui l'a causee. La note est donc formulee comme une hypothese non
-    verifiee, jamais comme un fait.
+    Why: two cancellations with an identical timestamp may come from a bulk
+    ``scancel`` (e.g. ``scancel --me``) rather than from two independent
+    failures. The log does not say: ``slurmstepd`` prints the time, not the
+    command that caused it. The note is therefore worded as an unverified
+    hypothesis, never as a fact.
 
-    Critere strict : meme valeur exacte de ``cancelled_at`` (a la seconde). Des
-    annulations proches mais pas simultanees (quelques minutes d'ecart) ne sont
-    pas rapprochees : ce serait deviner.
+    Strict criterion: same exact value of ``cancelled_at`` (to the second).
+    Cancellations that are close but not simultaneous (a few minutes apart) are
+    not grouped: that would be guessing.
     """
     groups: Dict[str, List[Dict[str, object]]] = defaultdict(list)
     for r in rows:
@@ -322,20 +321,20 @@ def flag_simultaneous_cancellations(rows: List[Dict[str, object]]) -> None:
         if len(rs) > 1:
             jobs = ", ".join(str(r["job"]) for r in rs)
             for r in rs:
-                extra = (f"HYPOTHESE NON VERIFIEE : annule a la meme seconde ({at}) que "
-                         f"les jobs {jobs}, possible scancel en bloc ; le log ne le confirme pas")
+                extra = (f"UNVERIFIED HYPOTHESIS: cancelled in the same second ({at}) as "
+                         f"jobs {jobs}, possible bulk scancel; the log does not confirm it")
                 r["note"] = f"{r['note']}; {extra}" if r["note"] else extra
 
 
-# --- Entrée / sortie --------------------------------------------------------
+# --- Input / output ----------------------------------------------------------
 
 def collect(log_dir: Path, expected_epochs: int = DEFAULT_EXPECTED_EPOCHS) -> List[Dict[str, object]]:
-    """Parse tous les ``*.log`` d'un dossier, triés par (étiquette, job).
+    """Parses all ``*.log`` files of a folder, sorted by (label, job).
 
-    Pourquoi ``*.log`` strict : le dossier peut contenir des fichiers parasites
-    (``.gitkeep``, ``._*`` d'AppleDouble laissés par une copie depuis macOS).
-    Seuls les noms ``<etiquette>_<job>.log`` portent un job ; ``timing.log``
-    n'en porte pas et reçoit un ``job`` vide, ce qui est exact.
+    Why strictly ``*.log``: the folder may contain stray files (``.gitkeep``,
+    AppleDouble ``._*`` left by a copy from macOS). Only ``<label>_<job>.log``
+    names carry a job; ``timing.log`` has none and gets an empty ``job``,
+    which is accurate.
     """
     paths = sorted(p for p in Path(log_dir).glob("*.log") if not p.name.startswith("._"))
     rows = [parse_log(p, expected_epochs) for p in paths]
@@ -346,7 +345,7 @@ def collect(log_dir: Path, expected_epochs: int = DEFAULT_EXPECTED_EPOCHS) -> Li
 
 
 def write_csv(rows: Iterable[Dict[str, object]], out: Path) -> None:
-    """Écrit ``runs.csv`` (UTF-8, séparateur virgule, une ligne par log)."""
+    """Writes ``runs.csv`` (UTF-8, comma separator, one row per log)."""
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", newline="", encoding="utf-8") as fh:

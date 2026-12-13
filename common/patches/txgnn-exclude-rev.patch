@@ -1,15 +1,15 @@
-Le correctif « exclusion des aretes inverses » applique a CellAwareGNN/TxGNN.
+The "reverse edge exclusion" patch applied to CellAwareGNN/TxGNN.
 
-Pourquoi : sans lui, les aretes inverses (rev_indication) restent dans le graphe
-d'entrainement et le modele peut lire la reponse. `slurm/run_arm.sbatch` exporte
-CAGNN_EXCLUDE_REV=1 et `runner/train.py` refuse de tourner sans. Tous les
-resultats des bras A a K ont ete produits avec ce correctif actif.
+Why: without it, the reverse edges (rev_indication) stay in the training graph
+and the model can read the answer. `slurm/run_arm.sbatch` exports
+CAGNN_EXCLUDE_REV=1 and `runner/train.py` refuses to run without it. All the
+results of arms A to K were produced with this patch active.
 
-Applique a : CellAwareGNN @ HEAD, fichier txgnn/TxGNN.py.
+Applies to: CellAwareGNN @ HEAD, file txgnn/TxGNN.py.
   cd CellAwareGNN && git apply ../ProtScapeBenchmarking/common/patches/txgnn-exclude-rev.patch
 
-Genere le 2026-12-13 en comparant la copie pristine (legacy/cluster/TxGNN.py.bak,
-identique a upstream HEAD) a la copie corrigee (legacy/cluster/TxGNN.py).
+Generated on 2026-12-13 by comparing the pristine copy (legacy/cluster/TxGNN.py.bak,
+identical to upstream HEAD) with the patched copy (legacy/cluster/TxGNN.py).
 ---
 --- a/txgnn/TxGNN.py
 +++ b/txgnn/TxGNN.py

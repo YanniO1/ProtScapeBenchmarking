@@ -54,10 +54,10 @@ for i, a in enumerate(order):
     ax.scatter([i] * len(per_seed_mean[a]), per_seed_mean[a], s=9, color="white", edgecolor="k", zorder=3, lw=.6)
     ax.text(i, .7857, f"{m:.4f}", ha="center", fontsize=8, color="white" if col != C_CTRL else "black")
 ax.axhline(.7990, color=C_THEIR, ls="--", lw=1.2)
-ax.text(-.45, .8135, "tirets : 0,7990 publié\n(tableau de CellAwareGNN)", color=C_THEIR, ha="left", va="top", fontsize=8)
+ax.text(-.45, .8135, "dashed: 0.7990 published\n(CellAwareGNN table)", color=C_THEIR, ha="left", va="top", fontsize=8)
 ax.set_xticks(range(len(order))); ax.set_xticklabels(order)
-ax.set_ylim(.785, .816); ax.set_ylabel("AUPRC (sens maladie → médicament)")
-ax.set_title("Voie graphe : un point par graine, barre = moyenne ± écart-type (1 165 maladies)", fontsize=10)
+ax.set_ylim(.785, .816); ax.set_ylabel("AUPRC (disease → drug direction)")
+ax.set_title("Graph route: one dot per seed, bar = mean ± standard deviation (1,165 diseases)", fontsize=10)
 fig.savefig(f"{OUT}/fig_arms.png"); plt.close(fig)
 
 # ---------------------------------------------------------------- Fig 4: forest over seeds
@@ -72,27 +72,27 @@ def forest(pairs, labels, path, title, xlim=None):
                 va="center", fontsize=8)
     ax.axvline(0, color="k", lw=.8)
     ax.set_yticks(range(len(pairs))); ax.set_yticklabels(labels); ax.invert_yaxis()
-    ax.set_xlabel("écart d'AUPRC, intervalle de Student sur les 5 graines")
+    ax.set_xlabel("AUPRC difference, Student interval over the 5 seeds")
     if xlim: ax.set_xlim(*xlim)
     ax.set_title(title, fontsize=10)
     fig.savefig(path); plt.close(fig)
 
 forest([("C", "A"), ("C", "B"), ("B", "A"), ("D", "C"), ("D", "E"), ("J", "K"), ("J", "A"), ("G", "A"), ("F", "A")],
-       ["C − A  ProtScape moyenné contre Xavier", "C − B  contenu, non distribution", "B − A  distribution seule",
-        "D − C  attention contre moyenne", "D − E  sacs contre sacs permutés", "J − K  projection apprise contre témoin",
-        "J − A", "G − A", "F − A  témoin nul"],
-       f"{OUT}/fig_forest.png", "Contrastes appariés : bleu = intervalle écartant zéro, gris = non établi", (-.012, .025))
+       ["C − A  averaged ProtScape against Xavier", "C − B  content, not distribution", "B − A  distribution only",
+        "D − C  attention against mean", "D − E  bags against shuffled bags", "J − K  learned projection against control",
+        "J − A", "G − A", "F − A  null control"],
+       f"{OUT}/fig_forest.png", "Paired contrasts: blue = interval excluding zero, grey = not established", (-.012, .025))
 
 # ---------------------------------------------------------------- Fig 6: per-seed D-E and D-C
 fig, ax = plt.subplots(figsize=(6.4, 3.0))
 w = .36
 for j, (p, lab, col) in enumerate([(("D", "C"), "D − C (attention contre moyenne)", C_GREY),
-                                    (("D", "E"), "D − E (sacs contre sacs permutés)", C_OURS)]):
+                                    (("D", "E"), "D − E (bags against shuffled bags)", C_OURS)]):
     ax.bar(np.arange(5) + (j - .5) * w, contr[p]["per"], w, label=lab, color=col)
 ax.axhline(0, color="k", lw=.8)
 ax.set_xticks(range(5)); ax.set_xticklabels([f"graine {s}" for s in range(1, 6)])
-ax.set_ylabel("écart d'AUPRC"); ax.legend(fontsize=8, frameon=False)
-ax.set_title("Le signe de D − E ne change pas d'une graine à l'autre ; celui de D − C change", fontsize=10)
+ax.set_ylabel("AUPRC difference"); ax.legend(fontsize=8, frameon=False)
+ax.set_title("The sign of D − E does not change from one seed to another; that of D − C does", fontsize=10)
 fig.savefig(f"{OUT}/fig_cell_perseed.png"); plt.close(fig)
 
 # ---------------------------------------------------------------- Fig 1: light route drug level
@@ -108,21 +108,21 @@ def pdiff(a, b):
     return dict(m=float(m), lo=float(lo), hi=float(hi), up=int((x > 0).sum()))
 NUM["drug4_pairs"] = {k: pdiff(*k.split("-")) for k in ["psseq-scram", "psseq-seqm", "psseq-seq", "seqm-seq", "ps-seqm", "ridge-psseq"]}
 fig, (a1, a2) = plt.subplots(1, 2, figsize=(10.5, 3.7), gridspec_kw=dict(width_ratios=[1.35, 1]))
-arms = [("seqm", "ESM-2\nseul", C_REF), ("ps", "ProtScape\nseul", C_OURS), ("scram", "permuté\n+ ESM-2", C_CTRL), ("psseq", "ProtScape\n+ ESM-2", C_OURS), ("ridge", "ridge\n(sans attention)", C_THEIR)]
+arms = [("seqm", "ESM-2\nalone", C_REF), ("ps", "ProtScape\nalone", C_OURS), ("scram", "shuffled\n+ ESM-2", C_CTRL), ("psseq", "ProtScape\n+ ESM-2", C_OURS), ("ridge", "ridge\n(no attention)", C_THEIR)]
 for i, (a, lab, col) in enumerate(arms):
     m, lo, hi = NUM["drug4"][a]
     a1.bar(i, m, color=col, alpha=.85, width=.62); a1.errorbar(i, m, yerr=[[m - lo], [hi - m]], color="k", capsize=3, lw=1)
     a1.text(i, .835, f"{m:.3f}", ha="center", fontsize=8)
 a1.set_xticks(range(len(arms))); a1.set_xticklabels([x[1] for x in arms], fontsize=8)
-a1.set_ylim(.83, .945); a1.set_ylabel("AUPRC moyen sur 258 maladies"); a1.set_title("Niveau de chaque bras (IC 95 %)", fontsize=9)
-pp = [("psseq-scram", "ProtScape + ESM-2\n− permuté"), ("psseq-seqm", "ProtScape + ESM-2\n− ESM-2 seul"),
-      ("ps-seqm", "ProtScape seul\n− ESM-2 seul"), ("ridge-psseq", "ridge − ABMIL")]
+a1.set_ylim(.83, .945); a1.set_ylabel("mean AUPRC over 258 diseases"); a1.set_title("Level of each arm (95 % CI)", fontsize=9)
+pp = [("psseq-scram", "ProtScape + ESM-2\n− shuffled"), ("psseq-seqm", "ProtScape + ESM-2\n− ESM-2 alone"),
+      ("ps-seqm", "ProtScape alone\n− ESM-2 alone"), ("ridge-psseq", "ridge − ABMIL")]
 for i, (k, lab) in enumerate(pp):
     r = NUM["drug4_pairs"][k]; sig = r["lo"] > 0 or r["hi"] < 0
     a2.errorbar(r["m"], i, xerr=[[r["m"] - r["lo"]], [r["hi"] - r["m"]]], fmt="o", color=C_OURS if sig else C_GREY, capsize=3)
     a2.text(1.0, i, f"{r['m']:+.4f}", transform=a2.get_yaxis_transform(), fontsize=8, va="center")
 a2.axvline(0, color="k", lw=.8); a2.set_yticks(range(len(pp))); a2.set_yticklabels([x[1] for x in pp], fontsize=8)
-a2.invert_yaxis(); a2.set_xlabel("écart d'AUPRC apparié sur la maladie"); a2.set_title("Contrastes (IC 95 %)", fontsize=9)
+a2.invert_yaxis(); a2.set_xlabel("AUPRC difference paired over diseases"); a2.set_title("Contrasts (95 % CI)", fontsize=9)
 fig.tight_layout(); fig.savefig(f"{OUT}/fig_drug4.png"); plt.close(fig)
 
 # ---------------------------------------------------------------- Fig 2: pooling
@@ -142,27 +142,27 @@ if any(v is None for a in ps for v in ps[a]):
         if h == "max": ps[a].append((float(x), float(y), pop[2]))
 NUM["pool"] = {a: dict(all=[v[0] for v in ps[a]], clean=[v[1] for v in ps[a]]) for a in ps}
 fig, ax = plt.subplots(figsize=(7.0, 3.4))
-cols = [("prévalence\n(hasard)", pop[2], pop[2], C_GREY), ("popularité\ndes médicaments", pop[0], pop[1], C_GREY),
-        ("scores de médicaments\ntirés au hasard", rnd[0], rnd[1], C_GREY),
-        ("TxGNN (bras A)\n5 graines", np.mean(NUM["pool"]["A"]["all"]), np.mean(NUM["pool"]["A"]["clean"]), C_REF),
-        ("ProtScape dans TxGNN\n(bras C), 5 graines", np.mean(NUM["pool"]["C"]["all"]), np.mean(NUM["pool"]["C"]["clean"]), C_OURS)]
+cols = [("prevalence\n(chance)", pop[2], pop[2], C_GREY), ("drug\npopularity", pop[0], pop[1], C_GREY),
+        ("random drug\nscores", rnd[0], rnd[1], C_GREY),
+        ("TxGNN (arm A)\n5 seeds", np.mean(NUM["pool"]["A"]["all"]), np.mean(NUM["pool"]["A"]["clean"]), C_REF),
+        ("ProtScape in TxGNN\n(arm C), 5 seeds", np.mean(NUM["pool"]["C"]["all"]), np.mean(NUM["pool"]["C"]["clean"]), C_OURS)]
 for i, (lab, a_, c_, col) in enumerate(cols):
-    ax.bar(i - .2, a_, .38, color=col, alpha=.55, label="toutes les protéines" if i == 0 else None)
-    ax.bar(i + .2, c_, .38, color=col, label="« propre » (sans circularité)" if i == 0 else None)
+    ax.bar(i - .2, a_, .38, color=col, alpha=.55, label="all proteins" if i == 0 else None)
+    ax.bar(i + .2, c_, .38, color=col, label=""clean" (no circularity)" if i == 0 else None)
 for i, a in ((3, "A"), (4, "C")):
     ax.scatter([i - .2] * 5, NUM["pool"][a]["all"], s=8, color="white", edgecolor="k", lw=.6, zorder=3)
     ax.scatter([i + .2] * 5, NUM["pool"][a]["clean"], s=8, color="white", edgecolor="k", lw=.6, zorder=3)
 ax.set_xticks(range(len(cols))); ax.set_xticklabels([c[0] for c in cols], fontsize=7.5)
-ax.set_ylabel("AUPRC moyen sur 15 maladies"); ax.legend(fontsize=8, frameon=False, loc="upper left")
-ax.set_title("TxGNN regroupé au niveau protéine, contre les références sans modèle", fontsize=10)
+ax.set_ylabel("mean AUPRC over 15 diseases"); ax.legend(fontsize=8, frameon=False, loc="upper left")
+ax.set_title("TxGNN pooled at protein level, against the model-free references", fontsize=10)
 fig.savefig(f"{OUT}/fig_pooling.png"); plt.close(fig)
 
 # ---------------------------------------------------------------- Fig 5: our gains read as increments
-inc = [("leur couche cellulaire\n(TxGNN-U → CellAwareGNN)", .0108, C_THEIR), ("leur mise à jour du graphe\n(TxGNN → TxGNN-U)", .0166, C_THEIR),
+inc = [("their cell layer\n(TxGNN-U → CellAwareGNN)", .0108, C_THEIR), ("their graph update\n(TxGNN → TxGNN-U)", .0166, C_THEIR),
        ("leur total", .0274, C_THEIR)]
-ours = [("notre graphe : C − A\n(ProtScape moyenné)", contr[("C", "A")]["s"], contr[("C", "A")]["slo"], contr[("C", "A")]["shi"]),
-        ("notre voie légère :\nProtScape + ESM-2 − permuté", NUM["drug4_pairs"]["psseq-scram"]["m"], NUM["drug4_pairs"]["psseq-scram"]["lo"], NUM["drug4_pairs"]["psseq-scram"]["hi"]),
-        ("notre voie légère :\nProtScape + ESM-2 − ESM-2 seul", NUM["drug4_pairs"]["psseq-seqm"]["m"], NUM["drug4_pairs"]["psseq-seqm"]["lo"], NUM["drug4_pairs"]["psseq-seqm"]["hi"])]
+ours = [("our graph: C − A\n(averaged ProtScape)", contr[("C", "A")]["s"], contr[("C", "A")]["slo"], contr[("C", "A")]["shi"]),
+        ("our light route:\nProtScape + ESM-2 − shuffled", NUM["drug4_pairs"]["psseq-scram"]["m"], NUM["drug4_pairs"]["psseq-scram"]["lo"], NUM["drug4_pairs"]["psseq-scram"]["hi"]),
+        ("our light route:\nProtScape + ESM-2 − ESM-2 alone", NUM["drug4_pairs"]["psseq-seqm"]["m"], NUM["drug4_pairs"]["psseq-seqm"]["lo"], NUM["drug4_pairs"]["psseq-seqm"]["hi"])]
 fig, ax = plt.subplots(figsize=(7.4, 3.5))
 y = 0; ticks = []; labs = []
 for lab, v, col in inc:
@@ -175,7 +175,7 @@ ax.axvspan(0, .0086, color=C_THEIR, alpha=.08)
 ax.text(.0088, 4.1 - 0.0, "← bande : demi-largeur de leur IC 95 % (0,0086)", ha="left", va="center", fontsize=7, color=C_THEIR)
 ax.set_yticks(ticks); ax.set_yticklabels(labs, fontsize=8); ax.invert_yaxis()
 ax.set_xlabel("gain d'AUPRC")
-ax.set_title("Nos gains lus comme des incréments, à côté de ceux de CellAwareGNN", fontsize=10)
+ax.set_title("Our gains read as increments, next to those of CellAwareGNN", fontsize=10)
 fig.savefig(f"{OUT}/fig_increments.png"); plt.close(fig)
 
 json.dump(NUM, open(f"{OUT}/numbers.json", "w"), indent=1)

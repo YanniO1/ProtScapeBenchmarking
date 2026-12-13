@@ -1,15 +1,15 @@
-"""Sensibilite a l'EVALUATION (NON EXECUTE, non teste) : que devient l'AUPRC micro de test si l'on remplace ``inp`` des genes ?
+"""Sensitivity to EVALUATION (NOT RUN, untested): what becomes of the test micro AUPRC if the genes' ``inp`` is replaced?
 
-Ne reentraine rien. Recharge un modele deja affine (``model.pt`` + ``node_embs.pt``), puis evalue le MEME modele avec :
-  orig    : ``inp`` sauvegarde
-  shuffle : les lignes de ``inp`` des 27 610 gene/protein melangees entre elles (graine fixe)
-  zeros   : ``inp`` des gene/protein a 0
-sur 3 tirages de negatifs de test (les negatifs sont tires au hasard par ``evaluate_graph_construct`` ; les memes 3 jeux
-servent aux trois variantes). La valeur ``orig`` n'est PAS identique a celle du log d'entrainement (negatifs differents) :
-la comparaison pertinente est variante contre ``orig`` sur les memes negatifs, et la dispersion entre tirages donne le bruit.
-Les autres types de noeuds gardent leur ``inp``.
+Retrains nothing. Reloads an already finetuned model (``model.pt`` + ``node_embs.pt``), then evaluates the SAME model with:
+  orig    : saved ``inp``
+  shuffle : the ``inp`` rows of the 27,610 gene/protein shuffled among themselves (fixed seed)
+  zeros   : gene/protein ``inp`` set to 0
+over 3 draws of test negatives (the negatives are drawn at random by ``evaluate_graph_construct``; the same 3 sets
+serve the three variants). The ``orig`` value is NOT identical to that of the training log (different negatives):
+the relevant comparison is variant against ``orig`` on the same negatives, and the spread between draws gives the noise.
+The other node types keep their ``inp``.
 
-Lancement : slurm/diagnostic_eval_sensitivity.sbatch (GPU requis : un passage plein-graphe tient mal dans 8 Go).
+Launch: slurm/diagnostic_eval_sensitivity.sbatch (GPU required: a full-graph pass hardly fits in 8 GB).
 """
 import argparse, json, os, sys, time
 import numpy as np, torch
@@ -35,7 +35,7 @@ data = TxData(data_folder_path=f"{_CAGNN_ROOT}/kg1")
 data.prepare_split(split="pregenerated_test", seed=a.seed, no_kg=False, test_size=0.3,
                    disease_eval_idx=f"{_CAGNN_ROOT}/testset_pkg_seed1/test_edges_nodeid.csv")
 model = TxGNN(data=data, weight_bias_track=False, proj_name="diag", exp_name=a.tag, device=dev)
-model.load_pretrained(a.run)           # model_initialize(config) + poids + node_embs.pt dans G
+model.load_pretrained(a.run)           # model_initialize(config) + weights + node_embs.pt into G
 model.G = model.G.to(dev)
 NT = "gene/protein"
 orig = torch.load(os.path.join(a.run, "node_embs.pt"), map_location="cpu", weights_only=True)[NT].detach().float().to(dev)

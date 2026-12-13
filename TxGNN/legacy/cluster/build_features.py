@@ -1,20 +1,20 @@
-"""Construit les features ProtScape pour l'injection dans CellAwareGNN.
+"""Builds the ProtScape features for injection into CellAwareGNN.
 
-Lit protein_embeddings.pt (207 contextes -> tenseurs (n_genes, 1536)), inverse
-l'index en sacs par gene, projette 1536 -> 100 par projection aleatoire fixe,
-et ecrit tout ce dont les bras B, C et D ont besoin.
+Reads protein_embeddings.pt (207 contexts -> tensors (n_genes, 1536)), inverts
+the index into per-gene bags, projects 1536 -> 100 with a fixed random
+projection, and writes everything arms B, C and D need.
 
-A lancer avec `python -I` depuis un repertoire exterieur a l'arborescence
-telechargee : les chemins sont passes en arguments, rien n'est importe depuis
-le dossier des donnees.
+Run with `python -I` from a directory outside the downloaded tree: paths are
+passed as arguments, nothing is imported from the data folder.
 
-Sorties, dans --out :
-  genes.txt      14782 symboles, dans l'ordre des lignes
-  offsets.npy    int64 (14783,)  decoupage CSR des sacs
-  instances.npy  float32 (N, 100) instances projetees, concatenees par gene
-  ctx_index.npy  int32   (N,)     indice de contexte de chaque instance
-  mean.npy       float32 (14782, 100) moyenne par gene -- bras C
-  proj.npy       float32 (1536, 100) la matrice de projection, pour reproduire
+
+Outputs, in --out:
+  genes.txt      14782 symbols, in row order
+  offsets.npy    int64 (14783,)  CSR layout of the bags
+  instances.npy  float32 (N, 100) projected instances, concatenated by gene
+  ctx_index.npy  int32   (N,)     context index of each instance
+  mean.npy       float32 (14782, 100) per-gene mean -- arm C
+  proj.npy       float32 (1536, 100) the projection matrix, for reproduction
 """
 import argparse
 import os
@@ -37,14 +37,14 @@ def main():
                     help="nombre de noeuds gene/protein de PrimeKG, pour "
                          "retrouver l'ecart-type de Xavier")
     ap.add_argument("--seed", type=int, default=0,
-                    help="graine de la projection -- fixe, partagee par tous "
-                         "les bras et toutes les graines d'entrainement")
+                    help="projection seed -- fixed, shared by all "
+                         "arms and all training seeds")
     args = ap.parse_args()
 
     os.makedirs(args.out, exist_ok=True)
     rng = np.random.default_rng(args.seed)
 
-    # ---- 1. lecture, sans charger les 6,9 Go en memoire vive
+    # ---- 1. reading, without loading the 6.9 GB into RAM
     blob = torch.load(args.emb, map_location="cpu",
                       weights_only=True, mmap=True)
     emb = blob["embeddings"]        # dict : cell_id -> (n_genes, 1536)
@@ -69,14 +69,14 @@ def main():
     np.cumsum(sizes, out=offsets[1:])
     n_inst = int(offsets[-1])
 
-    # ---- 3. projection aleatoire fixe, normalisee pour preserver les normes
+    # ---- 3. fixed random projection, normalised to preserve norms
     dim_in = emb[cell_ids[0]].shape[1]
     proj = rng.standard_normal((dim_in, args.dim)).astype(np.float32)
     proj /= np.sqrt(args.dim)
     print("projection %d -> %d" % (dim_in, args.dim))
 
-    # ---- 4. projection contexte par contexte, puis rangement par gene
-    #        on projette une fois chaque contexte, on dispatche ensuite.
+    # ---- 4. projection context by context, then storage by gene
+    #        each context is projected once, then dispatched.
     proj_t = torch.from_numpy(proj)
     projected = {}
     for ci, cid in enumerate(cell_ids):
@@ -93,7 +93,7 @@ def main():
             ctx_index[start + k] = ci
     del projected
 
-    # ---- 5. moyenne par gene : le bras C, et la reference d'echelle
+    # ---- 5. per-gene mean: arm C, and the scale reference
     mean = np.empty((n_genes, args.dim), dtype=np.float32)
     for gi in range(n_genes):
         mean[gi] = instances[offsets[gi]:offsets[gi + 1]].mean(axis=0)

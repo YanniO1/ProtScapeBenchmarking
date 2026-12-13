@@ -1,8 +1,8 @@
 #!/bin/bash
-# Sensibilite a l'evaluation, modeles A et C (graine 1) : voir scripts/diagnostic/t6_eval_sensitivity.py.
-# Aucun reentrainement. Cout estime ~0,25 GPU-h (chargement du kg1 et du split ~ quelques
-# minutes, puis 2 modeles x 3 tirages de negatifs x 3 variantes = 18 passages plein-graphe) : NON MESURE.
-# Lecture seule sur runs/ ; ecrit seulement dans $CAGNN/diagnostic/.
+# Evaluation sensitivity, models A and C (seed 1): see scripts/diagnostic/t6_eval_sensitivity.py.
+# No retraining. Estimated cost ~0.25 GPU-h (loading of kg1 and the split ~ a few
+# minutes, then 2 models x 3 negative draws x 3 variants = 18 full-graph passes): NOT MEASURED.
+# Read-only on runs/; writes only in $CAGNN/diagnostic/.
 #SBATCH --job-name=cagnn-diag-eval
 #SBATCH --account=cs-433
 #SBATCH --partition=l40s
@@ -12,7 +12,7 @@
 #SBATCH --time=00:45:00
 #SBATCH --output=logs/diag_eval_%j.log
 
-# Racine du travail : CAGNN_ROOT, sinon le dossier depuis lequel on soumet (cd $CAGNN_ROOT && sbatch ...).
+# Working root: CAGNN_ROOT, otherwise the folder you submit from (cd $CAGNN_ROOT && sbatch ...).
 CAGNN="${CAGNN_ROOT:-$SLURM_SUBMIT_DIR}"
 BASE="${CAGNN_BASE:-$(dirname "$CAGNN")}"
 REPO="${REPO_DIR:-$CAGNN/ProtScapeBenchmarking}"

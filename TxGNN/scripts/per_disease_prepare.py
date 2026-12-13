@@ -1,13 +1,13 @@
 #!/usr/bin/env python
-"""Prepare les donnees de l'ABMIL « par maladie » : etiquettes, candidats, sacs 1536-d et 100-d.
+"""Prepares the data of the per-disease ABMIL: labels, candidates, 1536-d and 100-d bags.
 
-Disjoint de toute maladie : les candidats (medicaments avec >= 1 cible couverte) et leurs sacs sont les MEMES pour
-toutes les maladies, donc UN cache sert Parkinson et les maladies secondaires.
+Independent of any disease: the candidates (drugs with >= 1 covered target) and their bags are the SAME for
+all diseases, so ONE cache serves Parkinson and the secondary diseases.
 
-  --labels-only : n'ecrit RIEN, imprime les comptes (positifs, candidats, medicaments ecartes, tailles de sac) et les
-                  5 maladies secondaires. Sans torch, quelques Go de memoire, utilisable sur la session de login.
-  (sans option) : lit les 1536-d dans le .pt de 6,9 Go (mmap) -> a lancer par sbatch (voir slurm/per_disease_prepare.sbatch).
-  --max-genes N : essai de lecture sur les N premiers genes cibles seulement (verification d'alignement, petite memoire).
+  --labels-only : writes NOTHING, prints the counts (positives, candidates, discarded drugs, bag sizes) and the
+                  5 secondary diseases. No torch, a few GB of memory, usable on the login session.
+  (no option)   : reads the 1536-d vectors from the 6.9 GB .pt (mmap) -> run through sbatch (see slurm/per_disease_prepare.sbatch).
+  --max-genes N : read test on the first N target genes only (alignment check, small memory).
 """
 
 import argparse
@@ -35,7 +35,7 @@ PARKINSON = "0005180"
 
 
 def covered_genes(nodes_full):
-    """``(symbols_protscape, cle_gene)`` des genes ProtScape appariennt a un noeud, par symbole MAJUSCULE (match.py)."""
+    """``(symbols_protscape, gene_key)`` of the ProtScape genes that belong to a node, by UPPERCASE symbol (match.py)."""
     feat = load_feature_dir(FEATURES)
     g = nodes_full[nodes_full.node_type == "gene/protein"]
     prime = {}
@@ -68,9 +68,9 @@ def main(argv=None):
     drug_bag = np.asarray([sum(fsz[gi[int(g)]] for g in t) for t in table.targets])
     contra = {int(d) for d, s in kg.other if int(s) == pd_}
     print("MALADIE Parkinson : node_index %d (%s)" % (pd_, kg.names[pd_]))
-    print("medicaments avec cible dans le KG : %d ; ecartes (aucune cible couverte) : %d ; candidats : %d"
+    print("drugs with a target in the KG: %d; discarded (no covered target): %d; candidates: %d"
           % (table.n_drugs_with_targets, table.n_dropped, len(table)))
-    print("positifs parmi les candidats : %d / %d indications du KG ; negatifs : %d ; prevalence %.4f"
+    print("positives among the candidates: %d / %d KG indications; negatives: %d; prevalence %.4f"
           % (y.sum(), sum(1 for d, s in kg.ind if int(s) == pd_), (1 - y).sum(), y.mean()))
     print("negatifs contre-indiques / hors AMM pour Parkinson (restent negatifs) : %d"
           % sum(1 for d in table.drugs[y == 0] if int(d) in contra))

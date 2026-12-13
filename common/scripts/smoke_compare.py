@@ -1,4 +1,4 @@
-"""Croise les rapports de ``smoke_cpu.py`` (B, C, D) : verifie les criteres demandes avant soumission."""
+"""Cross-checks the reports of ``smoke_cpu.py`` (B, C, D): verifies the required criteria before submission."""
 import json
 import sys
 
@@ -22,11 +22,11 @@ for k, r in sorted(reps.items()):
           r.get("n_uncovered") == 12828 and r.get("uncovered_equal_base_after_inject")
           and r.get("inp_untouched_by_pretrain", True) and r.get("uncovered_equal_base_after_finetune", False))
 sums = {k: r.get("uncovered_checksum") for k, r in reps.items()}
-check(f"somme de controle des non couverts identique entre bras {sums}", len(set(sums.values())) == 1 and None not in sums.values())
+check(f"checksum of the uncovered nodes identical between arms {sums}", len(set(sums.values())) == 1 and None not in sums.values())
 d = reps.get("D", {})
 check("D : attention enregistree sur model.model", d.get("attention_registered_on_model"))
-check("D : attention dans l'optimiseur du finetune", d.get("attention_in_finetune_optimizer"))
-check("D : poids de l'attention modifies par le pas de finetune (le gradient arrive)", d.get("attention_weights_changed"))
-check("D : features des genes couverts recalculees pendant le finetune", d.get("covered_changed_by_finetune"))
+check("D: attention in the finetune optimizer", d.get("attention_in_finetune_optimizer"))
+check("D: attention weights changed by the finetune step (the gradient arrives)", d.get("attention_weights_changed"))
+check("D: features of the covered genes recomputed during finetuning", d.get("covered_changed_by_finetune"))
 print("\nRESULTAT :", "TOUT OK" if ok else "AU MOINS UN ECHEC")
 sys.exit(0 if ok else 1)
