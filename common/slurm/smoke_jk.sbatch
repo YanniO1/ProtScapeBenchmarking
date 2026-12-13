@@ -27,6 +27,6 @@ conda activate protscape
 export CAGNN_EXCLUDE_REV=1
 for A in J K; do
   python -I -u $REPO/common/scripts/smoke_jk.py --arm "$A" --seed 1 \
-    > "$CAGNN/smoke_jk/log_$A.txt" 2>&1 || echo "bras $A : echec (voir $CAGNN/smoke_jk/log_$A.txt)"
+    > "$CAGNN/smoke_jk/log_$A.txt" 2>&1 || echo "arm $A: failed (see $CAGNN/smoke_jk/log_$A.txt)"
 done
 cat $CAGNN/smoke_jk/report_J.json $CAGNN/smoke_jk/report_K.json

@@ -36,5 +36,5 @@ def write_inp(G, ntype: str, base: torch.Tensor, rows: torch.Tensor,
     graph, an output reused from one iteration to the next raises an error.
     """
     inp = base.index_copy(0, rows, scale * abmil_out)
-    G.nodes[ntype].data["inp"] = inp  # tenseur brut : JAMAIS nn.Parameter (§7.4, 1)
+    G.nodes[ntype].data["inp"] = inp  # raw tensor: NEVER nn.Parameter (§7.4, 1)
     return inp

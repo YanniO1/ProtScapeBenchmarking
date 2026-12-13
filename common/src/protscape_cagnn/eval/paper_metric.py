@@ -117,7 +117,7 @@ def summarize(rows: List[Dict[str, object]], keys: Sequence[str] = ("auprc", "ap
 
 
 def k_stats(ks: Sequence[int]) -> Tuple[int, float, float]:
-    """(nombre de maladies, moyenne de k, ecart-type de k, ddof=1)."""
+    """(number of diseases, mean of k, standard deviation of k, ddof=1)."""
     a = np.asarray(ks, dtype=np.float64)
     return len(a), float(a.mean()), float(a.std(ddof=1)) if len(a) > 1 else 0.0
 

@@ -37,7 +37,7 @@ def load_feature_dir(path: str) -> LoadedFeatures:
         with open(names_path) as fh:
             f.ctx_names = [line for line in fh.read().split("\n") if line != ""]
         if f.ctx_index.size and int(f.ctx_index.max()) >= len(f.ctx_names):
-            raise ValueError("ctx_index depasse le nombre de noms de contextes (ctx_names.txt)")
+            raise ValueError("ctx_index exceeds the number of context names (ctx_names.txt)")
     if len(f.genes) != f.mean.shape[0] or len(f.genes) + 1 != len(f.offsets) or int(f.offsets[-1]) != f.instances.shape[0]:
         raise ValueError("dossier de features incoherent (genes / offsets / instances / mean)")
     return f

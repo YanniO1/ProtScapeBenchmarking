@@ -63,7 +63,7 @@ class GeneStore:
 @dataclass
 class VariantInputs:
     table: np.ndarray                 # (M, D) float32
-    bag_rows: List[np.ndarray]        # par medicament : lignes de ``table``
+    bag_rows: List[np.ndarray]        # per drug: rows of ``table``
     name: str
 
 

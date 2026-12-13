@@ -90,7 +90,7 @@ for j, (p, lab, col) in enumerate([(("D", "C"), "D − C (attention contre moyen
                                     (("D", "E"), "D − E (bags against shuffled bags)", C_OURS)]):
     ax.bar(np.arange(5) + (j - .5) * w, contr[p]["per"], w, label=lab, color=col)
 ax.axhline(0, color="k", lw=.8)
-ax.set_xticks(range(5)); ax.set_xticklabels([f"graine {s}" for s in range(1, 6)])
+ax.set_xticks(range(5)); ax.set_xticklabels([f"seed {s}" for s in range(1, 6)])
 ax.set_ylabel("AUPRC difference"); ax.legend(fontsize=8, frameon=False)
 ax.set_title("The sign of D − E does not change from one seed to another; that of D − C does", fontsize=10)
 fig.savefig(f"{OUT}/fig_cell_perseed.png"); plt.close(fig)
@@ -148,7 +148,7 @@ cols = [("prevalence\n(chance)", pop[2], pop[2], C_GREY), ("drug\npopularity", p
         ("ProtScape in TxGNN\n(arm C), 5 seeds", np.mean(NUM["pool"]["C"]["all"]), np.mean(NUM["pool"]["C"]["clean"]), C_OURS)]
 for i, (lab, a_, c_, col) in enumerate(cols):
     ax.bar(i - .2, a_, .38, color=col, alpha=.55, label="all proteins" if i == 0 else None)
-    ax.bar(i + .2, c_, .38, color=col, label=""clean" (no circularity)" if i == 0 else None)
+    ax.bar(i + .2, c_, .38, color=col, label='"clean" (no circularity)' if i == 0 else None)
 for i, a in ((3, "A"), (4, "C")):
     ax.scatter([i - .2] * 5, NUM["pool"][a]["all"], s=8, color="white", edgecolor="k", lw=.6, zorder=3)
     ax.scatter([i + .2] * 5, NUM["pool"][a]["clean"], s=8, color="white", edgecolor="k", lw=.6, zorder=3)

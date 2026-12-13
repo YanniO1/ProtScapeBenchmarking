@@ -136,7 +136,7 @@ def build_feature_set(embeddings: Mapping[object, object], names: Mapping[object
     for ci, cid in enumerate(cell_ids):  # one context at a time: the .pt is read by mmap
         projected[rows[ci]:rows[ci + 1]] = _as_float32(emb_by[cid]) @ proj
         if verbose and ci % 50 == 0:
-            print("  contexte %d/%d" % (ci, len(cell_ids)), flush=True)
+            print("  context %d/%d" % (ci, len(cell_ids)), flush=True)
     instances = projected[order]
     del projected
 
@@ -148,7 +148,7 @@ def build_feature_set(embeddings: Mapping[object, object], names: Mapping[object
     std = float(mean.std(dtype=np.float64))
     colmax = float(np.abs(mean.mean(axis=0, dtype=np.float64)).max())
     if abs(std - target_std) > STD_RTOL * target_std:
-        raise FeatureBuildError(f"ecart-type de la moyenne {std:.6f} != cible {target_std:.6f} (rtol {STD_RTOL})")
+        raise FeatureBuildError(f"standard deviation of the mean {std:.6f} != target {target_std:.6f} (rtol {STD_RTOL})")
     if colmax > COLMEAN_ATOL:
         raise FeatureBuildError(f"moyenne par colonne non nulle : {colmax:.2e} > {COLMEAN_ATOL:.0e}")
 
@@ -162,7 +162,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--out", required=True, help="dossier de sortie")
     ap.add_argument("--dim", type=int, default=100, help="dimension cible, doit valoir n_inp du modele")
     ap.add_argument("--n-nodes", type=int, default=27671,
-                    help="nombre de noeuds gene/protein de PrimeKG (echelle de Xavier)")
+                    help="number of PrimeKG gene/protein nodes (Xavier scale)")
     ap.add_argument("--seed", type=int, default=0,
                     help="projection seed: fixed, shared by all arms and all seeds")
     args = ap.parse_args(argv)
@@ -172,7 +172,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     # weights_only=True: a pickle is executable code; mmap=True: no 6.9 GB in RAM.
     blob = torch.load(args.emb, map_location="cpu", weights_only=True, mmap=True)
     cell_ids = list(blob["cell_ids"])
-    print("contextes : %d" % len(cell_ids))
+    print("contexts: %d" % len(cell_ids))
     fs = build_feature_set(blob["embeddings"], blob["protein_names"], cell_ids,
                            dim=args.dim, n_nodes=args.n_nodes, seed=args.seed, verbose=True)
     fs.save(args.out)
@@ -180,7 +180,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     sizes = np.diff(fs.offsets)
     print("genes %d | sac median %d, max %d, taille 1 : %d"
           % (len(fs.genes), int(np.median(sizes)), int(sizes.max()), int((sizes == 1).sum())))
-    print("mean %s  ecart-type %.6f (cible %.6f)  facteur %.4f"
+    print("mean %s  standard deviation %.6f (target %.6f)  factor %.4f"
           % (fs.mean.shape, fs.mean.std(dtype=np.float64), fs.target_std, fs.scale))
     print("instances %s (%.0f Mo)" % (fs.instances.shape, fs.instances.nbytes / 1e6))
     print("ecrit dans %s" % args.out)

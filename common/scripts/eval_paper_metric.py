@@ -117,14 +117,14 @@ def aggregate(out_dir: Path) -> None:
         row["n_diseases"] = int(per_seed[(arm, d, seeds[0])]["n_diseases"])
         lines.append(row)
     if not lines:
-        print("aucune ligne : rien a agreger")
+        print("no row: nothing to aggregate")
         return
     with open(out_dir / "summary.csv", "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(lines[0]))
         w.writeheader()
         w.writerows(lines)
     for r in lines:
-        print(f"{r['arm']:7s} {r['direction']:5s} graines {r['seeds']:11s} AUPRC {r['auprc_mean']:.4f} +- {r['auprc_sd']:.4f} | "
+        print(f"{r['arm']:7s} {r['direction']:5s} seeds {r['seeds']:11s} AUPRC {r['auprc_mean']:.4f} +- {r['auprc_sd']:.4f} | "
               f"AP@5 {r['ap5_mean']:.4f} AP@10 {r['ap10_mean']:.4f} R@5 {r['recall5_mean']:.4f} R@10 {r['recall10_mean']:.4f} MRR@10 {r['mrr10_mean']:.4f}")
 
 
@@ -198,8 +198,8 @@ def main() -> None:
         lists = build_lists(test_pos, known, pool, a.draws, a.neg_seed, extra or None)
         keys = unique_pairs(lists)
         n_dis, k_mu, k_sd = k_stats([len(v) for v in test_pos.values()])
-        print(f"[seed {seed}] {n_dis} maladies de test | k = {k_mu:.2f} +- {k_sd:.2f} (ddof=1) | reservoir {a.pool} : {len(pool)} medicaments | "
-              f"{len(lists)} listes | {len(keys)} paires a scorer | prepare {time.time() - t0:.0f} s | article : 1169 maladies, 2.8 +- 3.2", flush=True)
+        print(f"[seed {seed}] {n_dis} test diseases | k = {k_mu:.2f} +- {k_sd:.2f} (ddof=1) | pool {a.pool}: {len(pool)} drugs | "
+              f"{len(lists)} lists | {len(keys)} pairs to score | prepared in {time.time() - t0:.0f} s | article: 1169 diseases, 2.8 +- 3.2", flush=True)
         (out_dir / f"lists_seed{seed}.txt").write_text(
             f"seed {seed}\nn_diseases {n_dis}\nk_mean {k_mu:.4f}\nk_sd_ddof1 {k_sd:.4f}\npool {a.pool} {len(pool)}\n"
             f"draws {a.draws}\nneg_seed {a.neg_seed}\nalso_exclude {a.also_exclude}\nn_pairs {len(keys)}\n")

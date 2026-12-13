@@ -87,7 +87,7 @@ class ConstantArmF(unittest.TestCase):
 
 class MixArmG(unittest.TestCase):
     def setUp(self):
-        self.base = xavier(N, D, 1)                       # « Xavier de A »
+        self.base = xavier(N, D, 1)                       # "Xavier of A"
         self.other = xavier(50, D, 2)
         rows = np.sort(np.random.default_rng(0).choice(N, size=2400, replace=False))
         self.rows = torch.as_tensor(rows)
@@ -146,7 +146,7 @@ class ArmDefinitions(unittest.TestCase):
         self.assertTrue(np.array_equal(plan.node_rows, [7, 9]))
 
 
-@unittest.skipUnless(Path(f"{_CAGNN_ROOT}/features/mean.npy").exists(), "features reelles absentes")
+@unittest.skipUnless(Path(f"{_CAGNN_ROOT}/features/mean.npy").exists(), "real features absent")
 class RealMeanArmG(unittest.TestCase):
     def test_real_protscape_mean_mixed_with_a_xavier_keeps_the_target_within_1_percent(self):
         F = Path(f"{_CAGNN_ROOT}/features")

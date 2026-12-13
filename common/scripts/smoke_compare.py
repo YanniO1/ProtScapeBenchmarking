@@ -16,9 +16,9 @@ def check(label, cond):
 
 
 for k, r in sorted(reps.items()):
-    check(f"{k} : termine sans erreur", r.get("completed"))
-    check(f"{k} : G.nodes['gene/protein'].data['inp'].shape[0] == 27610", r.get("inp_rows") == 27610)
-    check(f"{k} : 12828 non couverts, Xavier intact apres injection / pretrain / finetune",
+    check(f"{k}: completed without error", r.get("completed"))
+    check(f"{k}: G.nodes['gene/protein'].data['inp'].shape[0] == 27610", r.get("inp_rows") == 27610)
+    check(f"{k}: 12828 uncovered, Xavier intact after injection / pretrain / finetune",
           r.get("n_uncovered") == 12828 and r.get("uncovered_equal_base_after_inject")
           and r.get("inp_untouched_by_pretrain", True) and r.get("uncovered_equal_base_after_finetune", False))
 sums = {k: r.get("uncovered_checksum") for k, r in reps.items()}

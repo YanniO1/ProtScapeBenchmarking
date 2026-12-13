@@ -63,7 +63,7 @@ class Test2Folds(unittest.TestCase):
         rng = np.random.default_rng(1)
         n = 400
         self.targets = [np.sort(rng.choice(60, size=int(rng.integers(1, 4)), replace=False)) for _ in range(n)]
-        self.targets += [t.copy() for t in self.targets[:150]]          # « sels » : meme ensemble de cibles
+        self.targets += [t.copy() for t in self.targets[:150]]          # "salts": same set of targets
         self.y = (rng.random(len(self.targets)) < 0.08).astype(int)
         self.groups = F.signatures(self.targets)
 

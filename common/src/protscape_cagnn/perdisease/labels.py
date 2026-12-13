@@ -42,7 +42,7 @@ KG_RELATIONS = ("indication", "drug_protein")
 class KGTables:
     ind: np.ndarray            # (n, 2) paires UNIQUES (drug, disease) ; node_index
     dt: np.ndarray             # (n, 2) paires UNIQUES (drug, gene)
-    names: Dict[int, str]      # node_index -> nom (medicament, maladie, symbole de gene)
+    names: Dict[int, str]      # node_index -> name (drug, disease, gene symbol)
     other: np.ndarray          # (n, 2) paires (drug, disease) contraindication ou off-label (info seulement)
 
 
@@ -81,7 +81,7 @@ def find_disease(nodes, mondo: str = "0005180") -> int:
     sub = nodes[nodes.node_type == "disease"]
     hit = sub[sub.node_id.str.split("_").map(lambda t: comp in t)]
     if len(hit) != 1:
-        raise ValueError(f"MONDO:{mondo} : {len(hit)} noeuds maladie trouves (1 attendu) : {hit.node_name.tolist()}")
+        raise ValueError(f"MONDO:{mondo}: {len(hit)} disease nodes found (1 expected): {hit.node_name.tolist()}")
     return int(hit.node_index.iloc[0])
 
 

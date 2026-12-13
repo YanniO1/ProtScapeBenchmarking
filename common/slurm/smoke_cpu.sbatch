@@ -33,6 +33,6 @@ OUT=$CAGNN/smoke_cpu
 mkdir -p "$OUT"
 for A in B C D; do
   python -I $REPO/common/scripts/smoke_cpu.py --arm "$A" --seed 1 \
-    --report "$OUT/report_$A.json" --output-path "$OUT/out" > "$OUT/log_$A.txt" 2>&1 || echo "bras $A : echec (voir $OUT/log_$A.txt)"
+    --report "$OUT/report_$A.json" --output-path "$OUT/out" > "$OUT/log_$A.txt" 2>&1 || echo "arm $A: failed (see $OUT/log_$A.txt)"
 done
 python -I $REPO/common/scripts/smoke_compare.py "$OUT"/report_B.json "$OUT"/report_C.json "$OUT"/report_D.json

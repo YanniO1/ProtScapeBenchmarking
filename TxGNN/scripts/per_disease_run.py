@@ -57,13 +57,13 @@ def load_task(cache: str, source: str, disease: str):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--disease", default="parkinson", help="'parkinson' or a disease node_index")
-    ap.add_argument("--seed", type=int, required=True, help="graine de validation croisee (1..5)")
+    ap.add_argument("--seed", type=int, required=True, help="cross-validation seed (1..5)")
     ap.add_argument("--source", choices=["1536", "100"], default="1536")
     ap.add_argument("--variants", default=",".join(VARIANTS))
     ap.add_argument("--cache", default=CACHE)
     ap.add_argument("--out-dir", default=OUT)
     ap.add_argument("--max-epochs", type=int, default=T.MAX_EPOCHS)
-    ap.add_argument("--only-folds", default="", help="essai : liste de plis, ex. 0 (vide = tous)")
+    ap.add_argument("--only-folds", default="", help="smoke test: list of folds, e.g. 0 (empty = all)")
     a = ap.parse_args(argv)
 
     import torch
@@ -83,11 +83,11 @@ def main(argv=None):
     perm = I.build_variant("permuted", store, table.targets, a.seed) if "c_abmil_permuted" in variants else None
     rnd = I.build_variant("random", store, table.targets, a.seed) if "d_abmil_random" in variants else None
     if perm is not None:
-        print("taille de sac, reel -> permute :", I.size_shift(real, perm), flush=True)
+        print("bag size, real -> permuted:", I.size_shift(real, perm), flush=True)
     tabs = {"real": torch.from_numpy(real.table).to(dev)}
     spec = {"a_abmil_real": (real, False, tabs["real"]), "b_mean_real": (real, True, tabs["real"])}
     if perm is not None:
-        spec["c_abmil_permuted"] = (perm, False, tabs["real"])        # meme table, autre correspondance gene -> sac
+        spec["c_abmil_permuted"] = (perm, False, tabs["real"])        # same table, different gene -> bag mapping
     if rnd is not None:
         spec["d_abmil_random"] = (rnd, False, torch.from_numpy(rnd.table).to(dev))
 

@@ -23,19 +23,19 @@ import numpy as np
 import torch
 
 
-XAVIER_STD_GENE = None  # calcule depuis --n_nodes
+XAVIER_STD_GENE = None  # computed from --n_nodes
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--emb", required=True,
-                    help="chemin de protein_embeddings.pt")
-    ap.add_argument("--out", required=True, help="dossier de sortie")
+                    help="path to protein_embeddings.pt")
+    ap.add_argument("--out", required=True, help="output folder")
     ap.add_argument("--dim", type=int, default=100,
-                    help="dimension cible, doit valoir n_inp du modele")
+                    help="target dimension, must equal the model's n_inp")
     ap.add_argument("--n-nodes", type=int, default=27671,
-                    help="nombre de noeuds gene/protein de PrimeKG, pour "
-                         "retrouver l'ecart-type de Xavier")
+                    help="number of PrimeKG gene/protein nodes, to "
+                         "recover Xavier's standard deviation")
     ap.add_argument("--seed", type=int, default=0,
                     help="projection seed -- fixed, shared by all "
                          "arms and all training seeds")
@@ -48,12 +48,12 @@ def main():
     blob = torch.load(args.emb, map_location="cpu",
                       weights_only=True, mmap=True)
     emb = blob["embeddings"]        # dict : cell_id -> (n_genes, 1536)
-    names = blob["protein_names"]   # dict : cell_id -> liste de symboles
+    names = blob["protein_names"]   # dict: cell_id -> list of symbols
     cell_ids = list(blob["cell_ids"])
     n_ctx = len(cell_ids)
-    print("contextes : %d" % n_ctx)
+    print("contexts: %d" % n_ctx)
 
-    # ---- 2. index inverse gene -> [(contexte, ligne), ...]
+    # ---- 2. reverse index gene -> [(context, row), ...]
     bags = {}
     for ci, cid in enumerate(cell_ids):
         for row, gene in enumerate(names[cid]):
@@ -98,19 +98,19 @@ def main():
     for gi in range(n_genes):
         mean[gi] = instances[offsets[gi]:offsets[gi + 1]].mean(axis=0)
 
-    # ---- 6. mise a l'echelle de Xavier.
-    #        xavier_uniform_ sur (n_nodes, dim) : fan_in = dim,
-    #        fan_out = n_nodes, borne = sqrt(6 / (fan_in + fan_out)),
-    #        ecart-type = borne / sqrt(3).
+    # ---- 6. rescale to Xavier's scale.
+    #        xavier_uniform_ on (n_nodes, dim): fan_in = dim,
+    #        fan_out = n_nodes, bound = sqrt(6 / (fan_in + fan_out)),
+    #        standard deviation = bound / sqrt(3).
     bound = np.sqrt(6.0 / (args.dim + args.n_nodes))
     target_std = bound / np.sqrt(3.0)
     scale = target_std / float(mean.std())
-    print("ecart-type cible %.6f | facteur applique %.4f" % (target_std, scale))
+    print("target standard deviation %.6f | factor applied %.4f" % (target_std, scale))
     instances *= scale
     mean *= scale
     mean -= mean.mean(axis=0, keepdims=True)
 
-    # ---- 7. ecriture
+    # ---- 7. writing
     with open(os.path.join(args.out, "genes.txt"), "w") as fh:
         fh.write("\n".join(genes) + "\n")
     np.save(os.path.join(args.out, "offsets.npy"), offsets)
@@ -120,12 +120,12 @@ def main():
     np.save(os.path.join(args.out, "proj.npy"), proj)
 
     mo = os.path.join(args.out, "mean.npy")
-    print("ecrit dans %s" % args.out)
-    print("  instances %s  (%.0f Mo)"
+    print("written to %s" % args.out)
+    print("  instances %s  (%.0f MB)"
           % (instances.shape, instances.nbytes / 1e6))
-    print("  mean      %s  (%.0f Mo)  ecart-type %.6f"
+    print("  mean      %s  (%.0f MB)  standard deviation %.6f"
           % (mean.shape, mean.nbytes / 1e6, mean.std()))
-    print("  verification : %s" % mo)
+    print("  check: %s" % mo)
 
 
 if __name__ == "__main__":

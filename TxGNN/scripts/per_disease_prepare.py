@@ -67,23 +67,23 @@ def main(argv=None):
     fsz = {s: int(sizes[i]) for i, s in enumerate(feat.genes)}
     drug_bag = np.asarray([sum(fsz[gi[int(g)]] for g in t) for t in table.targets])
     contra = {int(d) for d, s in kg.other if int(s) == pd_}
-    print("MALADIE Parkinson : node_index %d (%s)" % (pd_, kg.names[pd_]))
+    print("Parkinson's DISEASE: node_index %d (%s)" % (pd_, kg.names[pd_]))
     print("drugs with a target in the KG: %d; discarded (no covered target): %d; candidates: %d"
           % (table.n_drugs_with_targets, table.n_dropped, len(table)))
     print("positives among the candidates: %d / %d KG indications; negatives: %d; prevalence %.4f"
           % (y.sum(), sum(1 for d, s in kg.ind if int(s) == pd_), (1 - y).sum(), y.mean()))
-    print("negatifs contre-indiques / hors AMM pour Parkinson (restent negatifs) : %d"
+    print("contraindicated / off-label negatives for Parkinson's (stay negative): %d"
           % sum(1 for d in table.drugs[y == 0] if int(d) in contra))
-    print("cibles couvertes par medicament : moyenne %.2f, mediane %.0f ; taille de sac (instances) : moyenne %.1f, mediane %.0f, max %d"
+    print("covered targets per drug: mean %.2f, median %.0f; bag size (instances): mean %.1f, median %.0f, max %d"
           % (np.mean([len(t) for t in table.targets]), np.median([len(t) for t in table.targets]),
              drug_bag.mean(), np.median(drug_bag), drug_bag.max()))
-    print("genes cibles distincts : %d ; instances 1536-d a extraire : %d (%.2f Go en float32)"
+    print("distinct target genes: %d; 1536-d instances to extract: %d (%.2f GB in float32)"
           % (len(bag_genes), sum(fsz[gi[g]] for g in bag_genes), sum(fsz[gi[g]] for g in bag_genes) * 1536 * 4 / 1e9))
     cnt = L.positives_per_disease(kg, table)
     sec = L.pick_secondary(cnt, pd_, 5)
-    print("MALADIES SECONDAIRES (plus de positifs candidats, hors Parkinson, egalites -> plus petit node_index) :")
+    print("SECONDARY DISEASES (most candidate positives, excluding Parkinson's, ties -> smaller node_index):")
     for d, c in sec:
-        print("  node_index %d  %-60s %d positifs" % (d, kg.names[d], c))
+        print("  node_index %d  %-60s %d positives" % (d, kg.names[d], c))
     if a.labels_only:
         return 0
 

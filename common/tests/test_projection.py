@@ -82,7 +82,7 @@ class SameFrameForMeanAndInstances(unittest.TestCase):
         self.assertTrue(np.allclose(fs.mean, derived, atol=1e-7, rtol=0))
 
     def test_mean_equals_transform_of_raw_mean_independent_reference(self):
-        """Reference independante, boucles Python : T(moyenne brute) == moyenne derivee."""
+        """Independent reference, plain Python loops: T(raw mean) == derived mean."""
         fs, emb, names, cids = _build()
         proj = pj.make_projection(_synthetic.DIM_IN, DIM, seed=0)
         raw = {}

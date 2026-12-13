@@ -82,8 +82,8 @@ def main():
               f"{f'{m:.1f} ± {s:.1f}':>18}{nt:>8,}{f'{tm:.1f} ± {ts:.1f}':>18}")
 
     print()
-    print(f"cible de l'article: {TARGET_DISEASES:,} maladies de test, "
-          f"{TARGET_MEAN} ± {TARGET_SD} indications chacune")
+    print(f"article target: {TARGET_DISEASES:,} test diseases, "
+          f"{TARGET_MEAN} ± {TARGET_SD} indications each")
     print()
     best = min(rows, key=lambda r: abs(r[2] - TARGET_DISEASES))
     for (sp, ne, nd, m, s, nt, tm, ts) in rows:

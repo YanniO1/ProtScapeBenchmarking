@@ -53,7 +53,7 @@ def main():
 
     print("aretes exportees :", len(edges),
           "| perte :", len(data.df_test) - len(edges))
-    print("noeuds uniques   :", len(nodes))
+    print("unique nodes    :", len(nodes))
 
 
 if __name__ == "__main__":

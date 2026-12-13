@@ -54,7 +54,7 @@ def resolve_key(mapping: Mapping, key, what: str):
     for c in candidates:
         if c in mapping:
             return mapping[c]
-    raise FeatureBuildError(f"contexte {key!r} absent de {what} (cles essayees : {candidates!r})")
+    raise FeatureBuildError(f"context {key!r} absent from {what} (keys tried: {candidates!r})")
 
 
 def validate_inputs(shapes: Mapping[str, Tuple[int, ...]], names: Mapping[str, Sequence[str]],
@@ -74,7 +74,7 @@ def validate_inputs(shapes: Mapping[str, Tuple[int, ...]], names: Mapping[str, S
         raise FeatureBuildError("context identifiers collide once converted to text (e.g. 1 and '1')")
     for cid in cell_ids:
         if cid not in shapes or cid not in names:
-            raise FeatureBuildError(f"contexte {cid!r} absent de embeddings ou de protein_names")
+            raise FeatureBuildError(f"context {cid!r} absent from embeddings or protein_names")
         shape = tuple(shapes[cid])
         if len(shape) != 2 or shape[1] != expect.dim_in:
             raise FeatureBuildError(f"context {cid!r}: shape {shape}, dimension {expect.dim_in} expected")

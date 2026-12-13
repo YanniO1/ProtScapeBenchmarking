@@ -66,7 +66,7 @@ def main() -> None:
             made.append(self)
     torch.optim.AdamW = SpyAdamW
 
-    # 3. capture de l'etat apres injection
+    # 3. capture the state after injection
     real_inject = train.inject_before_pretrain
 
     def inject(model, cfg, args):

@@ -76,7 +76,7 @@ class BagInjector(nn.Module):
             self.register_buffer(name, torch.as_tensor(t), persistent=False)
 
     def forward(self, G):
-        # tenseur brut, jamais nn.Parameter (§7.4, piege 1) ; recalcule a chaque appel (piege 2)
+        # raw tensor, never nn.Parameter (§7.4, trap 1); recomputed on every call (trap 2)
         return write_inp(G, self.ntype, self.base, self.node_rows.long(), self.abmil(self.instances, self.offsets))
 
 

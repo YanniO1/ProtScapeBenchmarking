@@ -21,9 +21,9 @@ from ..runner.arms import Arm
 
 @dataclass
 class InjectionPlan:
-    node_rows: np.ndarray                 # (m,) noeuds PrimeKG recevant un vecteur ProtScape
-    mean: Optional[np.ndarray] = None     # (m, d)  bras B, C
-    instances: Optional[np.ndarray] = None  # (N, d) bras D, E
+    node_rows: np.ndarray                 # (m,) PrimeKG nodes receiving a ProtScape vector
+    mean: Optional[np.ndarray] = None     # (m, d)  arms B, C
+    instances: Optional[np.ndarray] = None  # (N, d) arms D, E
     offsets: Optional[np.ndarray] = None    # (m + 1,)
     ctx_index: Optional[np.ndarray] = None
 

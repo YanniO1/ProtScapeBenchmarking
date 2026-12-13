@@ -12,7 +12,7 @@ rng=np.random.default_rng(0)
 df=pd.read_csv(f"{kg}/kg_directed.csv",dtype=str,usecols=["x_type","x_id","y_type","y_id","x_idx","y_idx","relation"])
 genes=[l.strip() for l in open(f"{F}/genes.txt") if l.strip()]
 fr,nr,_=match_symbols(genes,build_prime_index(df,load_node_table(kg)))
-node2row={int(n):int(f) for f,n in zip(fr,nr)}            # noeud PrimeKG -> ligne de mean.npy / genes.txt
+node2row={int(n):int(f) for f,n in zip(fr,nr)}            # PrimeKG node -> row of mean.npy / genes.txt
 pw=df[df.relation=="pathway_protein"]
 pw=pd.DataFrame({"g":pw.x_idx.astype(float).astype(int),"p":pw.y_idx.astype(float).astype(int)}).drop_duplicates()
 pw=pw[pw.g.isin(node2row)]
@@ -31,7 +31,7 @@ for p in chosen:
     m=[pos_of[g] for g in members[p] if g in pos_of]
     for a in range(len(m)):
         for b in range(a+1,len(m)): same.add((min(m[a],m[b]),max(m[a],m[b])))
-same=np.array(sorted(same)); print("paires meme voie distinctes:",len(same))
+same=np.array(sorted(same)); print("distinct same-pathway pairs:",len(same))
 # all pathways (even unchosen ones) to exclude from chance
 allsh=set(map(tuple,same.tolist()))
 for p,mem in pw.groupby("p").g:
@@ -72,7 +72,7 @@ def auroc(M):
     for _ in range(100):
         i=rng.integers(0,n1,n1); j=rng.integers(0,n0,n0); x=np.r_[cp[i],cr[j]]; rr=rankdata(x); bs.append((rr[:n1].sum()-n1*(n1+1)/2)/(n1*n0))
     return a,np.percentile(bs,[2.5,97.5]),cp.mean(),cr.mean()
-print(f"\n{'representation':48s} AUROC [IC95 bootstrap]   cos moyen meme voie / hasard")
+print(f"\n{'representation':48s} AUROC [95% CI bootstrap]   mean cos same pathway / chance")
 for nm,M in (("(a) 1536 dim raw (per-gene mean)",A1536),("(a) 1536 dim column-centred",Ac),
-             ("(a') 100 premieres composantes PCA de (a)",P100),("(b) mean.npy 100 dim (projection aleatoire)",B100),("(c) Xavier reel bras A 100 dim",Xav)):
+             ("(a') top 100 PCA components of (a)",P100),("(b) mean.npy 100 dim (random projection)",B100),("(c) real Xavier arm A 100 dim",Xav)):
     a,ci,cp,cr=auroc(M); print(f"{nm:48s} {a:.4f} [{ci[0]:.4f},{ci[1]:.4f}]   {cp:.4f} / {cr:.4f}")

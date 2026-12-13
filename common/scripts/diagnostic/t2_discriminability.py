@@ -17,14 +17,14 @@ df=pd.read_csv(f"{kg}/kg_directed.csv",dtype=str,usecols=["x_type","x_id","y_typ
 genes=[l.strip() for l in open(f"{F}/genes.txt") if l.strip()]
 fr,nr,_=match_symbols(genes,build_prime_index(df,load_node_table(kg)))
 Xa=A[nr][np.argsort(fr)] if False else A[nr]  # lignes alignees sur fr (ordre = genes)
-# mean.npy ligne fr[j] <-> noeud nr[j] ; on aligne Xa sur X[fr]
+# mean.npy row fr[j] <-> node nr[j]; Xa is aligned on X[fr]
 X=X[fr]
 print("n,d",n,d,"| std ProtScape",std,"| std Xavier tire",Xv.std(),"| std Xavier A (couverts)",Xa.std())
 def cosstats(M,name,npair=2_000_000):
     i=rng.integers(0,len(M),npair); j=rng.integers(0,len(M),npair); k=i!=j; i,j=i[k],j[k]
     c=(M[i]*M[j]).sum(1)/(np.linalg.norm(M[i],axis=1)*np.linalg.norm(M[j],axis=1))
     q=np.quantile(c,[.01,.5,.99])
-    print(f"[{name}] cos paires aleatoires ({len(c)}): moy={c.mean():.5f} ecart-type={c.std():.5f} q1%={q[0]:.4f} q50%={q[1]:.4f} q99%={q[2]:.4f} | norme moy des lignes={np.linalg.norm(M,axis=1).mean():.4f} (cv {np.linalg.norm(M,axis=1).std()/np.linalg.norm(M,axis=1).mean():.3f})")
+    print(f"[{name}] random pairs cos ({len(c)}): mean={c.mean():.5f} std={c.std():.5f} q1%={q[0]:.4f} q50%={q[1]:.4f} q99%={q[2]:.4f} | mean row norm={np.linalg.norm(M,axis=1).mean():.4f} (cv {np.linalg.norm(M,axis=1).std()/np.linalg.norm(M,axis=1).mean():.3f})")
 def spectrum(M,name):
     out=[]
     for lab,Z in (("brut",M),("centre",M-M.mean(0))):

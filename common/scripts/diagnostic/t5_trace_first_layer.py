@@ -46,9 +46,9 @@ with torch.no_grad():
 X = seen["feat"]["gene/protein"]; I = G.nodes["gene/protein"].data["inp"]
 print(f"[{TAG}] input of layer1 for gene/protein: shape {tuple(X.shape)} | same storage as G.nodes['gene/protein'].data['inp']: "
       f"{X.data_ptr() == I.data_ptr()} | torch.equal : {torch.equal(X, I)}")
-print(f"[{TAG}] ecart-type {float(X.std()):.6f} | norme de Frobenius {float(X.norm()):.4f} | norme moyenne d'une ligne {float(X.norm(dim=1).mean()):.5f}")
+print(f"[{TAG}] standard deviation {float(X.std()):.6f} | Frobenius norm {float(X.norm()):.4f} | mean row norm {float(X.norm(dim=1).mean()):.5f}")
 mean = torch.from_numpy(np.load(f"{_CAGNN_ROOT}/features/mean.npy"))
-print(f"[{TAG}] ecart-type mean.npy {float(mean.std()):.6f}")
+print(f"[{TAG}] mean.npy standard deviation {float(mean.std()):.6f}")
 # mechanics: does the genes' signal reach the output? (NOT a performance measure)
 def run(inp):
     G.nodes["gene/protein"].data["inp"] = inp
