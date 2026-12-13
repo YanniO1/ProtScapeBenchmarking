@@ -1,36 +1,36 @@
-# Métrique « par maladie » de l'article CellAwareGNN
+# Per-disease metric of the CellAwareGNN article
 
-Date : 2026-12-10. Prépare l'évaluation des modèles sauvegardés avec la métrique décrite dans la section « Evaluation metrics » de l'article.
-**Rien n'a été exécuté sur GPU** : le script de scoring est écrit, non testé sur un modèle réel.
+Date: 2026-12-10. Prepares the evaluation of saved models with the metric described in the "Evaluation metrics" section of the article.
+**Nothing was run on GPU**: the scoring script is written but not tested on a real model.
 
-## Définition (article) et nos choix là où l'article ne précise pas
+## Definition (article) and our choices where the article does not say
 
-Pour chaque maladie de test avec `k` indications de test : ces `k` médicaments + `k` médicaments négatifs tirés au hasard ; AUPRC sur cette liste de `2k` ; moyenne sur les maladies. Relation `indication` seulement.
+For each test disease with `k` test indications: those `k` drugs + `k` negative drugs drawn at random; AUPRC on this list of `2k`; mean over diseases. `indication` relation only.
 
-| Point | Choix | Pourquoi / effet |
+| Point | Choice | Why / effect |
 |---|---|---|
-| **Réservoir de négatifs** | tous les nœuds `drug` du graphe (7 957), moins les médicaments ayant une arête `indication` avec cette maladie **dans le KG complet** (train ∪ valid ∪ test) | l'article ne précise pas le réservoir. L'union des découpages est le KG entier : l'exclusion ne dépend ni de la graine ni du découpage. Les médicaments contre-indiqués ou `off-label` pour la maladie restent éligibles (33 243 arêtes concernées dans le KG) ; `--also-exclude contraindication "off-label use"` les retire. `--pool indicated` restreint aux médicaments ayant au moins une indication. |
-| **Tirage** | `default_rng([graine_négatifs, tirage, maladie])`, graine fixe 0, 10 tirages | mêmes négatifs pour tous les modèles et toutes les graines d'entraînement (le jeu de test est identique pour les 5 graines : les cinq `test.csv` sont identiques octet pour octet). |
-| **AUPRC** | `average_precision_score` (précision moyenne), égalités de score groupées | l'article ne dit pas si c'est l'aire trapézoïdale. |
-| **AP@K, Recall@K, MRR@10** | `AP@K = Σ P(i)·rel(i) / min(K, k)` ; `Recall@K = positifs dans le top K / k` ; `MRR@10 = 1/rang du premier positif` si ≤ 10 sinon 0 ; `K` plafonné à `2k` | pour `k = 1` la liste a 2 éléments : Recall@5 = 1 quoi qu'il arrive. Égalités de score départagées au hasard (graine fixe), et la colonne `tie_pos_neg` marque les listes où un positif et un négatif ont exactement le même score. |
-| **Sens** | `(drug, indication, disease)` et séparément `(disease, rev_indication, drug)`, un passage chacun | le prédicteur remplace en place l'embedding des maladies (prototypes) relation après relation : un graphe à deux sens mélangerait les deux. |
-| **Référence aléatoire** | mêmes listes, 30 ordres uniformes par liste, ligne `RANDOM` | situe les modèles (pour `k = 1` : 0,75). |
+| **Negative pool** | all `drug` nodes of the graph (7,957), minus the drugs having an `indication` edge with that disease **in the full KG** (train ∪ valid ∪ test) | the article does not specify the pool. The union of the splits is the whole KG: the exclusion depends on neither the seed nor the split. Drugs that are contraindicated or `off-label` for the disease stay eligible (33,243 edges concerned in the KG); `--also-exclude contraindication "off-label use"` removes them. `--pool indicated` restricts to drugs having at least one indication. |
+| **Draw** | `default_rng([negative_seed, draw, disease])`, fixed seed 0, 10 draws | same negatives for every model and every training seed (the test set is identical for the 5 seeds: the five `test.csv` are byte-for-byte identical). |
+| **AUPRC** | `average_precision_score` (average precision), tied scores grouped | the article does not say whether it is the trapezoidal area. |
+| **AP@K, Recall@K, MRR@10** | `AP@K = Σ P(i)·rel(i) / min(K, k)`; `Recall@K = positives in the top K / k`; `MRR@10 = 1/rank of the first positive` if ≤ 10 else 0; `K` capped at `2k` | for `k = 1` the list has 2 items: Recall@5 = 1 whatever happens. Tied scores are broken at random (fixed seed), and the `tie_pos_neg` column flags lists where a positive and a negative have exactly the same score. |
+| **Direction** | `(drug, indication, disease)` and separately `(disease, rev_indication, drug)`, one pass each | the predictor replaces the disease embeddings in place (prototypes) relation after relation: a graph with both directions would mix the two. |
+| **Random reference** | same lists, 30 uniform orderings per list, `RANDOM` row | places the models (for `k = 1`: 0.75). |
 
-## Vérifié sur les vraies données (CPU, sans modèle)
+## Checked on the real data (CPU, no model)
 
-Jeu de test de la graine 1 : **1 165 maladies**, `k` = **2,82 ± 3,27** (écart-type avec ddof = 1), `k` max 34 ; article : 1 169 maladies, 2,8 ± 3,2.
-3 280 arêtes `indication` de test, toutes aussi présentes dans le KG ; 11 650 listes (10 tirages) ; réservoir de 7 854 à 7 957 candidats par maladie ; aucun positif de test dans les négatifs.
+Seed 1 test set: **1,165 diseases**, `k` = **2.82 ± 3.27** (standard deviation with ddof = 1), `k` max 34; article: 1,169 diseases, 2.8 ± 3.2.
+3,280 test `indication` edges, all also present in the KG; 11,650 lists (10 draws); pool of 7,854 to 7,957 candidates per disease; no test positive among the negatives.
 
-## Sorties (sous `$CAGNN_ROOT/diagnostic/paper_metric/`)
+## Outputs (under `$CAGNN_ROOT/diagnostic/paper_metric/`)
 
-- `rows_seed{s}.csv` : une ligne par (bras, sens, maladie, tirage) : `arm, seed, direction, draw, disease, k, n_list, auprc, ap5, ap10, recall5, recall10, mrr10, tie_pos_neg`. `disease` est l'indice de nœud PrimeKG (pour les sous-ensembles de maladies).
-- `rows_random.csv` : le classement aléatoire sur les mêmes listes.
-- `pooled_seed{s}.csv` : AUPRC micro poolée recalculée sur le même modèle (toutes relations, les deux sens, comme dans les journaux), valeur du journal, différence. Les négatifs diffèrent de ceux de l'entraînement (tirés au hasard) : une petite différence est attendue.
-- `lists_seed{s}.txt` : nombre de maladies, moyenne et écart-type de `k`, réservoir, paramètres.
-- `summary.csv` (`--aggregate`, CPU) : par bras et sens, moyenne sur les maladies puis les tirages, puis moyenne et écart-type sur les graines.
+- `rows_seed{s}.csv`: one row per (arm, direction, disease, draw): `arm, seed, direction, draw, disease, k, n_list, auprc, ap5, ap10, recall5, recall10, mrr10, tie_pos_neg`. `disease` is the PrimeKG node index (for disease subsets).
+- `rows_random.csv`: the random ranking on the same lists.
+- `pooled_seed{s}.csv`: pooled micro AUPRC recomputed on the same model (all relations, both directions, as in the logs), log value, difference. The negatives differ from those of training (drawn at random): a small difference is expected.
+- `lists_seed{s}.txt`: number of diseases, mean and standard deviation of `k`, pool, parameters.
+- `summary.csv` (`--aggregate`, CPU): per arm and direction, mean over diseases then draws, then mean and standard deviation over seeds.
 
-## Ce qui est testé et ce qui ne l'est pas
+## What is tested and what is not
 
-**Testé** (`tests/test_paper_metric.py`, 22 tests, CPU) : cas jouets calculés à la main (AUPRC 5/6, Recall@5, AP@5, MRR@10) ; accord avec scikit-learn sur 200 listes avec beaucoup d'égalités ; un modèle aléatoire avec `k = 1` donne 0,75 (énumération exacte, Monte-Carlo, et sur 2 000 maladies) ; négatifs sans indication connue ni positif de test, identiques quel que soit l'ordre des maladies ; un oracle donne 1 ; des scores tous égaux donnent 0,5 ; une paire manquante est une erreur. Découverte des modèles, lecture des journaux et agrégation ont été exécutées sur CPU.
+**Tested** (`tests/test_paper_metric.py`, 22 tests, CPU): toy cases computed by hand (AUPRC 5/6, Recall@5, AP@5, MRR@10); agreement with scikit-learn on 200 lists with many ties; a random model with `k = 1` gives 0.75 (exact enumeration, Monte Carlo, and on 2,000 diseases); negatives with no known indication and no test positive, identical whatever the disease order; an oracle gives 1; all-equal scores give 0.5; a missing pair is an error. Model discovery, log reading and aggregation were run on CPU.
 
-**Non testé** : le chargement et le scoring sur un vrai modèle (aucun GPU, mémoire de session limitée à 8 Go) : `load_state_dict` strict pour D, J, K, le passage du prédicteur sur le graphe d'évaluation, la garde sur le nombre de nœuds interrogés, et la recomputation de l'AUPRC poolée.
+**Not tested**: loading and scoring on a real model (no GPU, session memory limited to 8 GB): strict `load_state_dict` for D, J, K, the predictor pass on the evaluation graph, the guard on the number of queried nodes, and the recomputation of the pooled AUPRC.

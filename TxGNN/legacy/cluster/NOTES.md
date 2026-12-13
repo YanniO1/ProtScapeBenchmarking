@@ -1,157 +1,155 @@
-# Run chronométré de CellAwareGNN — ce qu'il faut savoir avant de lancer
+# Timed CellAwareGNN run: what to know before launching
 
-Objectif : **mesurer** le coût des deux phases d'entraînement, pas obtenir un
-résultat. C'est le chiffre qui décide si l'injection des embeddings ProtScape
-dans les features de nœuds est faisable, et c'est lui qui décide de la suite.
+Goal: **measure** the cost of the two training phases, not get a result. This is the
+figure that decides whether injecting ProtScape embeddings into the node features is
+feasible, and therefore what comes next.
 
-## Trois constats tirés du dépôt, qui déterminent la forme du run
+## Three findings from the repository that determine the shape of the run
 
-**1. On mesure `train_pkg.py`, pas `train_pkg_u.py`.**
-`train_pkg_u.py` exige `--test_set_path_format`, un fichier `test_edges_nodeid.csv`
-« exporté du run PKG ». Or `export_test_set_by_nodeid` est **défini dans
-`utils.py:558` et appelé nulle part** — ni par `create_split`, ni par les scripts.
-PKG-U n'est donc pas exécutable en l'état. `train_pkg.py`, lui, est autonome.
+**1. We measure `train_pkg.py`, not `train_pkg_u.py`.**
+`train_pkg_u.py` requires `--test_set_path_format`, a `test_edges_nodeid.csv` file
+"exported from the PKG run". But `export_test_set_by_nodeid` is **defined at
+`utils.py:558` and called nowhere**, neither by `create_split` nor by the scripts.
+PKG-U therefore cannot be run as is. `train_pkg.py` is self-contained.
 
-**2. Les données de PrimeKG se téléchargent toutes seules.**
-`TxData.__init__` récupère `kg.csv`, `node.csv` et `edges.csv` depuis Harvard
-Dataverse, et conserve les fichiers déjà présents. Le `kg.csv` de `$CAGNN_BASE/primekg/`
-est le même (datafile 7144484) : le copier évite un téléchargement.
+**2. The PrimeKG data downloads by itself.**
+`TxData.__init__` fetches `kg.csv`, `node.csv` and `edges.csv` from Harvard
+Dataverse, and keeps files already present. The `kg.csv` in `$CAGNN_BASE/primekg/`
+is the same one (datafile 7144484): copying it avoids a download.
 
-**3. Le graphe « mis à jour » de PKG-U n'est pas publié.**
-`TxData.__init__` télécharge inconditionnellement le PrimeKG d'origine. Pointer
-`--data_path` sur un dossier vide pour PKG-U y installerait donc le graphe
-d'origine, pas le graphe mis à jour. Celui-ci doit être fourni comme un `kg.csv`
-déjà en place — et il n'est nulle part dans le dépôt.
+**3. The "updated" PKG-U graph is not published.**
+`TxData.__init__` unconditionally downloads the original PrimeKG. Pointing
+`--data_path` at an empty folder for PKG-U would therefore install the original
+graph there, not the updated one. The latter must be provided as a `kg.csv` already
+in place, and it is nowhere in the repository.
 
-## Pourquoi deux étapes
+## Why two steps
 
-`prepare_split` construit `kg_directed.csv` puis le découpage, deux opérations
-que le code annonce comme « takes several minutes », **sur CPU**. Les faire dans
-le job GPU reviendrait à payer du L40S pour du prétraitement et à polluer la
-mesure. `prep_cpu.py` les fait d'abord et les met en cache ; le job GPU affichera
-alors `Splits detected... Loading splits....` et enchaînera sur le
-pré-entraînement.
+`prepare_split` builds `kg_directed.csv` and then the split, two operations that the
+code announces as "takes several minutes", **on CPU**. Doing them inside the GPU job
+would mean paying for an L40S to preprocess and would pollute the measurement.
+`prep_cpu.py` does them first and caches them; the GPU job then prints
+`Splits detected... Loading splits....` and goes straight to pretraining.
 
-`prep_cpu.py` appelle de surcroît `export_test_set_by_nodeid`, ce qui comble le
-manque du point 1 et rend un run PKG-U possible plus tard.
+`prep_cpu.py` also calls `export_test_set_by_nodeid`, which fills the gap of point 1
+and makes a PKG-U run possible later.
 
-## Ordre des opérations
+## Order of operations
 
 ```
-# 1. dépôt et dossiers
+# 1. repository and folders
 mkdir -p $CAGNN_ROOT/{kg1,runs,logs}
 git clone https://github.com/OHPENLab/CellAwareGNN $CAGNN_ROOT/CellAwareGNN
 cp $CAGNN_BASE/primekg/kg.csv $CAGNN_ROOT/kg1/
 
-# 2. environnement — l'env conda `protscape` suffit (verifie le 2026-12-08 :
-#    torch 2.4.0, dgl 2.4.0+cu124, CUDA 12.4 sur L40S). Une seule dependance
-#    manque, et sans ses propres dependances pour ne rien faire remonter :
+# 2. environment: the `protscape` conda env is enough (checked on 2026-12-08:
+#    torch 2.4.0, dgl 2.4.0+cu124, CUDA 12.4 on L40S). Only one dependency is
+#    missing; install it without its own dependencies so nothing gets upgraded:
 pip install --no-deps goatools
 
-# 3. préparation CPU (noeud de connexion ou job CPU court)
+# 3. CPU preparation (login node or short CPU job)
 python -I prep_cpu.py --repo $CAGNN_ROOT/CellAwareGNN \
                       --data_path $CAGNN_ROOT/kg1 --seed 1
 
-# 4. run chronométré
+# 4. timed run
 sbatch run_timing.sbatch
 ```
 
-## Ce qu'il faudra lire dans le log
+## What to read in the log
 
-Trois intervalles, à relever sur les horodatages :
+Three intervals, taken from the timestamps:
 
-| De | À | Ce que ça mesure |
+| From | To | What it measures |
 |---|---|---|
-| `Creating DGL graph....` | `Starting pretraining...` | construction du graphe DGL **et** la matrice de similarite entre maladies |
-| `Starting pretraining...` | `Starting finetuning...` | **2 époques de pré-entraînement — le poste supposé dominant** |
-| `Starting finetuning...` | `Evaluating on test set...` | 500 époques d'affinage en graphe complet |
+| `Creating DGL graph....` | `Starting pretraining...` | DGL graph construction **and** the disease similarity matrix |
+| `Starting pretraining...` | `Starting finetuning...` | **2 pretraining epochs, the presumed dominant item** |
+| `Starting finetuning...` | `Evaluating on test set...` | 500 full-graph finetuning epochs |
 
-Un cout n'etait pas prevu dans le Tableau 11 du rapport : `model_initialize`
-construit `sim_all_etypes`, une similarite cosinus entre **toutes** les maladies
-a partir de vecteurs indicateurs binaires de voisinage — matrice carree sur
-~17 000 maladies, profils de plusieurs dizaines de milliers de dimensions. C'est
-le deuxieme intervalle du tableau ci-dessus. S'il y a un depassement memoire,
-c'est la, et 32 G n'y suffiront peut-être pas.
+One cost was not foreseen in Table 11 of the project report: `model_initialize`
+builds `sim_all_etypes`, a cosine similarity between **all** diseases from binary
+neighbourhood indicator vectors, a square matrix over ~17,000 diseases with profiles
+of several tens of thousands of dimensions. That is the second interval of the table
+above. If memory is exceeded, it is there, and 32 G may not be enough.
 
-L'inconnue réelle cote calcul est la troisieme : l'échantillonneur à voisinage complet sur
-deux sauts peut faire enfler le sous-graphe autour des nœuds de très haut degré.
-C'est la seule raison pour laquelle l'estimation du rapport (Tableau 11) est
-donnée comme un ordre de grandeur et non comme un chiffre.
+The real unknown on the compute side is the third one: the full-neighbourhood sampler
+over two hops can blow up the subgraph around very high degree nodes. It is the only
+reason why the estimate in the report (Table 11) is given as an order of magnitude
+and not as a number.
 
-## Points de vigilance
+## Points to watch
 
-- **`dgl`** : le code utilise `dgl.dataloading.as_edge_prediction_sampler` et
-  `dgl.dataloading.DataLoader`, donc DGL ≥ 1.0. L'environnement `protscape`
-  fournit **DGL 2.4**, soit une majeure au-dessus de ce que le code vise : les
-  trois API importent et un heterographe passe sur GPU, mais une rupture à
-  l'exécution reste possible. Le log horodaté dira où.
-- **`goatools`** : absent de l'environnement, et absent de ma premiere liste de
-  dependances — je n'avais releve que les imports des fichiers principaux, pas
-  ceux de `txgnn/data_splits/`. Le code n'en utilise que deux modules de Python
-  pur, `godag.obo_optional_attributes` et `godag.typedef`, importes au chargement
-  du module et donc requis même si le decoupage `disease_stratified` ne s'en sert
-  pas. `--no-deps` evite que pip fasse remonter `numpy` ou `scipy` et casse torch.
-- **Aucun `requirements.txt`** n'est fourni par le depot : toute liste de
-  dependances est reconstruite depuis les imports, et peut donc être incomplete.
-- **Nom de `kg.csv`** : `TxData` cherche ce nom exact. Sous un autre nom, il
-  retelecharge le gigaoctet depuis Dataverse sans rien signaler. `node.csv` et
-  `edges.csv` seront de toute facon telecharges si absents.
-- **Nom du dossier de découpage** : avec `--test_size 0.3`, `prepare_split`
-  écrit dans `disease_stratified_1_frac0.3`, alors que l'exemple du README de
-  `train_pkg_u.py` montre `disease_stratified_{seed}` sans suffixe. `prep_cpu.py`
-  reproduit la règle exacte et imprime le chemin à réutiliser.
-- **Compte et partition** : `cs-433` et `l40s` reprennent le `Sinteract` de
-  l'étape 02 du journal. À vérifier avant soumission.
-- **`prep_cpu.py` reste hors du clone** : il reçoit le dépôt par `--repo` et
-  l'ajoute au chemin d'import, donc rien à recopier après un `git pull`.
-- **4 h demandées** : c'est une marge pour une mesure, pas une estimation. Si le
-  pré-entraînement dépasse, le log horodaté dira exactement où le temps est parti.
+- **`dgl`**: the code uses `dgl.dataloading.as_edge_prediction_sampler` and
+  `dgl.dataloading.DataLoader`, hence DGL ≥ 1.0. The `protscape` environment
+  provides **DGL 2.4**, one major version above what the code targets: the three
+  APIs import and a heterograph runs on GPU, but a runtime break is still possible.
+  The timestamped log will say where.
+- **`goatools`**: missing from the environment, and missing from my first dependency
+  list: I had only collected the imports of the main files, not those of
+  `txgnn/data_splits/`. The code uses only two pure-Python modules of it,
+  `godag.obo_optional_attributes` and `godag.typedef`, imported when the module
+  loads and therefore required even if the `disease_stratified` split does not use
+  them. `--no-deps` prevents pip from upgrading `numpy` or `scipy` and breaking torch.
+- **No `requirements.txt`** is provided by the repository: any dependency list is
+  rebuilt from the imports and may therefore be incomplete.
+- **Name of `kg.csv`**: `TxData` looks for that exact name. Under another name it
+  downloads the gigabyte again from Dataverse without saying anything. `node.csv`
+  and `edges.csv` will be downloaded anyway if absent.
+- **Name of the split folder**: with `--test_size 0.3`, `prepare_split` writes into
+  `disease_stratified_1_frac0.3`, whereas the example in the `train_pkg_u.py` README
+  shows `disease_stratified_{seed}` without suffix. `prep_cpu.py` reproduces the exact
+  rule and prints the path to reuse.
+- **Account and partition**: `cs-433` and `l40s` are taken from the `Sinteract` of
+  step 02 of the journal. To check before submitting.
+- **`prep_cpu.py` stays outside the clone**: it receives the repository through
+  `--repo` and adds it to the import path, so nothing to copy again after a `git pull`.
+- **4 h requested**: a margin for a measurement, not an estimate. If pretraining
+  runs over, the timestamped log will say exactly where the time went.
 
-## Relevé du run témoin — job 5236879, 8 déc. 2026
+## Record of the reference run: job 5236879, 8 Dec 2026
 
-TxGNN sur PrimeKG, graine 1, `--epochs 500 --test_size 0.3`, L40S.
+TxGNN on PrimeKG, seed 1, `--epochs 500 --test_size 0.3`, L40S.
 
-| Poste | Mesure |
+| Item | Measurement |
 |---|---|
-| Préparation (graphe, découpage, profils) | ≈ 2 min — dont 9 s pour `sim_all_etypes` |
-| Pré-entraînement, 2 époques = 10 280 pas | 55 min 42 (0,325 s/pas) |
-| Affinage, 500 époques | 2–3 min (≈ 0,25 s/époque) |
-| Évaluation par maladie, 3 relations | ≈ 12 min |
-| **Total mur** | **1 h 14 min 32** |
-| Mémoire | 11,85 Go / 32 demandés (37 %) |
-| CPU | 67,7 % d'efficacité sur 8 cœurs |
+| Preparation (graph, split, profiles) | ≈ 2 min, of which 9 s for `sim_all_etypes` |
+| Pretraining, 2 epochs = 10,280 steps | 55 min 42 (0.325 s/step) |
+| Finetuning, 500 epochs | 2–3 min (≈ 0.25 s/epoch) |
+| Per-disease evaluation, 3 relations | ≈ 12 min |
+| **Total wall time** | **1 h 14 min 32** |
+| Memory | 11.85 GB / 32 requested (37 %) |
+| CPU | 67.7 % efficiency on 8 cores |
 
-Résultat : `Testing Micro AUPRC 0.7771` (AUROC 0,7962 ; macro AUPRC 0,7489).
-Publié pour TxGNN/PrimeKG : 0,7990 [0,7904 – 0,8075]. **Hors IC, −2,2 points.**
+Result: `Testing Micro AUPRC 0.7771` (AUROC 0.7962; macro AUPRC 0.7489).
+Published for TxGNN/PrimeKG: 0.7990 [0.7904 – 0.8075]. **Outside the CI, −2.2 points.**
 
-Évaluation par maladie (base de hasard 0,0071) : contre-indication 0,0846 (1 084 maladies),
-indication 0,0517 (1 165), usage hors indication 0,0586 (540).
+Per-disease evaluation (chance level 0.0071): contraindication 0.0846 (1,084 diseases),
+indication 0.0517 (1,165), off-label use 0.0586 (540).
 
-### Deux corrections à des hypothèses antérieures
+### Two corrections to earlier assumptions
 
-1. **Le pré-entraînement n'est pas mutualisable entre graines.** Le graphe pré-entraîné
-   vient de `df_train`, donc du découpage, donc de la graine ; et il prend les fiches de
-   nœuds en entrée, donc dépend du bras. Chaque couple (bras, graine) paie ses 55 min :
-   15 pré-entraînements, pas 3. Soit ≈ 18 h 30 en série.
-2. **`train_pkg.py` ne recharge jamais un pré-entraînement existant.** Il appelle
-   toujours `model.pretrain(...)` et n'appelle `load_pretrained` qu'après l'affinage,
-   pour l'évaluation (l. 105). Relancer le script repaie le pré-entraînement.
+1. **Pretraining cannot be shared between seeds.** The pretraining graph comes from
+   `df_train`, hence from the split, hence from the seed; and it takes the node
+   features as input, hence depends on the arm. Each (arm, seed) pair pays its own
+   55 min: 15 pretrainings, not 3. That is ≈ 18 h 30 in series.
+2. **`train_pkg.py` never reloads an existing pretraining.** It always calls
+   `model.pretrain(...)` and only calls `load_pretrained` after finetuning, for the
+   evaluation (l. 105). Restarting the script pays for pretraining again.
 
-### Ce que le script écrit, et ce qu'il n'écrit pas
+### What the script writes, and what it does not
 
-Écrit : `pretrain/{model.pt, best_model.pt, checkpoint.pt, node_embs.pt, config.pkl}`,
-`finetune/{model.pt, node_embs.pt, config.pkl}` (poids de meilleure validation,
-via `best_model = deepcopy(model)` à chaque validation améliorée, TxGNN.py:312),
-et `test_set` — un pickle de 812 Mo de l'évaluation par maladie, sans extension.
+Written: `pretrain/{model.pt, best_model.pt, checkpoint.pt, node_embs.pt, config.pkl}`,
+`finetune/{model.pt, node_embs.pt, config.pkl}` (best validation weights, through
+`best_model = deepcopy(model)` at each improved validation, TxGNN.py:312),
+and `test_set`, an 812 MB pickle of the per-disease evaluation, without extension.
 
-**N'écrit pas** : le `Testing Micro AUPRC`, les AUPRC par relation, les pertes par époque.
-Tout cela n'existe que dans le log SLURM. Le log *est* le résultat ; `/scratch` est purgeable.
+**Not written**: the `Testing Micro AUPRC`, the per-relation AUPRCs, the per-epoch losses.
+All of these exist only in the SLURM log. The log *is* the result; `/scratch` can be purged.
 
-### Deux régimes d'évaluation, facteur 70 entre leurs bases de hasard
+### Two evaluation regimes, a factor of 70 between their chance levels
 
-- `finetune` → test équilibré, 1 négatif par positif, hasard = 0,50. C'est le régime du
-  0,8264 publié.
-- `eval_disease_centric` → 8,83 positifs pour 1 234,85 négatifs par maladie, prévalence
-  0,71 %, hasard = 0,0071.
+- `finetune` → balanced test, 1 negative per positive, chance = 0.50. This is the regime
+  of the published 0.8264.
+- `eval_disease_centric` → 8.83 positives for 1,234.85 negatives per disease, prevalence
+  0.71 %, chance = 0.0071.
 
-Un « 0,83 » et un « 0,08 » peuvent décrire le même modèle. Toujours énoncer le protocole.
+A "0.83" and a "0.08" can describe the same model. Always state the protocol.

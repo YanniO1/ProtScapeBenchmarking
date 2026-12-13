@@ -148,7 +148,7 @@ class AbmilGradient(unittest.TestCase):
         The gradient exists (the correct version does write the raw tensor): only
         the second check of ``assert_abmil_trains`` must trigger.
         """
-        with self.assertRaisesRegex(AssertionError, "n'ont pas bouge"):
+        with self.assertRaisesRegex(AssertionError, "did not move despite the gradient"):
             assert_abmil_trains(step_correct, abmil_in_optimizer=False)
 
     def test_reusing_output_across_iterations_fails(self):

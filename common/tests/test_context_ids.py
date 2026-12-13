@@ -118,7 +118,7 @@ class KeyResolution(unittest.TestCase):
         emb, names, cids, n_genes = _synthetic.make(0, int_ids=True)
         cids2 = [cids[0], str(cids[0])] + cids[2:]       # 140 et "140"
         emb["140"], names["140"] = emb[cids[1]], names[cids[1]]
-        with self.assertRaisesRegex(FeatureBuildError, "collision"):
+        with self.assertRaisesRegex(FeatureBuildError, "collide"):
             build_feature_set(emb, names, cids2, dim=8, expect=Expect(_synthetic.N_CTX, _synthetic.DIM_IN, n_genes))
 
 
