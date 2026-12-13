@@ -1,4 +1,4 @@
-"""Tests de ``injection/match.py`` : appariement par symbole en majuscules (§2.3, coverage.py)."""
+"""Tests of ``injection/match.py``: matching by uppercase symbol (§2.3, coverage.py)."""
 
 import sys
 import unittest
@@ -38,7 +38,7 @@ class Match(unittest.TestCase):
         self.assertEqual(sorted(rep.ambiguous_protscape), ["X", "x"])
 
     def test_two_genes_on_one_node_are_reported_and_dropped(self):
-        # identifiant NCBI partage : preprocess_kg fusionne les deux symboles en un noeud ; aucun n'est choisi
+        # shared NCBI identifier: preprocess_kg merges the two symbols into one node; neither is chosen
         feat_rows, node_rows, rep = match_symbols(["A", "B", "C"], {"A": [4], "B": [4], "C": [6]})
         self.assertEqual(feat_rows.tolist(), [2])
         self.assertEqual(node_rows.tolist(), [6])
@@ -46,7 +46,7 @@ class Match(unittest.TestCase):
         self.assertEqual(rep.n_matched, 1)
 
     def test_build_prime_index_joins_df_ids_with_node_table(self):
-        # model.df : ids en texte flottant ("9796.0"), idx en flottant, AUCUNE colonne de nom
+        # model.df: ids as float text ("9796.0"), float idx, NO name column
         df = pd.DataFrame({
             "x_type": ["gene/protein", "drug", "gene/protein", "gene/protein"],
             "x_id": ["7124.0", "DB00945", "348.0", "672.0"],
@@ -55,7 +55,7 @@ class Match(unittest.TestCase):
             "y_id": ["1234", "7124.0", "672.0", "99"],
             "y_idx": ["2.0", "7.0", "4.0", "5.0"],
         })
-        # node.csv : ids sans ".0", symboles en casse quelconque, un noeud absent du graphe (ZZZ), un autre type
+        # node.csv: ids without ".0", symbols in arbitrary case, one node absent from the graph (ZZZ), another type
         nodes = pd.DataFrame({
             "node_id": ["7124", "348", "672", "555", "DB00945"],
             "node_type": ["gene/protein"] * 4 + ["drug"],
@@ -64,7 +64,7 @@ class Match(unittest.TestCase):
         self.assertEqual(build_prime_index(df, nodes), {"TNF": [7], "APOE": [3], "BRCA1": [4]})
 
     def test_build_prime_index_keeps_shared_id_symbols_apart(self):
-        # deux symboles, un meme node_id : meme idx, c'est match_symbols qui le signale
+        # two symbols, one same node_id: same idx, it is match_symbols that flags it
         df = pd.DataFrame({"x_type": ["gene/protein"], "x_id": ["10.0"], "x_idx": ["0.0"],
                            "y_type": ["disease"], "y_id": ["1"], "y_idx": ["0.0"]})
         nodes = pd.DataFrame({"node_id": ["10", "10"], "node_type": ["gene/protein"] * 2, "node_name": ["AA", "BB"]})
@@ -85,7 +85,7 @@ FEATURES = Path(f"{_CAGNN_ROOT}/features/genes.txt")
 @unittest.skipUnless((KG1 / "node.csv").exists() and (KG1 / "kg_directed.csv").exists() and FEATURES.exists(),
                      "vraies donnees absentes (kg1 ou features/genes.txt)")
 class RealData(unittest.TestCase):
-    """Structure REELLE : node.csv (tabulations) + kg_directed.csv (ce que TxData met dans model.df). CPU, sans entrainement."""
+    """REAL structure: node.csv (tabs) + kg_directed.csv (what TxData puts in model.df). CPU, no training."""
 
     @classmethod
     def setUpClass(cls):

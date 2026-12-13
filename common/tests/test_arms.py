@@ -1,4 +1,4 @@
-"""Tests de ``runner/arms.py`` : composition des bras et decodage du tableau SLURM."""
+"""Tests of ``runner/arms.py``: arm composition and SLURM array decoding."""
 
 import sys
 import unittest
@@ -46,7 +46,7 @@ class Arms(unittest.TestCase):
         d, e = decode_task(3), decode_task(4)
         self.assertEqual((d.arm.key, e.arm.key, d.seed), ("D", "E", e.seed))
         self.assertEqual(d.abmil_seed, e.abmil_seed)
-        self.assertEqual(decode_task(1).perm_seed, e.perm_seed)  # B et E, meme graine
+        self.assertEqual(decode_task(1).perm_seed, e.perm_seed)  # B and E, same seed
 
     def test_reference_protocol_flags(self):
         c = decode_task(0)
@@ -54,7 +54,7 @@ class Arms(unittest.TestCase):
 
 
 class ExploratoryArms(unittest.TestCase):
-    """F et G : indices a partir de 25, A..E inchanges. Bras decides apres les resultats (exploratoires)."""
+    """F and G: indices starting at 25, A..E unchanged. Arms decided after the results (exploratory)."""
 
     def test_old_indices_are_unchanged(self):
         self.assertEqual([(decode_task(i).arm.key, decode_task(i).seed) for i in (0, 1, 3, 4, 5, 13, 24)],
@@ -116,7 +116,7 @@ class ReducedPlan(unittest.TestCase):
         txt = (ROOT / "slurm" / "run_arm.sbatch").read_text()
         for i in reduced_plan_tasks():
             c = decode_task(i)
-            self.assertRegex(txt, rf"(?<!\d){i}\s+\|\s+{c.arm.key}\s+\|\s+{c.seed}\b", f"tache {i} absente ou fausse dans le tableau")
+            self.assertRegex(txt, rf"(?<!\d){i}\s+\|\s+{c.arm.key}\s+\|\s+{c.seed}\b", f"task {i} missing or wrong in the table")
 
 
 class ParserKnowsTheArm(unittest.TestCase):

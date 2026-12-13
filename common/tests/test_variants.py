@@ -1,6 +1,6 @@
-"""Tests des bras exploratoires F (« constant ») et G (« ProtScape + hasard »), ``injection/variants.py``.
+"""Tests of the exploratory arms F ("constant") and G ("ProtScape + random"), ``injection/variants.py``.
 
-Ces bras ont ete decides APRES avoir vu les resultats des graines 1 a 3 : ils sont exploratoires.
+These arms were decided AFTER seeing the results of seeds 1 to 3: they are exploratory.
 """
 
 import json
@@ -71,13 +71,13 @@ class ConstantArmF(unittest.TestCase):
         v = constant_vector(self.base).double()
         raw = constant_vector(self.base, rescale=False).double()
         cos = float((v * raw).sum() / (v.norm() * raw.norm()))
-        self.assertGreater(cos, 0.999999)  # meme direction : une simple homothetie de la moyenne
+        self.assertGreater(cos, 0.999999)  # same direction: just a scaling of the mean
         self.assertAlmostEqual(float(v.pow(2).mean().sqrt()), float(self.base.double().std()), delta=1e-7)
 
     def test_rescaling_is_needed_the_raw_mean_is_about_170_times_too_small(self):
         raw = constant_vector(self.base, rescale=False).double().pow(2).mean().sqrt()
         ratio = float(self.base.double().std() / raw)
-        self.assertGreater(ratio, 0.5 * np.sqrt(N))   # ~ sqrt(N) = 63 pour N = 4000 ; ~166 pour 27 610
+        self.assertGreater(ratio, 0.5 * np.sqrt(N))   # ~ sqrt(N) = 63 for N = 4000; ~166 for 27,610
         self.assertLess(ratio, 2.0 * np.sqrt(N))
 
     def test_a_zero_mean_is_refused_instead_of_dividing_by_zero(self):
@@ -91,7 +91,7 @@ class MixArmG(unittest.TestCase):
         self.other = xavier(50, D, 2)
         rows = np.sort(np.random.default_rng(0).choice(N, size=2400, replace=False))
         self.rows = torch.as_tensor(rows)
-        # ProtScape factice a l'echelle cible, INDEPENDANT du Xavier (c'est l'hypothese de l'echelle 1/sqrt(2))
+        # dummy ProtScape at the target scale, INDEPENDENT of Xavier (the assumption of the 1/sqrt(2) scale)
         rng = np.random.default_rng(5)
         self.mean = torch.from_numpy(rng.standard_normal((len(rows), D)) * TARGET_STD).float()
         self.G = graph(self.base, self.other)
@@ -115,7 +115,7 @@ class MixArmG(unittest.TestCase):
 
     def test_both_components_weigh_the_same(self):
         xs = self.base[self.rows].double()
-        c = (self.mixed.double() * xs).sum() / xs.pow(2).sum()           # part de Xavier dans le melange
+        c = (self.mixed.double() * xs).sum() / xs.pow(2).sum()           # share of Xavier in the mix
         d = (self.mixed.double() * self.mean.double()).sum() / self.mean.double().pow(2).sum()
         self.assertAlmostEqual(float(c), 1 / np.sqrt(2), delta=0.02)
         self.assertAlmostEqual(float(d), 1 / np.sqrt(2), delta=0.02)
@@ -138,7 +138,7 @@ class ArmDefinitions(unittest.TestCase):
             self.assertTrue(ARMS[k].needs_features)
 
     def test_plan_for_F_is_none_and_for_G_is_the_unpermuted_mean(self):
-        class Feats:  # le strict necessaire de LoadedFeatures pour la moyenne
+        class Feats:  # the strict minimum of LoadedFeatures for the mean
             mean = np.arange(12, dtype=np.float32).reshape(4, 3)
         self.assertIsNone(make_plan(ARMS["F"], Feats, np.arange(2), np.arange(2), 0))
         plan = make_plan(ARMS["G"], Feats, np.array([2, 0]), np.array([7, 9]), 0)

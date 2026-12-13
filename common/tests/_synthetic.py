@@ -1,17 +1,17 @@
-"""Petits embeddings synthetiques pour tester ``features/`` sans le fichier de 6,9 Go."""
+"""Small synthetic embeddings to test ``features/`` without the 6.9 GB file."""
 
 import numpy as np
 
-# Un sac de taille 1 (G_ONE), un gene present dans tous les contextes (G_ALL) : bornes des sacs.
+# A size-1 bag (G_ONE), a gene present in every context (G_ALL): bag size extremes.
 N_CTX, DIM_IN, N_POOL = 5, 16, 30
 
 
 def make(seed=0, col_offset=3.0, int_ids=False):
-    """Renvoie ``(embeddings, names, cell_ids, n_genes)``.
+    """Returns ``(embeddings, names, cell_ids, n_genes)``.
 
-    ``col_offset`` : decalage constant par colonne ajoute aux embeddings. Il rend les
-    moyennes par colonne non nulles, ce qui est le cas realiste (et celui ou l'ancien
-    ordre echelle-puis-centrage ratait l'ecart-type cible).
+    ``col_offset``: constant per-column offset added to the embeddings. It makes the
+    column means non-zero, which is the realistic case (and the one where the old
+    scale-then-centre order missed the target standard deviation.
     """
     rng = np.random.default_rng(seed)
     # int_ids : identifiants entiers non tries, comme cell_ids dans protein_embeddings.pt
@@ -25,7 +25,7 @@ def make(seed=0, col_offset=3.0, int_ids=False):
         chosen = [g for g in chosen if g != "G_ONE"]
         chosen.append("G_ALL")
         if ci == 0:
-            chosen.append("G_ONE")  # present dans ce seul contexte : sac de taille 1
+            chosen.append("G_ONE")  # present in this single context: size-1 bag
         names[cid] = chosen
         emb[cid] = (rng.normal(size=(len(chosen), DIM_IN)) + offset).astype(np.float32)
     n_genes = len({g for v in names.values() for g in v})

@@ -1,7 +1,7 @@
-"""Tests des bras exploratoires J et K (``injection/h1.py``) avec les VRAIES couches ``HeteroRGCNLayer`` et le VRAI
-``HeteroRGCN.forward`` / ``forward_minibatch`` de ``txgnn`` (le predicteur est remplace par un stub qui rend ``h``).
+"""Tests of the exploratory arms J and K (``injection/h1.py``) with the REAL ``HeteroRGCNLayer`` layers and the REAL
+``HeteroRGCN.forward`` / ``forward_minibatch`` of ``txgnn`` (the predictor is replaced by a stub that returns ``h``).
 
-Ces bras ont ete decides APRES avoir vu les resultats des bras A a G : exploratoires (``TxGNN/docs/arms-jk.md``).
+These arms were decided AFTER seeing the results of arms A to G: exploratory (``TxGNN/docs/arms-jk.md``).
 """
 
 import copy
@@ -42,7 +42,7 @@ D = 8
 
 
 def toy_graph(inp_gene=None, inp_drug=None):
-    """D - g1 (cible) ; g1 - g2 (PPI, deux sens) ; aucun autre chemin. Noeuds : drug 0 ; genes 0 (g1) et 1 (g2)."""
+    """D - g1 (target); g1 - g2 (PPI, both directions); no other path. Nodes: drug 0; genes 0 (g1) and 1 (g2)."""
     d = {(DRUG, "drug_protein", GENE): ([0], [0]), (GENE, "rev_drug_protein", DRUG): ([0], [0]),
          (GENE, "protein_protein", GENE): ([0, 1], [1, 0])}
     G = dgl.heterograph({k: (torch.tensor(a), torch.tensor(b)) for k, (a, b) in d.items()}, num_nodes_dict={DRUG: 1, GENE: 2})
@@ -163,7 +163,7 @@ class Bigger(unittest.TestCase):
                 if t in h and t in output_nodes:
                     self.assertTrue(torch.allclose(h[t], full[t][output_nodes[t]], atol=1e-5), t)
                     checked += len(output_nodes[t])
-        self.assertGreater(non_identity, 0, "aucun lot ou NID differe de la position locale : test vide")
+        self.assertGreater(non_identity, 0, "no batch where NID differs from the local position: empty test")
         self.assertEqual(checked, 130)
 
     def test_selecting_z_by_local_position_instead_of_original_id_would_be_detected(self):
@@ -213,12 +213,12 @@ class Bigger(unittest.TestCase):
         self.assertIn("h1_inject.z", sd)
         fresh = make_stub(seed=0)
         fresh.layer1.load_state_dict(self.stub.layer1.state_dict())
-        inject(fresh, torch.zeros(90, D), scale=1.0, seed=99)   # autre P, autre z : doivent etre ECRASES par le chargement
+        inject(fresh, torch.zeros(90, D), scale=1.0, seed=99)   # different P, different z: must be OVERWRITTEN by the load
         fresh.layer2.load_state_dict(sd)
         got = forward_full(fresh, self.G)
         for k in ref:
             self.assertTrue(torch.equal(ref[k], got[k]), k)
-        # copie profonde (best_model) : son propre P, insensible a la suite de l'entrainement
+        # deep copy (best_model): its own P, unaffected by the rest of training
         best = copy.deepcopy(self.stub)
         with torch.no_grad():
             inj.P.weight.mul_(0.0)
@@ -242,7 +242,7 @@ class SeedsAndCalibration(unittest.TestCase):
         out = {}
         for arm in "AJK":
             torch.manual_seed(11)
-            stub = make_stub(seed=11)       # reinitialise le generateur global et tire les poids partages
+            stub = make_stub(seed=11)       # resets the global generator and draws the shared weights
             torch.manual_seed(11)
             _ = torch.rand(1)                # etat commun avant l'injection
             if arm != "A":
@@ -257,7 +257,7 @@ class SeedsAndCalibration(unittest.TestCase):
                 self.assertTrue(torch.equal(out["A"][0][k], out[arm][0][k]), (arm, k))
             for k in out["A"][1]:
                 self.assertTrue(torch.equal(out["A"][1][k], out[arm][1][k]), (arm, k))
-            self.assertTrue(torch.equal(out["A"][2], out[arm][2]), f"le tirage suivant differe pour {arm}")
+            self.assertTrue(torch.equal(out["A"][2], out[arm][2]), f"the next draw differs for {arm}")
 
     def test_calibration_makes_rms_of_Pz_equal_to_rms_of_h1_on_covered_genes(self):
         G = Bigger.graph()
@@ -293,7 +293,7 @@ class SeedsAndCalibration(unittest.TestCase):
         self.assertTrue(all(not torch.equal(zj[r], zk[r]) for r in rows))                               # aucun point fixe
         self.assertAlmostEqual(rms(zj[rows]), 1.0, places=5)
         self.assertAlmostEqual(rms(zk[rows]), 1.0, places=5)
-        self.assertTrue(np.array_equal(pk.mean, pb.mean))          # meme permutation que B, a graine egale
+        self.assertTrue(np.array_equal(pk.mean, pb.mean))          # same permutation as B, at equal seed
 
 
 class ArmDefinitions(unittest.TestCase):

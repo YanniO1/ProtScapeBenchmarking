@@ -1,9 +1,9 @@
-"""Tests de ``injection/attach.py`` et ``injection/plan.py``.
+"""Tests of ``injection/attach.py`` and ``injection/plan.py``.
 
-Un faux ``HeteroRGCN`` reproduit le contrat que le branchement exploite dans TxGNN :
-``model(G, neg_G, pretrain_mode=..., mode=...)`` lit ``G.nodes[...].data['inp']`` ; la
-boucle d'affinage cree un AdamW sur ``model.parameters()`` ; le meilleur modele est une
-``copy.deepcopy``. Rien ici n'importe ``txgnn``.
+A fake ``HeteroRGCN`` reproduces the contract the wiring relies on in TxGNN:
+``model(G, neg_G, pretrain_mode=..., mode=...)`` reads ``G.nodes[...].data['inp']``; the
+finetuning loop builds an AdamW on ``model.parameters()``; the best model is a
+``copy.deepcopy``. Nothing here imports ``txgnn``.
 """
 
 import copy
@@ -36,7 +36,7 @@ SIZES = [1, 3, 5, 2]
 
 
 class FakeRGCN(nn.Module):
-    """Meme contrat d'appel que HeteroRGCN.forward : (G, neg_G, ..., pretrain_mode, mode)."""
+    """Same call contract as HeteroRGCN.forward: (G, neg_G, ..., pretrain_mode, mode)."""
 
     def __init__(self):
         super().__init__()
@@ -70,7 +70,7 @@ class StaticInjection(unittest.TestCase):
         got = G.nodes[NT].data["inp"]
         self.assertTrue(torch.equal(got[NODE_ROWS], feats))
         keep = torch.tensor([0, 3, 5, 7])
-        self.assertTrue(torch.equal(got[keep], base[keep]))  # le meme Xavier que le bras A
+        self.assertTrue(torch.equal(got[keep], base[keep]))  # the same Xavier as arm A
 
     def test_attention_init_does_not_consume_global_rng(self):
         torch.manual_seed(123)
@@ -104,7 +104,7 @@ class TrainableAttention(unittest.TestCase):
         ids = {id(p) for p in self.model.parameters()}
         self.assertTrue(all(id(p) in ids for p in self.abmil.parameters()))
 
-    def test_attention_trains_through_the_hook(self):  # pieges 1 et 2 ensemble, sur 3 passages
+    def test_attention_trains_through_the_hook(self):  # traps 1 and 2 together, over 3 passes
         before = [p.detach().clone() for p in self.abmil.parameters()]
         opt = torch.optim.AdamW(self.model.parameters(), lr=5e-2)  # comme TxGNN.finetune
         for _ in range(3):
@@ -121,13 +121,13 @@ class TrainableAttention(unittest.TestCase):
         self.assertTrue(torch.equal(self.G.nodes[NT].data["inp"][keep], self.base[keep]))
 
     def test_best_model_copy_uses_its_own_attention(self):
-        """deepcopy (best_model) doit evaluer avec SES poids, pas ceux de l'attention courante."""
+        """deepcopy (best_model) must evaluate with ITS weights, not the current attention's."""
         opt = torch.optim.AdamW(self.model.parameters(), lr=5e-2)
         self._epoch(self.model, opt)
         best = copy.deepcopy(self.model)
         self.assertIsNot(best.injector.abmil, self.model.injector.abmil)
         ref = best(self.G).detach().clone()
-        with torch.no_grad():  # l'attention courante continue d'evoluer apres la copie
+        with torch.no_grad():  # the current attention keeps evolving after the copy
             for p in self.model.injector.abmil.parameters():
                 p.add_(torch.randn_like(p))
         self.assertTrue(torch.allclose(best(self.G), ref))
@@ -167,15 +167,15 @@ class Plan(unittest.TestCase):
     def test_b_is_a_permutation_without_fixed_point_of_c(self):
         c = make_plan(ARMS["C"], self.feats, self.frows, self.nrows, 1).mean
         b = make_plan(ARMS["B"], self.feats, self.frows, self.nrows, 1).mean
-        self.assertTrue(np.array_equal(np.sort(b, axis=0), np.sort(c, axis=0)))   # meme distribution
-        self.assertTrue(np.all(np.any(b != c, axis=1)))                           # aucun gene ne garde le sien
+        self.assertTrue(np.array_equal(np.sort(b, axis=0), np.sort(c, axis=0)))   # same distribution
+        self.assertTrue(np.all(np.any(b != c, axis=1)))                           # no gene keeps its own
 
     def test_d_bags_restricted_to_covered_genes_and_e_is_the_control(self):
         d = make_plan(ARMS["D"], self.feats, self.frows, self.nrows, 1)
         e = make_plan(ARMS["E"], self.feats, self.frows, self.nrows, 1)
         self.assertEqual(len(d.offsets), len(self.frows) + 1)
         self.assertTrue(np.allclose(bag_means(d.instances, d.offsets), self.feats.mean[self.frows], atol=1e-5))
-        # E = les sacs de B : la moyenne des sacs de E est la moyenne permutee de B (meme graine)
+        # E = B's bags: the mean of E's bags is B's permuted mean (same seed)
         b = make_plan(ARMS["B"], self.feats, self.frows, self.nrows, 1).mean
         self.assertTrue(np.allclose(bag_means(e.instances, e.offsets), b, atol=1e-5))
         self.assertEqual(e.instances.shape, d.instances.shape)

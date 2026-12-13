@@ -1,4 +1,4 @@
-"""Tests de ``features/permutation.py`` (temoin des bras permutes, §8)."""
+"""Tests of ``features/permutation.py`` (control of the permuted arms, §8)."""
 
 import sys
 import unittest
@@ -47,9 +47,9 @@ class Permutation(unittest.TestCase):
             src = perm[g]
             self.assertTrue(np.array_equal(inst[off[g]:off[g + 1]], fs.instances[fs.offsets[src]:fs.offsets[src + 1]]))
             self.assertTrue(np.array_equal(ctx[off[g]:off[g + 1]], fs.ctx_index[fs.offsets[src]:fs.offsets[src + 1]]))
-        # meme permutation pour la moyenne et pour les sacs : la moyenne des sacs permutes est la moyenne permutee
+        # same permutation for the mean and for the bags: the mean of the permuted bags is the permuted mean
         self.assertTrue(np.allclose(bag_means(inst, off), permute_mean(fs.mean, perm), atol=1e-6))
-        # la distribution des valeurs est conservee (c'est tout l'interet du temoin)
+        # the distribution of the values is preserved (that is the whole point of the control)
         self.assertTrue(np.array_equal(np.sort(inst.ravel()), np.sort(fs.instances.ravel())))
 
     def test_permuted_mean_differs_from_original_at_every_gene(self):

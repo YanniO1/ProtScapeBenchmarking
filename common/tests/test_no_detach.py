@@ -1,18 +1,18 @@
-"""Interdit ``nn.Parameter(...)`` dans ``src/`` hors des fichiers listes explicitement.
+"""Forbids ``nn.Parameter(...)`` in ``src/`` outside the files explicitly listed.
 
-Reference : docs/00-contexte.md §7.4, point 1, et §9 (« nn.Parameter(...) ne
-doit apparaitre nulle part »). ``nn.Parameter(abmil(bags))`` detache le graphe
-de calcul sans lever d'erreur et rend l'attention inerte ; la forme fautive est
-aussi celle que l'injection gelee exige, donc elle est facile a recopier.
+Reference: docs/00-contexte.md §7.4, point 1, and §9 ("nn.Parameter(...) must
+appear nowhere"). ``nn.Parameter(abmil(bags))`` detaches the computation
+graph without raising an error and makes the attention inert; the faulty form is
+also the one frozen injection requires, so it is easy to copy by mistake.
 
-Pourquoi une analyse syntaxique (``ast``) et non un simple grep : les
-docstrings de ce depot citent volontairement ``nn.Parameter(abmil(bags))`` pour
-expliquer le piege. Un grep les prendrait pour des usages. On cherche des
-*appels* : ``nn.Parameter(...)``, ``torch.nn.Parameter(...)`` et un
-``Parameter(...)`` importe a nu.
+Why a syntactic analysis (``ast``) and not a plain grep: this repository's
+docstrings deliberately quote ``nn.Parameter(abmil(bags))`` to
+explain the trap. A grep would mistake them for usages. What is sought is
+*calls*: ``nn.Parameter(...)``, ``torch.nn.Parameter(...)`` and a bare
+imported ``Parameter(...)``.
 
-Un fichier ne peut figurer dans ``ALLOWED`` qu'avec une justification ecrite en
-face. Au depart la liste est vide : aucun code de ``src/`` n'en a besoin.
+A file can appear in ``ALLOWED`` only with a written justification next to
+it. The list starts empty: no code in ``src/`` needs it.
 """
 
 import ast
@@ -23,13 +23,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
 
-# Chemins relatifs a src/, un par ligne, avec la raison. Vide = aucune exception.
+# Paths relative to src/, one per line, with the reason. Empty = no exception.
 ALLOWED = frozenset({
 })
 
 
 def find_parameter_calls(source: str):
-    """Numeros de ligne des appels a ``Parameter`` / ``*.Parameter`` dans ``source``."""
+    """Line numbers of calls to ``Parameter`` / ``*.Parameter`` in ``source``."""
     lines = []
     for node in ast.walk(ast.parse(source)):
         if isinstance(node, ast.Call):
@@ -41,7 +41,7 @@ def find_parameter_calls(source: str):
 
 
 def scan(src_root: Path, allowed=ALLOWED):
-    """``fichier:ligne`` de chaque appel a Parameter hors des fichiers autorises."""
+    """``file:line`` of each call to Parameter outside the allowed files."""
     offenders = []
     for path in sorted(src_root.rglob("*.py")):
         rel = path.relative_to(src_root).as_posix()
@@ -59,10 +59,10 @@ class NoDetach(unittest.TestCase):
                                         + ", ".join(offenders))
 
     def test_src_is_actually_scanned(self):
-        """Garde contre un passage a vide : le scan doit voir des fichiers de src/."""
+        """Guard against a pass that checks nothing: the scan must see files of src/."""
         self.assertGreater(len(list(SRC.rglob("*.py"))), 0)
 
-    # --- Le detecteur lui-meme, dans les deux sens.
+    # --- The detector itself, in both directions.
 
     def test_detector_finds_the_faulty_forms(self):
         for code in ("import torch.nn as nn\nx = nn.Parameter(abmil(bags))\n",
@@ -75,7 +75,7 @@ class NoDetach(unittest.TestCase):
         self.assertEqual(find_parameter_calls(code), [])
 
     def test_allowlist_is_honoured_and_offenders_reported(self):
-        """Sur un faux src/ : le fichier fautif est signale, le meme fichier liste ne l'est plus."""
+        """On a fake src/: the faulty file is flagged, the same file once listed is not any more."""
         import tempfile
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)

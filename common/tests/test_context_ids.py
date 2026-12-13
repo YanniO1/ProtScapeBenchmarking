@@ -1,10 +1,10 @@
-"""Identifiants de contexte ENTIERS (``cell_ids`` de ``protein_embeddings.pt``) dans ``features/``.
+"""INTEGER context identifiers (``cell_ids`` of ``protein_embeddings.pt``) in ``features/``.
 
-Contexte : le premier lancement reel de ``features.sbatch`` a pris les 207 contextes, passe tous les
-controles et les post-conditions, puis plante a l'ecriture : ``ctx_names`` contenait des entiers
-(``TypeError: sequence item 0: expected str instance, int found``) et le dossier de sortie est reste a
-moitie ecrit. Ces tests figent la correction : conversion en texte a UN seul endroit, coherente avec
-``ctx_index`` (indice de position, independant du type) et avec les lectures en aval.
+Context: the first real launch of ``features.sbatch`` took the 207 contexts, passed every
+check and post-condition, then crashed while writing: ``ctx_names`` contained integers
+(``TypeError: sequence item 0: expected str instance, int found``) and the output folder was left
+half-written. These tests lock in the fix: conversion to text in ONE place, consistent with
+``ctx_index`` (a position index, independent of type) and with downstream reads.
 """
 
 import json
@@ -42,7 +42,7 @@ class IntegerContextIds(unittest.TestCase):
         self.assertEqual(fs.ctx_names, [str(c) for c in cids])
 
     def test_save_with_integer_ids_regression(self):
-        """Le cas exact du plantage : save() ne doit plus lever, et tout doit se relire."""
+        """The exact crash case: save() must no longer raise, and everything must reload."""
         fs, (_, _, cids, _) = _build(True)
         with tempfile.TemporaryDirectory() as d:
             fs.save(d)
@@ -59,7 +59,7 @@ class IntegerContextIds(unittest.TestCase):
                                      "mean.npy", "proj.npy", "shift.npy", "transform.json"]))
 
     def test_integer_and_text_ids_give_identical_features(self):
-        """Meme ordre de contextes => memes features, meme ctx_index : la conversion est coherente."""
+        """Same context order => same features, same ctx_index: the conversion is consistent."""
         a, _ = _build(True)
         b, _ = _build(False)
         for name in ("offsets", "instances", "ctx_index", "mean", "shift"):
@@ -69,12 +69,12 @@ class IntegerContextIds(unittest.TestCase):
 
     def test_ctx_index_is_a_position_in_cell_ids_not_a_name(self):
         fs, (_, names, cids, _) = _build(True)
-        g = fs.genes.index("G_ALL")  # present dans tous les contextes
+        g = fs.genes.index("G_ALL")  # present in every context
         s, e = fs.offsets[g], fs.offsets[g + 1]
         self.assertEqual(fs.ctx_index[s:e].tolist(), list(range(len(cids))))  # positions 0..4, pas 140, 64, ...
 
     def test_save_converts_every_name_to_text(self):
-        """save() convertit en texte meme un FeatureSet construit a la main avec des types quelconques."""
+        """save() converts to text even a FeatureSet built by hand with arbitrary types."""
         fs, _ = _build(True)
         fs.ctx_names = [140, 64.0, None, "x", 5]
         fs.genes = [1.5, None] + fs.genes[2:]
@@ -84,12 +84,12 @@ class IntegerContextIds(unittest.TestCase):
 
     def test_save_prepares_text_before_creating_any_file(self):
         fs, _ = _build(True)
-        fs.scale = "pas un nombre"                       # float() leve avant toute ecriture
+        fs.scale = "not a number"                       # float() raises before any write
         with tempfile.TemporaryDirectory() as d:
             out = Path(d) / "features"
             with self.assertRaises(ValueError):
                 fs.save(str(out))
-            self.assertFalse(out.exists())               # aucun dossier a moitie ecrit
+            self.assertFalse(out.exists())               # no half-written folder
 
 
 class KeyResolution(unittest.TestCase):

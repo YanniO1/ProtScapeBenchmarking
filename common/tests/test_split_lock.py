@@ -1,16 +1,16 @@
-"""Teste ``runner.train.split_lock`` avec DEUX PROCESSUS sur /scratch (GPFS), pas sur un faux dossier.
+"""Tests ``runner.train.split_lock`` with TWO PROCESSES on /scratch (GPFS), not on a fake folder.
 
-Pourquoi : les 5 bras d'une meme graine partagent le dossier de decoupage ; sans verrou
-effectif, deux taches du tableau le creeraient en meme temps. Un verrou dont on n'a pas
-verifie qu'il exclut ne vaut rien.
+Why: the 5 arms of the same seed share the split folder; without an effective
+lock, two array tasks would create it at the same time. A lock no one has
+checked actually excludes is worthless.
 
-Ce que ce test PROUVE : deux processus du meme noeud ne tiennent jamais le verrou en meme
-temps, et un acces non bloquant echoue pendant qu'il est tenu. Ce qu'il ne prouve PAS : la
-coherence entre NOEUDS differents (les taches du tableau tournent sur des noeuds de calcul
-distincts). Pour cela on ne s'appuie que sur le type de systeme de fichiers (GPFS, monte sans
-``localflock``, voir ``findmnt``) ; un test inter-noeuds exigerait un job, non lance.
+What this test PROVES: two processes on the same node never hold the lock at the same
+time, and a non-blocking access fails while it is held. What it does NOT prove: the
+consistency across DIFFERENT nodes (the array's tasks run on distinct compute
+nodes). For that, the only support is the filesystem type (GPFS, mounted without
+``localflock``, see ``findmnt``); a cross-node test would need a job, not launched.
 
-Le dossier de test est cree sous $CAGNN_ROOT/ puis supprime. Ignore si /scratch est absent.
+The test folder is created under $CAGNN_ROOT/ then removed. Skipped if /scratch is absent.
 """
 
 import fcntl
@@ -53,7 +53,7 @@ class SplitLock(unittest.TestCase):
             args = lambda tag, hold: [py, "-I", "-c", CHILD, str(ROOT / "src"), d, tag, str(hold), log]  # noqa: E731
             p1 = subprocess.Popen(args("P1", 3.0), stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
             lock = os.path.join(d, ".split_pregenerated_test_99.lock")
-            deadline = time.time() + 60  # laisser P1 importer torch et prendre le verrou
+            deadline = time.time() + 60  # let P1 import torch and take the lock
             held = False
             while time.time() < deadline and not held:
                 if os.path.exists(lock):
@@ -65,14 +65,14 @@ class SplitLock(unittest.TestCase):
                             held = True  # le verrou de P1 exclut bien un acces non bloquant
                 if not held:
                     time.sleep(0.05)
-            self.assertTrue(held, "le verrou n'a jamais ete observe tenu par P1")
+            self.assertTrue(held, "the lock was never observed held by P1")
             p2 = subprocess.Popen(args("P2", 0.5), stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
             for p in (p1, p2):
                 _, err = p.communicate(timeout=120)
                 self.assertEqual(p.returncode, 0, err.decode()[-500:])
             rows = {l.split()[0]: tuple(map(float, l.split()[1:])) for l in open(log).read().splitlines()}
             (a0, a1), (b0, b1) = rows["P1"], rows["P2"]
-            self.assertGreaterEqual(b0, a1 - 1e-3, f"P2 est entre dans la section critique avant la sortie de P1 ({rows})")
+            self.assertGreaterEqual(b0, a1 - 1e-3, f"P2 entered the critical section before P1 exited ({rows})")
         finally:
             shutil.rmtree(d, ignore_errors=True)
 

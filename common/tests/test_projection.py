@@ -1,17 +1,17 @@
-"""Tests de ``features/projection.py`` et de la coherence C/D dans ``features/build.py``.
+"""Tests of ``features/projection.py`` and of the C/D consistency in ``features/build.py``.
 
-Reference : docs/00-contexte.md §7.1 (projection puis remise a l'echelle Xavier du
-type vise) et §7.5 (verification attendue : ecart-type 0,008486, centre).
+Reference: docs/00-contexte.md §7.1 (projection then rescaling to the targeted
+type's Xavier scale) and §7.5 (expected check: standard deviation 0.008486, centred).
 
-Tolerance sur l'ecart-type, et pourquoi elle n'est pas « exacte » :
+Tolerance on the standard deviation, and why it is not "exact":
 
-* la cible analytique est ``sqrt(2 / (dim + n_nodes))`` = 0,0084864... ; le contexte
-  l'ecrit « 0,008486 » (six decimales), donc on accepte un ecart de 5e-7, la demi-unite
-  de la derniere decimale, et pas plus ;
-* l'ecart-type mesure sur la moyenne derivee est stocke en float32 : on accepte
-  ``rtol = 1e-4``. C'est ~1000 fois l'erreur d'arrondi attendue (~1e-7), donc ce n'est
-  pas une marge qui cache une erreur : un vrai defaut de repere (ancien ordre
-  echelle-puis-centrage) se chiffre en pourcents, et le test le montre ci-dessous.
+* the analytical target is ``sqrt(2 / (dim + n_nodes))`` = 0.0084864...; the context note
+  writes it as "0.008486" (six decimals), so a gap of 5e-7 is accepted, the half-unit
+  of the last decimal, and no more;
+* the standard deviation measured on the derived mean is stored in float32: a
+  ``rtol = 1e-4`` is accepted. That is ~1000 times the expected rounding error (~1e-7), so it is
+  not a margin that hides an error: a real reference-frame defect (the old
+  scale-then-centre order) shows up as percents, and the test below demonstrates it.
 """
 
 import sys
@@ -55,8 +55,8 @@ class Projection(unittest.TestCase):
         self.assertTrue(np.array_equal(pj.make_projection(1536, 100, 0), expected))
 
     def test_entries_have_variance_one_over_dim_out(self):
-        # 153 600 entrees : l'ecart-type relatif de la variance estimee est ~0,36 % ;
-        # 2 % est plus de cinq fois cette incertitude.
+        # 153,600 entries: the relative standard deviation of the estimated variance is ~0.36 %;
+        # 2 % is more than five times this uncertainty.
         a = pj.make_projection(1536, 100, seed=0)
         self.assertAlmostEqual(float(a.var()) * 100, 1.0, delta=0.02)
 
@@ -95,7 +95,7 @@ class SameFrameForMeanAndInstances(unittest.TestCase):
         self.assertTrue(np.allclose(t.apply(raw_mean), fs.mean, atol=1e-5))
 
     def test_old_pipeline_missed_the_target(self):
-        """L'ancien ordre (echelle sur la moyenne brute, puis centrage) rate la cible : c'est le defaut corrige."""
+        """The old order (scale on the raw mean, then centring) misses the target: that is the fixed defect."""
         fs, emb, names, cids = _build(col_offset=3.0)
         proj = pj.make_projection(_synthetic.DIM_IN, DIM, seed=0)
         raw = {}
@@ -107,8 +107,8 @@ class SameFrameForMeanAndInstances(unittest.TestCase):
         target = pj.xavier_target_std(N_NODES, DIM)
         old = m * (target / m.std())
         old = old - old.mean(axis=0, keepdims=True)
-        self.assertLess(float(old.std()), 0.99 * target)  # plus d'1 % sous la cible
-        # ... alors que la construction actuelle la tient a rtol 1e-4 (test ci-dessus).
+        self.assertLess(float(old.std()), 0.99 * target)  # more than 1 % below the target
+        # ... whereas the current construction holds it at rtol 1e-4 (test above).
 
     def test_scale_does_not_depend_on_input_units(self):
         emb, names, cids, n_genes = _synthetic.make(0)

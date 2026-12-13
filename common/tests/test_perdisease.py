@@ -40,7 +40,7 @@ class Test1Attention(unittest.TestCase):
         x, o = toy_bags()
         m = BagClassifier(12)
         ref = m(x, o)
-        perm = torch.cat([torch.arange(o[b], o[b + 1]).flip(0) for b in range(len(o) - 1)])   # ordre inverse dans chaque sac
+        perm = torch.cat([torch.arange(o[b], o[b + 1]).flip(0) for b in range(len(o) - 1)])   # reversed order within each bag
         self.assertTrue(torch.allclose(m(x[perm], o), ref, atol=1e-5))
 
     def test_efficient_equals_explicit(self):
@@ -102,16 +102,16 @@ class Test3Permuted(unittest.TestCase):
     def test_same_vectors_different_assignment(self):
         real = I.build_variant("real", self.store, self.targets, 3)
         perm = I.build_variant("permuted", self.store, self.targets, 3)
-        self.assertEqual([len(t) for t in self.targets], [len(t) for t in self.targets])   # nb de cibles : donnee d'entree
-        # meme multiensemble de vecteurs sur TOUS les genes : la table est la meme
+        self.assertEqual([len(t) for t in self.targets], [len(t) for t in self.targets])   # number of targets: input data
+        # same multiset of vectors over ALL genes: the table is the same
         self.assertIs(real.table, perm.table)
-        # chaque gene recoit un sac different du sien (derangement)
+        # each gene receives a bag different from its own (derangement)
         pos = {int(g): i for i, g in enumerate(self.store.genes)}
         for g in self.store.genes:
             single = I.build_variant("permuted", self.store, [np.array([g])], 3).bag_rows[0]
             own = I.build_variant("real", self.store, [np.array([g])], 3).bag_rows[0]
             self.assertFalse(np.array_equal(single, own))
-        # sacs deplaces en entier : le multiensemble des sacs de genes est conserve
+        # bags moved whole: the multiset of gene bags is preserved
         allperm = I.build_variant("permuted", self.store, [np.array(self.store.genes)], 3).bag_rows[0]
         self.assertEqual(sorted(allperm.tolist()), list(range(self.store.offsets[-1])))
 
@@ -167,7 +167,7 @@ class Test5Chance(unittest.TestCase):
             sc = rng.random(n)
             m = EM.fold_metrics(sc, y, te, EM.balanced_negatives(pos, neg, r, 0, 10, 0))
             bal.append(m["bal_auprc"]); full.append(m["full_auprc"]); prev.append(m["prevalence"])
-        # 0,5 n'est que la limite : l'attendu exact d'un ordre aleatoire depend de k (plus haut pour k petit)
+        # 0.5 is only the limit: the exact expectation of a random order depends on k (higher for small k)
         self.assertAlmostEqual(float(np.mean(bal)), EM.balanced_chance(int(y.sum())), delta=0.015)
         self.assertGreater(EM.balanced_chance(int(y.sum())), 0.5)
         self.assertAlmostEqual(float(np.mean(full)), float(np.mean(prev)), delta=0.02)
@@ -260,15 +260,15 @@ class TestLabels(unittest.TestCase):
         self.assertEqual(t.drugs.tolist(), [1, 2, 3, 4])
         self.assertEqual(t.n_dropped, 0)
         self.assertEqual([x.tolist() for x in t.targets], [[10, 11], [10], [12], [10]])
-        self.assertEqual(t.n_targets_all.tolist(), [2, 1, 2, 1])      # la cible 99 compte dans le KG, pas dans le sac
+        self.assertEqual(t.n_targets_all.tolist(), [2, 1, 2, 1])      # target 99 counts in the KG, not in the bag
         t2 = L.build_drug_table(self.kg, covered=[12])
         self.assertEqual((t2.drugs.tolist(), t2.n_dropped), ([3], 3))
 
     def test_labels_and_other_counts_exclude_target_disease(self):
         t = L.build_drug_table(self.kg, covered=[10, 11, 12])
         y = L.disease_labels(self.kg, t, 50)
-        self.assertEqual(y.tolist(), [1, 1, 0, 0])                    # le medicament 9 n'est pas candidat
-        self.assertEqual(L.n_ind_other(self.kg, t, 50).tolist(), [0, 1, 1, 0])   # drug 2 : maladie 60 ; drug 3 : 60
+        self.assertEqual(y.tolist(), [1, 1, 0, 0])                    # drug 9 is not a candidate
+        self.assertEqual(L.n_ind_other(self.kg, t, 50).tolist(), [0, 1, 1, 0])   # drug 2: disease 60; drug 3: 60
         self.assertEqual(L.positives_per_disease(self.kg, t), {50: 2, 60: 2})
 
     def test_pick_secondary_by_count_only(self):
@@ -285,7 +285,7 @@ class TestLabels(unittest.TestCase):
 
 class TestTrainingLearns(unittest.TestCase):
     def test_planted_signal_real_beats_random_vectors(self):
-        """Un gene « marqueur » rend positifs les medicaments qui le ciblent ; l'ABMIL sur vecteurs reels l'apprend (CPU, ~secondes)."""
+        """A "marker" gene makes the drugs that target it positive; the ABMIL on real vectors learns it (CPU, ~seconds)."""
         rng = np.random.default_rng(0)
         G, D = 30, 8
         sizes = rng.integers(2, 6, size=G)

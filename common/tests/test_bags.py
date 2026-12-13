@@ -1,7 +1,7 @@
-"""Tests de ``features/bags.py`` et des controles de ``features/build.py``.
+"""Tests of ``features/bags.py`` and the checks of ``features/build.py``.
 
-Reference : docs/00-contexte.md §2.1 (sacs irreguliers, taille minimale 1, maximale 181,
-aucun gene dans les 207 contextes) et §7.5 (format offsets/instances).
+Reference: docs/00-contexte.md §2.1 (irregular bags, minimum size 1, maximum 181,
+no gene in all 207 contexts) and §7.5 (offsets/instances format).
 """
 
 import sys
@@ -60,7 +60,7 @@ class Index(unittest.TestCase):
         self.assertEqual(offsets.tolist(), [0, 181, 182])
         self.assertEqual(offsets.dtype, np.int64)
         self.assertEqual(int(offsets[-1]), len(order))
-        self.assertEqual(ctx_index[:181].tolist(), list(range(181)))  # ordre des contextes dans le sac
+        self.assertEqual(ctx_index[:181].tolist(), list(range(181)))  # context order within the bag
 
     def test_bag_means_matches_naive(self):
         rng = np.random.default_rng(0)
@@ -76,7 +76,7 @@ class Index(unittest.TestCase):
 
 
 class Checks(unittest.TestCase):
-    """Chacun des controles demandes fait echouer la construction, et un cas sain passe."""
+    """Each requested check makes the construction fail, and a sound case passes."""
 
     def setUp(self):
         self.emb, self.names, self.cids, self.n_genes = _synthetic.make(0)
@@ -108,7 +108,7 @@ class Checks(unittest.TestCase):
         emb = dict(self.emb)
         cid = self.cids[1]
         names[cid] = names[cid] + [names[cid][0]]
-        emb[cid] = np.vstack([emb[cid], emb[cid][:1]])  # lignes et noms restent alignes : seul le doublon est fautif
+        emb[cid] = np.vstack([emb[cid], emb[cid][:1]])  # rows and names stay aligned: only the duplicate is faulty
         with self.assertRaisesRegex(FeatureBuildError, "deux fois"):
             self._build(emb=emb, names=names)
 
@@ -117,7 +117,7 @@ class Checks(unittest.TestCase):
             self._build(expect=Expect(_synthetic.N_CTX, _synthetic.DIM_IN, self.n_genes + 1))
 
     def test_checks_survive_python_dash_O(self):
-        """Les controles ne sont pas des ``assert`` : ``python -O`` ne les supprime pas."""
+        """The checks are not ``assert``: ``python -O`` does not strip them."""
         src = (ROOT / "src" / "protscape_cagnn" / "features" / "bags.py").read_text()
         self.assertNotIn("\n    assert ", src)
         self.assertNotIn("\n        assert ", src)
