@@ -76,5 +76,5 @@ cd $CAGNN_ROOT && sbatch ProtScapeBenchmarking/common/slurm/tests.sbatch      # 
 | `scripts/` | scoring (`eval_paper_metric.py`), figures (`make_figs.py`), smoke tests, diagnostics `diagnostic/t1...t6` |
 | `slurm/` | the shared `sbatch` scripts (features, arms, scoring, tests) |
 | `patches/` | `txgnn-exclude-rev.patch`: required patch of the upstream repository |
-| `results/` | `runs.csv` and the logs of the diagnostic runs (paths as recorded at the time) |
+| `results/` | [`report.md`](results/report.md): every number of both parts with the file it comes from; `runs.csv` and the logs of the diagnostic runs (paths as recorded at the time) |
 | `docs/` | measurement notes (metric, diagnostic, known limitations) |
