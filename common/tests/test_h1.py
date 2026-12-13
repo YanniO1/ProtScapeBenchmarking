@@ -47,7 +47,7 @@ def toy_graph(inp_gene=None, inp_drug=None):
          (GENE, "protein_protein", GENE): ([0, 1], [1, 0])}
     G = dgl.heterograph({k: (torch.tensor(a), torch.tensor(b)) for k, (a, b) in d.items()}, num_nodes_dict={DRUG: 1, GENE: 2})
     g = torch.Generator().manual_seed(3)
-    gene, drug = torch.randn(2, D, generator=g), torch.randn(1, D, generator=g)   # toujours tires : les deux restent stables
+    gene, drug = torch.randn(2, D, generator=g), torch.randn(1, D, generator=g)   # always drawn: both stay stable
     G.nodes[GENE].data["inp"] = gene if inp_gene is None else inp_gene.clone()
     G.nodes[DRUG].data["inp"] = drug if inp_drug is None else inp_drug.clone()
     return G
@@ -117,7 +117,7 @@ class Toy(unittest.TestCase):
             h1 = torch.nn.functional.leaky_relu(stub.layer1(G, {t: G.nodes[t].data["inp"] for t in G.ntypes})[GENE])
             expected_in = h1 + inj.P(inj.z)
             seen = {}
-            stub.layer2.register_forward_pre_hook(lambda m, a: seen.update(h=a[1][GENE].clone()))  # apres notre hook
+            stub.layer2.register_forward_pre_hook(lambda m, a: seen.update(h=a[1][GENE].clone()))  # after our hook
             HeteroRGCN.forward(stub, G, None, return_h=True)
         self.assertTrue(torch.allclose(seen["h"], expected_in, atol=1e-6))
 
@@ -142,7 +142,7 @@ class Bigger(unittest.TestCase):
 
     def setUp(self):
         self.G = self.graph()
-        self.rows = list(range(0, 90, 2))                       # genes couverts : un sur deux
+        self.rows = list(range(0, 90, 2))                       # covered genes: one in two
         self.stub = make_stub()
         inject(self.stub, z_for(90, self.rows), scale=3.0)
 
@@ -188,7 +188,7 @@ class Bigger(unittest.TestCase):
         for phase in ("minibatch", "full"):
             for p in params:
                 p.grad = None
-            opt = torch.optim.AdamW(params, lr=1e-3)  # reconstruit a chaque phase, comme TxGNN
+            opt = torch.optim.AdamW(params, lr=1e-3)  # rebuilt at each phase, like TxGNN
             self.assertTrue(any(p is inj.P.weight for g in opt.param_groups for p in g["params"]))
             if phase == "full":
                 h = HeteroRGCN.forward(self.stub, self.G, None, return_h=True)

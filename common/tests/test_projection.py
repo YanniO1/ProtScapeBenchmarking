@@ -63,8 +63,8 @@ class Projection(unittest.TestCase):
     def test_xavier_target_std_for_gene_protein(self):
         t = pj.xavier_target_std(27671, 100)
         self.assertAlmostEqual(t, np.sqrt(2 / 27771), places=12)
-        self.assertLessEqual(abs(t - 0.008486), 5e-7)  # arrondi a six decimales du contexte (§2.3, §7.5)
-        # Les autres types (§2.3) : disease 0,0108 ; drug 0,0158.
+        self.assertLessEqual(abs(t - 0.008486), 5e-7)  # rounded to six decimals in the context note (§2.3, §7.5)
+        # The other types (§2.3): disease 0.0108; drug 0.0158.
         self.assertAlmostEqual(pj.xavier_target_std(17080, 100), 0.0108, places=4)
         self.assertAlmostEqual(pj.xavier_target_std(7957, 100), 0.0158, places=4)
 

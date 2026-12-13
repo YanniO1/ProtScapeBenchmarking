@@ -47,17 +47,17 @@ NTYPE = "gene/protein"
 @dataclass
 class MatchReport:
     n_protscape: int = 0
-    n_prime_nodes: int = 0                 # noeuds du graphe (idx distincts) portant un symbole
+    n_prime_nodes: int = 0                 # graph nodes (distinct idx) carrying a symbol
     n_matched: int = 0
-    unmatched: List[str] = field(default_factory=list)            # symbole ProtScape sans noeud PrimeKG
-    ambiguous_protscape: List[str] = field(default_factory=list)  # deux symboles -> meme cle majuscule
-    ambiguous_prime: Dict[str, List[int]] = field(default_factory=dict)  # un symbole -> plusieurs noeuds
-    shared_node: Dict[int, List[str]] = field(default_factory=dict)      # un noeud <- plusieurs symboles ProtScape
+    unmatched: List[str] = field(default_factory=list)            # ProtScape symbol with no PrimeKG node
+    ambiguous_protscape: List[str] = field(default_factory=list)  # two symbols -> same uppercase key
+    ambiguous_prime: Dict[str, List[int]] = field(default_factory=dict)  # one symbol -> several nodes
+    shared_node: Dict[int, List[str]] = field(default_factory=dict)      # one node <- several ProtScape symbols
 
     def summary(self) -> str:
-        return (f"[match] ProtScape {self.n_protscape} | noeuds PrimeKG {self.n_prime_nodes} | apparies {self.n_matched} | "
-                f"sans noeud {len(self.unmatched)} | ambigus cote ProtScape {len(self.ambiguous_protscape)} | "
-                f"ambigus cote PrimeKG {len(self.ambiguous_prime)} | noeud partage {len(self.shared_node)}")
+        return (f"[match] ProtScape {self.n_protscape} | PrimeKG nodes {self.n_prime_nodes} | matched {self.n_matched} | "
+                f"no node {len(self.unmatched)} | ambiguous ProtScape side {len(self.ambiguous_protscape)} | "
+                f"ambiguous PrimeKG side {len(self.ambiguous_prime)} | shared node {len(self.shared_node)}")
 
 
 def load_node_table(data_folder: str):
@@ -91,7 +91,7 @@ def build_prime_index(df, nodes, ntype: str = NTYPE) -> Dict[str, List[int]]:
         for nid, idx in zip(normalize_ids(sub[f"{side}_id"]), sub[f"{side}_idx"]):
             idx = int(float(idx))  # the CSV stores the idx as floats ("27422.0")
             if id2idx.setdefault(nid, idx) != idx:  # one identifier, two numbers: the graph would be inconsistent
-                raise ValueError(f"identifiant {nid!r} associe a deux idx ({id2idx[nid]} et {idx})")
+                raise ValueError(f"identifier {nid!r} associated with two idx ({id2idx[nid]} and {idx})")
     nd = nodes.loc[nodes["node_type"] == ntype, ["node_id", "node_name"]].copy()
     nd["node_id"] = normalize_ids(nd["node_id"])
     out: Dict[str, set] = defaultdict(set)

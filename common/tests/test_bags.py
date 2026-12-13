@@ -90,7 +90,7 @@ class Checks(unittest.TestCase):
         self.assertEqual(len(self._build().genes), self.n_genes)
 
     def test_wrong_number_of_contexts(self):
-        with self.assertRaisesRegex(FeatureBuildError, "contextes"):
+        with self.assertRaisesRegex(FeatureBuildError, "contexts"):
             self._build(expect=Expect(_synthetic.N_CTX + 1, _synthetic.DIM_IN, self.n_genes))
 
     def test_wrong_dimension(self):
@@ -109,7 +109,7 @@ class Checks(unittest.TestCase):
         cid = self.cids[1]
         names[cid] = names[cid] + [names[cid][0]]
         emb[cid] = np.vstack([emb[cid], emb[cid][:1]])  # rows and names stay aligned: only the duplicate is faulty
-        with self.assertRaisesRegex(FeatureBuildError, "deux fois"):
+        with self.assertRaisesRegex(FeatureBuildError, "twice"):
             self._build(emb=emb, names=names)
 
     def test_wrong_number_of_genes(self):

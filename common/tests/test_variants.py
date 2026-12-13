@@ -155,7 +155,7 @@ class RealMeanArmG(unittest.TestCase):
         base = xavier(mean.shape[0], mean.shape[1], 3) * (target / (np.sqrt(6.0 / (mean.shape[0] + mean.shape[1])) / np.sqrt(3)))
         mixed = mix_xavier_and_mean(base, mean).double()
         self.assertAlmostEqual(float(mixed.var() / target ** 2), 1.0, delta=0.01)
-        print(f"\n[reel] ecart-type du melange {float(mixed.std()):.6f} | cible {target:.6f}")
+        print(f"\n[real] mix standard deviation {float(mixed.std()):.6f} | target {target:.6f}")
 
 
 if __name__ == "__main__":

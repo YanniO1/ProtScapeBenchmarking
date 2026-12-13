@@ -28,10 +28,10 @@ class Match(unittest.TestCase):
         feat_rows, node_rows, rep = match_symbols(["A", "ZZZ", "B"], {"A": [1], "B": [2]})
         self.assertEqual(feat_rows.tolist(), [0, 2])
         self.assertEqual(rep.unmatched, ["ZZZ"])
-        self.assertIn("sans noeud 1", rep.summary())
+        self.assertIn("no node 1", rep.summary())
 
     def test_ambiguity_is_never_guessed(self):
-        # un symbole PrimeKG -> deux noeuds ; deux symboles ProtScape -> meme cle majuscule
+        # one PrimeKG symbol -> two nodes; two ProtScape symbols -> same uppercase key
         feat_rows, node_rows, rep = match_symbols(["DUP", "x", "X", "OK"], {"DUP": [1, 2], "X": [5], "OK": [9]})
         self.assertEqual(feat_rows.tolist(), [3])
         self.assertEqual(rep.ambiguous_prime, {"DUP": [1, 2]})
@@ -83,7 +83,7 @@ FEATURES = Path(f"{_CAGNN_ROOT}/features/genes.txt")
 
 
 @unittest.skipUnless((KG1 / "node.csv").exists() and (KG1 / "kg_directed.csv").exists() and FEATURES.exists(),
-                     "vraies donnees absentes (kg1 ou features/genes.txt)")
+                     "real data absent (kg1 or features/genes.txt)")
 class RealData(unittest.TestCase):
     """REAL structure: node.csv (tabs) + kg_directed.csv (what TxData puts in model.df). CPU, no training."""
 

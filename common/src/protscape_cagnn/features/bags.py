@@ -66,7 +66,7 @@ def validate_inputs(shapes: Mapping[str, Tuple[int, ...]], names: Mapping[str, S
     found in the file.
     """
     if len(cell_ids) != expect.n_contexts:
-        raise FeatureBuildError(f"{len(cell_ids)} contextes, {expect.n_contexts} attendus")
+        raise FeatureBuildError(f"{len(cell_ids)} contexts, {expect.n_contexts} expected")
     if len(set(cell_ids)) != len(cell_ids):
         raise FeatureBuildError("duplicate context identifiers in cell_ids")
     if len({str(c) for c in cell_ids}) != len(cell_ids):
@@ -77,15 +77,15 @@ def validate_inputs(shapes: Mapping[str, Tuple[int, ...]], names: Mapping[str, S
             raise FeatureBuildError(f"contexte {cid!r} absent de embeddings ou de protein_names")
         shape = tuple(shapes[cid])
         if len(shape) != 2 or shape[1] != expect.dim_in:
-            raise FeatureBuildError(f"contexte {cid!r} : forme {shape}, dimension {expect.dim_in} attendue")
+            raise FeatureBuildError(f"context {cid!r}: shape {shape}, dimension {expect.dim_in} expected")
         if len(names[cid]) != shape[0]:
             raise FeatureBuildError(
-                f"contexte {cid!r} : {len(names[cid])} noms pour {shape[0]} lignes d'embeddings "
+                f"context {cid!r}: {len(names[cid])} names for {shape[0]} embedding rows "
                 f"(len(names[cid]) != emb[cid].shape[0])")
         seen = set()
         for g in names[cid]:
             if g in seen:
-                raise FeatureBuildError(f"contexte {cid!r} : gene {g!r} present deux fois")
+                raise FeatureBuildError(f"context {cid!r}: gene {g!r} present twice")
             seen.add(g)
 
 

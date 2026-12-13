@@ -119,7 +119,7 @@ class Test3Permuted(unittest.TestCase):
         real = I.build_variant("real", self.store, self.targets, 3)
         rnd = I.build_variant("random", self.store, self.targets, 3)
         self.assertEqual([len(b) for b in real.bag_rows], [len(b) for b in rnd.bag_rows])
-        b = rnd.table[rnd.bag_rows[0]]                              # un vecteur par gene, repete
+        b = rnd.table[rnd.bag_rows[0]]                              # one vector per gene, repeated
         self.assertEqual(len({tuple(r) for r in b}), 2)
 
     def test_size_shift_reports_change(self):
