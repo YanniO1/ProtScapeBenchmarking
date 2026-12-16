@@ -1,0 +1,42 @@
+{
+  "label_rows": 24093,
+  "targets": 16380,
+  "indications": 9388,
+  "score_files": 10,
+  "score_rows": 1193550,
+  "population_counts": {
+    "all": {
+      "n": 23553,
+      "positive": 1621
+    },
+    "clean": {
+      "n": 23241,
+      "positive": 1475
+    },
+    "fold0": {
+      "n": 3933,
+      "positive": 272
+    },
+    "fold0_clean": {
+      "n": 3879,
+      "positive": 244
+    }
+  },
+  "sha256": {
+    "scores_A_1.csv.gz": "8d26a18506d7486871e9b820b5d02edec412f58172ed71e0c7073ece8916fe98",
+    "scores_A_2.csv.gz": "a85bb5f04bf64873fc1d9780068cc6b8d03e1d90294ece827f6eacc856f8fe3a",
+    "scores_A_3.csv.gz": "5265938dcb3bd67392b6a2e5c80b103b3b71bcbc067de7f1d0bba5fed7be21a9",
+    "scores_A_4.csv.gz": "534b4f2cd285c21c8ec29f04b19a3b3eaf4e60f085a1516c73711c91af45ab30",
+    "scores_A_5.csv.gz": "a11198e9d069fdca781cfbf7eeac5a2ea3b43c3b8fbf1abecf804312d37f45f0",
+    "scores_C_1.csv.gz": "a036fe27b581f214d912c286db814871a0f0d72d6a2b4d1df50018a5b4b8c310",
+    "scores_C_2.csv.gz": "5a358f51f1e5568c0e398dd3536e401fa35114995eeb797ddac59c978d150bc5",
+    "scores_C_3.csv.gz": "736ab6058d4bc390fcb75dc237f5327d95db4adc8d92933c084a52bcc9d2848d",
+    "scores_C_4.csv.gz": "e3c0e3a743b9def48f45ac4f39faf19e59ec2f3fa24531260310079cb3c9967c",
+    "scores_C_5.csv.gz": "32c050d0d51d4ddb59fb654b1480a43d4447c58ed05cccc9eea11835f93a1115",
+    "targets.csv": "94979a41745b818593aeb4d930017f9fe354946ac9631a74a266a4012f6ae2a4",
+    "indications.csv": "22de65d00d47798447efb9192462c846c6b8513c94b17c75bb2875e2da2e8cdb",
+    "benchmark_proteins.csv": "ecc3201a475c1dfbdab3e41c2f606e3f6661625258b543cced3f98fdb3e60933"
+  },
+  "ap_max_absolute_difference": 9.71445146547012e-17,
+  "auc_max_absolute_difference": 1.1102230246251565e-16
+}

@@ -1,0 +1,16 @@
+disease,candidate_count,candidate_nodes,covered,covered_positive,restricted_n,status
+EFO_0000274,1,36129.0,291,10,284.0,exploratory_unique_candidate
+EFO_0000305,1,37334.0,133,27,133.0,exploratory_unique_candidate
+EFO_0000341,1,37617.0,296,22,295.0,exploratory_unique_candidate
+EFO_0000571,0,,247,9,,skip_restriction_mapping_unresolved
+EFO_0000676,1,38024.0,227,24,225.0,exploratory_unique_candidate
+EFO_0000685,1,29078.0,244,24,230.0,exploratory_unique_candidate
+EFO_0001361,1,38437.0,297,10,297.0,exploratory_unique_candidate
+EFO_0003767,1,28158.0,242,17,236.0,exploratory_unique_candidate
+EFO_0003884,0,,267,29,,skip_restriction_mapping_unresolved
+EFO_1001207,0,,323,9,,skip_restriction_mapping_unresolved
+EFO_1001249,0,,320,8,,skip_restriction_mapping_unresolved
+MONDO_0004979,1,33675.0,264,17,259.0,exploratory_unique_candidate
+MONDO_0005148,1,28208.0,257,32,250.0,exploratory_unique_candidate
+MONDO_0005180,1,28547.0,241,16,234.0,exploratory_unique_candidate
+MONDO_0007915,1,29182.0,284,18,279.0,exploratory_unique_candidate

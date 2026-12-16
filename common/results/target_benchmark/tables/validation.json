@@ -1,0 +1,18 @@
+{
+  "input_sha256": "7bbf6f1234076ed29f4f05dcd0f90be95194ac248bb483326a25b45bc73cd7eb",
+  "input_hash_matches": {
+    "benchmark_proteins.csv": true,
+    "drug_target_mapping.csv": true,
+    "known_indications.csv": true,
+    "disease_mapping_candidates.csv": true,
+    "split_provenance.csv": true,
+    "graph_summary.json": true
+  },
+  "replicate_rows": 104130,
+  "duplicate_experiment_keys": 0,
+  "degree_metric_rows_recomputed": 90,
+  "summary_rows_recomputed": 338,
+  "macro_rows_recomputed": 26,
+  "fold0_diseases": 15,
+  "limitations": "Raw PrimeKG and official NPZ not in this ZIP; verification is from exported tables and recorded checksums."
+}
