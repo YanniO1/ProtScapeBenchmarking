@@ -1,0 +1,23 @@
+{
+  "repository_base": "4b8f49c49be33748aabd15f3b5c00c7078954694",
+  "source_archive": "ProtScape_Preliminary_Work_Audit.zip",
+  "scope": "Recovered CPU scripts; path portability and input guard changes; no new biomedical results",
+  "source_sha256": {
+    "analyze_pooling_bias.py": "bdbcac126cccc8a47d8ae2afb99fbff417de24f3fb0a11b075bba2e21b3f2f4b",
+    "analyze_target_coverage.py": "6bf1d165d86d27870f3e0a15df12a6513615a2521a22fcbc6ff2a8e745e7b916",
+    "audit_primekg_duplicates.py": "3708b8622659c91f55ba60887232f81840b54495ea51c91ccd835fd2a1f900f2",
+    "generate_synthetic_drug_scores.py": "a39f3bbae27e835f63953a552d52112955ed06d08234bbb4ddff460f483e02c3",
+    "inspect_parkinson.py": "56d54f415eee282b225cc2661451647ec312a1f2126d831b9e663397fe14e5d3",
+    "inspect_primekg.py": "fe8ef716b44c03339f894dbcb4278e684f0d418fdf1f2f8f6322a3e8f60b3617",
+    "inspect_zenodo.py": "b85ef9a3d5da08922fd8cf3c680c73063702dd430ff0044ed4fd0275b633c14f",
+    "pool_drug_scores.py": "7bbbe58fc78e3ee4c893318809a1e70ea1b4228a7349baaf400643e4c38850cf"
+  },
+  "excluded_training_attempts": {
+    "txgnn_runs/recovery_20261208_140539/run.slurm": "2b47fe948cf889320b13c68b0ad91763bf300b6e680efc811ab782f32652713a",
+    "txgnn_runs/recovery_20261208_140539/train.py": "ad6dc204ca4a665f36da41b6a70c354dffa0e0c48c23d68e9074084061699025",
+    "txgnn_runs/recovery_20261208_140555/run.slurm": "2b47fe948cf889320b13c68b0ad91763bf300b6e680efc811ab782f32652713a",
+    "txgnn_runs/recovery_20261208_140555/train.py": "ad6dc204ca4a665f36da41b6a70c354dffa0e0c48c23d68e9074084061699025",
+    "txgnn_runs/recovery_20261208_140623/run.slurm": "77decf9dd5c691ac19d283dbf63ab717637900ed81fdec91a045262313c9a5ed",
+    "txgnn_runs/recovery_20261208_140623/train.py": "ad6dc204ca4a665f36da41b6a70c354dffa0e0c48c23d68e9074084061699025"
+  }
+}
