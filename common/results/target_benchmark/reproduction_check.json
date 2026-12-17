@@ -1,0 +1,132 @@
+{
+  "status": "PASS",
+  "python": "3.12.16",
+  "software": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.8.0",
+    "threadpoolctl": "3.6.0",
+    "matplotlib": "3.10.8"
+  },
+  "checked_tables": [
+    {
+      "stage": "p3",
+      "table": "macro_summary.csv",
+      "rows": 26
+    },
+    {
+      "stage": "p3",
+      "table": "mapping_sensitivity_audit.csv",
+      "rows": 15
+    },
+    {
+      "stage": "p7",
+      "table": "baselines_macro.csv",
+      "rows": 20
+    },
+    {
+      "stage": "p7",
+      "table": "baselines_per_disease.csv",
+      "rows": 300
+    },
+    {
+      "stage": "p7",
+      "table": "observed_macro.csv",
+      "rows": 160
+    },
+    {
+      "stage": "p7",
+      "table": "observed_per_disease.csv",
+      "rows": 2400
+    },
+    {
+      "stage": "p7",
+      "table": "observed_summary.csv",
+      "rows": 34
+    },
+    {
+      "stage": "p7",
+      "table": "reproduction_macro.csv",
+      "rows": 40
+    },
+    {
+      "stage": "p7",
+      "table": "reproduction_per_disease.csv",
+      "rows": 600
+    },
+    {
+      "stage": "p12",
+      "table": "summary.csv",
+      "rows": 130
+    },
+    {
+      "stage": "p12",
+      "table": "contrasts.csv",
+      "rows": 22
+    },
+    {
+      "stage": "p12",
+      "table": "configs.csv",
+      "rows": 320
+    },
+    {
+      "stage": "p12",
+      "table": "macro.csv",
+      "rows": 650
+    },
+    {
+      "stage": "p12",
+      "table": "per_disease.csv",
+      "rows": 9750
+    },
+    {
+      "stage": "p12",
+      "table": "degree_strata_counts.csv",
+      "rows": 45
+    },
+    {
+      "stage": "p12",
+      "table": "degree_strata_summary.csv",
+      "rows": 24
+    },
+    {
+      "stage": "p12",
+      "table": "degree_strata_per_disease.csv",
+      "rows": 1600
+    },
+    {
+      "stage": "matched",
+      "table": "matched_background_summary.csv",
+      "rows": 6
+    },
+    {
+      "stage": "matched",
+      "table": "matched_background_contrasts.csv",
+      "rows": 4
+    },
+    {
+      "stage": "matched",
+      "table": "matched_background_configs.csv",
+      "rows": 210
+    },
+    {
+      "stage": "matched",
+      "table": "matched_background_per_disease.csv",
+      "rows": 6300
+    }
+  ],
+  "rtol": 1e-09,
+  "atol": 1e-10,
+  "input_hashes_verified": 13,
+  "shared_assignment_sha256": "2622289fc11c1b75028d182cf8d606a157337e4df5af581c48d5d48215689258",
+  "p10_logistic_parity_rows": 50,
+  "p10_max_ap_error": 8.326672684688674e-17,
+  "p10_max_auc_error": 0.0,
+  "limits": [
+    "P0 reused, not regenerated from raw release",
+    "P8 permutations not rerun; figure uses saved summaries",
+    "P10/P11 neural training not rerun",
+    "Upstream graph-model training not rerun"
+  ]
+}
