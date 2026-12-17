@@ -1,0 +1,7 @@
+# Tested for the CPU-only P3/P7/P12 check; Python 3.12.16.
+numpy==2.3.5
+pandas==2.2.3
+scipy==1.17.0
+scikit-learn==1.8.0
+threadpoolctl==3.6.0
+matplotlib==3.10.8
